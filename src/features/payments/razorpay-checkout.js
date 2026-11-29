@@ -56,6 +56,8 @@ export async function openRazorpayCheckout({ payment, course, user, onInstance, 
         name: "DarsLearn", description: course.title,
         image: new URL("/web-app-manifest-192x192.png", window.location.origin).href,
         prefill: { name: user.name || "", email: user.email || "" },
+        // The server sizes this window to close before the order can be replaced.
+        ...(Number.isSafeInteger(checkout.windowSeconds) && checkout.windowSeconds >= 60 && { timeout: Math.min(checkout.windowSeconds, 900) }),
         theme: { color, backdrop_color: "#fcfcfa" },
         modal: { backdropclose: false, confirm_close: true, ondismiss: () => finish(null) },
         handler: response => {

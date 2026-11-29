@@ -102,10 +102,19 @@ function EnrollmentAction({ course, user }) {
         await enroll({ courseId: course.id }).unwrap();
       } else {
         awaitingAccess.current = true;
-        const attempt = checkoutAttempt(user._id, course.id, payment);
+        let attempt = checkoutAttempt(user._id, course.id, payment);
         if (!attempt.intentId) { setLatest(null); setIntentId(null); }
-        const result = await checkout({ courseId: course.id, idempotencyKey: attempt.idempotencyKey }).unwrap();
+        let result = await checkout({ courseId: course.id, idempotencyKey: attempt.idempotencyKey }).unwrap();
         if (!mounted.current) return;
+        if (result.replaced && result.state === "failed") {
+          // The saved checkout expired or its price changed, and the server closed it
+          // unpaid. Start once more with a new key to get today's price.
+          if (readCheckout(user._id, course.id)?.idempotencyKey === attempt.idempotencyKey) clearCheckout(user._id, course.id);
+          attempt = checkoutAttempt(user._id, course.id, null);
+          setLatest(null); setIntentId(null);
+          result = await checkout({ courseId: course.id, idempotencyKey: attempt.idempotencyKey }).unwrap();
+          if (!mounted.current) return;
+        }
         saveCheckout(user._id, course.id, { ...attempt, intentId: result.intentId });
         setLatest(result); setIntentId(result.intentId);
         if (result.state === "pending") {
