@@ -1,0 +1,85 @@
+/* ==========================================================================
+   Hero side cards: example cards in the empty space beside the centred hero.
+   Positioned from the hero's centre so they always clear the 52rem headline
+   block, and shown only where that space exists. The hero layout is untouched.
+   ========================================================================== */
+
+.hero-side { display: none; }
+
+@media (min-width: 1400px) {
+  .hero-side {
+    --side-gap: 48px;            /* space between the headline block and the cards */
+    --side-card: 220px;
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .hero-side-col { position: absolute; top: clamp(150px, 11vw, 190px); display: grid; gap: 28px; width: var(--side-card); }
+  .hero-side-col--left { right: calc(50% + 26rem + var(--side-gap)); }
+  .hero-side-col--right { left: calc(50% + 26rem + var(--side-gap)); top: clamp(190px, 13vw, 240px); }
+  /* A slight stagger reads as natural rather than a rigid column. */
+  .hero-side-col--left .hero-side-card:last-child { margin-left: 44px; }
+  .hero-side-col--right .hero-side-card:last-child { margin-left: -36px; }
+}
+
+@media (min-width: 1680px) {
+  .hero-side { --side-gap: 72px; --side-card: 240px; }
+}
+
+.hero-side-card {
+  padding: 16px 18px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .04));
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 24px 48px -24px rgba(0, 0, 0, .55);
+  color: #fff;
+  opacity: 0;
+  animation: hero-side-in 700ms var(--ease-out-ui, ease-out) forwards, hero-side-float 7s ease-in-out 1.2s infinite;
+}
+.hero-side-col--left .hero-side-card:nth-child(1) { animation-delay: 450ms, 1.2s; }
+.hero-side-col--right .hero-side-card:nth-child(1) { animation-delay: 600ms, 2.4s; }
+.hero-side-col--left .hero-side-card:nth-child(2) { animation-delay: 750ms, 3.6s; }
+.hero-side-col--right .hero-side-card:nth-child(2) { animation-delay: 900ms, 4.8s; }
+
+.hero-side-label { color: var(--home-mint); font-size: 11px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
+.hero-side-title { margin-top: 2px; font-family: var(--font-display); font-size: 1.05rem; font-weight: 650; }
+.hero-side-text { margin-top: 4px; color: rgba(255, 255, 255, .72); font-size: 13px; line-height: 1.45; }
+.hero-side-row { display: flex; align-items: center; gap: 8px; color: rgba(255, 255, 255, .85); font-size: 13px; font-weight: 550; }
+.hero-side-row svg { flex: none; color: var(--home-mint); }
+.hero-side-strong { margin-top: 8px; color: #fff; font-size: 14px; }
+
+/* Amiri Quran (SIL OFL 1.1, see assets/fonts/amiri-quran/OFL.txt), subset to the
+   glyphs of the example word only (about 3 KB). Re-subset it if the word changes. */
+@font-face {
+  font-family: "DarsLearn Hero Quran";
+  src: url("../../../../assets/fonts/amiri-quran/amiri-quran-hero-subset.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0625, U+0627, U+0646, U+064E, U+0650-0651, U+0655;
+}
+.hero-side-arabic {
+  margin: 6px 0 2px;
+  font-family: "DarsLearn Hero Quran", "Amiri Quran", "Noto Naskh Arabic", "Traditional Arabic", "Geeza Pro", serif;
+  font-size: 2.6rem;
+  line-height: 1.5;
+  text-align: center;
+}
+.hero-side-arabic span { color: var(--home-gold); }
+
+.hero-side-quote { margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--home-gold); color: rgba(255, 255, 255, .82); font-size: 13px; line-height: 1.45; }
+
+.hero-side-bar { height: 6px; margin-top: 12px; overflow: hidden; border-radius: 999px; background: rgba(255, 255, 255, .12); }
+.hero-side-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--home-mint), var(--home-gold)); }
+
+.hero-side-score { margin-top: 6px; font-family: var(--font-display); font-size: 1.6rem; font-weight: 650; line-height: 1.1; }
+.hero-side-score span { color: rgba(255, 255, 255, .65); font-size: 13px; font-weight: 500; }
+
+@keyframes hero-side-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes hero-side-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-side-card { opacity: 1; animation: none; }
+}

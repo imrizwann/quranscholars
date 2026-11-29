@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import HeroCopy from "./HeroCopy.jsx";
 import { CourseInfoBar, HeroBackdrop, HeroEmptyState, HeroErrorState, TrailerPlayer } from "./HeroParts.jsx";
 import { easeOut } from "../homeUtils.js";
+import HeroSideCards from "./HeroSideCards.jsx";
 
 // Option A: centred headline above a large stage that plays the real course trailer.
 export default function HeroVideoStage({ course, loading, error, retry }) {
@@ -9,6 +10,7 @@ export default function HeroVideoStage({ course, loading, error, retry }) {
   return (
     <section id="main" className="home-hero home-hero--stage" aria-labelledby="home-hero-title">
       <HeroBackdrop />
+      <HeroSideCards />
       <div className="home-shell home-stage-intro">
         <HeroCopy course={course} align="center" />
       </div>
