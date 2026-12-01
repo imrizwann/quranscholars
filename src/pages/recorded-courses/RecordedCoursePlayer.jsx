@@ -12,6 +12,7 @@ import LessonNotes from "@/features/recorded-courses/components/LessonNotes.jsx"
 import SectionQuizPanel from "@/features/recorded-courses/components/SectionQuizPanel.jsx";
 import LessonResources from "@/features/recorded-courses/components/LessonResources.jsx";
 import CourseDescription from "@/features/recorded-courses/components/CourseDescription.jsx";
+import CourseCertificate from "@/features/certificates/CourseCertificate.jsx";
 import useLessonWatch from "@/features/recorded-courses/useLessonWatch.js";
 import { useGetCourseProgressQuery } from "@/services/api/user/learnerApi.js";
 import learnerApi from "@/services/api/user/learnerApi.js";
@@ -170,6 +171,7 @@ function LearningWorkspaceBody({ course, userId, lessonId, progress, contentOpen
           {next ? <Link className="learning-step learning-step-next" aria-label={`Next lesson: ${next.title}`} to={`/learn/${encodeURIComponent(course.slug)}/${encodeURIComponent(next.id)}`}><span><small>Up next</small><strong>{next.title}</strong></span><ArrowRight size={18} aria-hidden="true" /></Link> : <Link className="learning-step learning-step-next" to="/dashboard/learning"><span><small>Last lesson</small><strong>Back to My learning</strong></span><ArrowRight size={18} aria-hidden="true" /></Link>}
         </nav>
         {finished && <div className="learning-finished" role="status"><Check size={18} aria-hidden="true" /><p>{next ? "You’ve reached the end of this lesson. Continue when you’re ready." : "You’ve reached the end of the final lesson. You can revisit any lesson to keep practicing."}</p></div>}
+        {learningState?.completed && !course.canManage && <CourseCertificate courseId={course.id} />}
         {sectionProgress?.quiz?.unlocked && <div className="learning-section-checkpoint"><ClipboardCheck size={20} aria-hidden="true" /><div><strong>Section complete</strong><p>{sectionProgress.quiz.passed ? "You’ve also passed this section’s optional quiz." : "Check your understanding with an optional quiz. Your lesson progress is complete."}</p></div><button type="button" className="cw-button" onClick={() => openQuiz(section.id)}>{sectionProgress.quiz.passed ? "Review quiz" : "Take optional quiz"}</button></div>}
         {(watch.status === "error" || progress.error) && <div className="learning-progress-error" role="alert"><p>{watch.error || "We could not load your saved progress. You can still watch this lesson."}</p><button type="button" className="cw-button" onClick={() => { watch.retry(); progress.refetch(); }}>Retry progress</button></div>}
         <p className="learning-save-status" role="status" aria-live="polite">{watch.status === "error" ? "Progress has not synced. Retry to save it." : watch.status === "complete" ? "Lesson complete. Your progress is saved." : "Your progress saves automatically."}</p>

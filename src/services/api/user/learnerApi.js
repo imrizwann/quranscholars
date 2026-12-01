@@ -44,8 +44,33 @@ async function watchSaved({ courseId, lessonId }, { dispatch, getState, queryFul
 }
 const learnerApi = createApi({
   reducerPath: "learnerApi", baseQuery: apiBaseQuery, keepUnusedDataFor: 0,
-  tagTypes: ["LearnerProfile", "Enrollment", "LearningProgress", "SectionQuiz", "LearnerAnalytics", "LearningCourse", "LessonNote", "CourseReviews", "MyCourseReview"],
+  tagTypes: ["LearnerProfile", "Enrollment", "LearningProgress", "SectionQuiz", "LearnerAnalytics", "LearningCourse", "LessonNote", "CourseReviews", "MyCourseReview", "Certificates"],
   endpoints: builder => ({
+    getCourseCertificate: builder.query({
+      query: courseId => ({ url: `/api/learner/courses/${encodeURIComponent(courseId)}/certificate`, timeout: 15_000 }),
+      transformResponse: unwrap, providesTags: ["Certificates"],
+    }),
+    issueCertificate: builder.mutation({
+      query: ({ courseId, name }) => ({ url: `/api/learner/courses/${encodeURIComponent(courseId)}/certificate`, method: "POST", body: { name }, timeout: 20_000 }),
+      transformResponse: unwrap, invalidatesTags: result => result ? ["Certificates"] : [],
+    }),
+    getMyCertificates: builder.query({
+      query: ({ before } = {}) => ({ url: "/api/learner/certificates", params: { ...(before && { before }), limit: 12 }, timeout: 15_000 }),
+      transformResponse: unwrap, providesTags: ["Certificates"],
+    }),
+    getMyCertificate: builder.query({
+      query: code => ({ url: `/api/learner/certificates/${encodeURIComponent(code)}`, timeout: 15_000 }),
+      transformResponse: unwrap, providesTags: ["Certificates"],
+    }),
+    // Repeat while the result says "preparing". The API may spend up to 75 seconds on the first PDF.
+    downloadCertificate: builder.mutation({
+      query: code => ({ url: `/api/learner/certificates/${encodeURIComponent(code)}/download`, method: "POST", timeout: 90_000 }),
+      transformResponse: unwrap,
+    }),
+    verifyCertificate: builder.query({
+      query: code => ({ url: `/api/public/certificates/${encodeURIComponent(code)}`, timeout: 15_000 }),
+      transformResponse: unwrap,
+    }),
     getCourseReviews: builder.query({
       query: ({ slug, page = 1 }) => ({ url: `/api/public/recorded-courses/${encodeURIComponent(slug)}/reviews`, params: { page }, timeout: 15_000 }),
       transformResponse: unwrap, providesTags: ["CourseReviews"],

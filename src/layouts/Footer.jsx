@@ -49,6 +49,7 @@ function footerColumns(signedIn, role) {
       title: "Support",
       links: [
         { to: "/contact", label: "Contact us" },
+        { to: "/verify", label: "Verify a certificate" },
         { to: "/course-policy", label: "Refund policy" },
         { to: "/privacy", label: "Privacy policy" },
       ],

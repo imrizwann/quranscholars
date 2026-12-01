@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { ArrowRight, BookOpen, Clock3, Globe2, PlayCircle, Star } from "lucide-react";
+import { ArrowRight, Award, BookOpen, Clock3, Globe2, PlayCircle, Star } from "lucide-react";
 import { useGetLearningLibraryQuery } from "@/services/api/user/paymentApi.js";
 import { resolveCourseImage, formatDuration } from "../model/recordedCourseAdapter.js";
 import { WorkspaceEmpty } from "@/components/lms/WorkspaceUI.jsx";
@@ -44,7 +44,7 @@ function LibraryCard({ course, disabled }) {
           {progress.totalLessons === 0 && <p>Your lessons will appear here when available.</p>}
         </div>}
       </div>
-      <div className="studio-course-footer"><Link className="cw-button cw-primary" to={destination} aria-label={`${action}: ${course.title}`}>{action} <ArrowRight size={16} aria-hidden="true" /></Link>{canReview && <Link className="cw-text-link library-review-link" to={`${destination}?tab=reviews`} aria-label={`Rate course: ${course.title}`}><Star size={15} aria-hidden="true" />Rate course</Link>}</div>
+      <div className="studio-course-footer"><Link className="cw-button cw-primary" to={destination} aria-label={`${action}: ${course.title}`}>{action} <ArrowRight size={16} aria-hidden="true" /></Link>{canReview && progress?.completed && <Link className="cw-text-link library-review-link" to={`/dashboard/certificates?course=${encodeURIComponent(course._id)}`} aria-label={`Certificate: ${course.title}`}><Award size={15} aria-hidden="true" />Certificate</Link>}{canReview && <Link className="cw-text-link library-review-link" to={`${destination}?tab=reviews`} aria-label={`Rate course: ${course.title}`}><Star size={15} aria-hidden="true" />Rate course</Link>}</div>
     </div>
   </article>;
 }

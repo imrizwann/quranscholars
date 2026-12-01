@@ -46,6 +46,9 @@ const RecordedCoursePlayer = lazy(
   () => import("@/pages/recorded-courses/RecordedCoursePlayer.jsx"),
 );
 const MyLearning = lazy(() => import("@/pages/account/MyLearning.jsx"));
+const Certificates = lazy(() => import("@/pages/certificates/Certificates.jsx"));
+const CertificateView = lazy(() => import("@/pages/certificates/CertificateView.jsx"));
+const VerifyCertificate = lazy(() => import("@/pages/certificates/VerifyCertificate.jsx"));
 // Post-MVP: live classes have no API-backed scheduling or classroom access yet.
 // const LiveClasses = lazy(() => import("@/pages/live-classes/LiveClasses.jsx"));
 // const LiveClassDetails = lazy(() => import("@/pages/live-classes/LiveClassDetails.jsx"));
@@ -244,6 +247,8 @@ const router = createBrowserRouter([
           { index: true, element: <StudentDashboard /> },
           { path: "learning", element: <MyLearning /> },
           { path: "progress", element: <StudentSectionPage /> },
+          { path: "certificates", element: <Certificates /> },
+          { path: "certificates/:code", element: <CertificateView /> },
           { path: "purchases", element: <StudentSectionPage /> },
           // Placeholder implementations remain in StudentSectionPage.jsx.
           ...["assignments", "wishlist"].map((path) => ({
@@ -384,6 +389,8 @@ const router = createBrowserRouter([
       { path: "/forgot-password", element: <ForgotPassword /> },
       { path: "/reset-password", element: <ResetPassword /> },
       { path: "/verify-email", element: <VerifyEmail /> },
+      { path: "/verify", element: <VerifyCertificate /> },
+      { path: "/verify/:code", element: <VerifyCertificate /> },
       {
         // Profile now lives in each workspace; this keeps old links working.
         path: "/profile",

@@ -1,0 +1,33 @@
+/* Cormorant Garamond (SIL OFL 1.1, see assets/fonts/cormorant-garamond/OFL.txt) */
+@font-face { font-family: "Cormorant Garamond"; font-weight: 600; font-display: swap; src: url("../../assets/fonts/cormorant-garamond/cormorant-garamond-600-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 600; font-display: swap; src: url("../../assets/fonts/cormorant-garamond/cormorant-garamond-600-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+1EF2-1EFF; }
+
+.certificate { container-type: inline-size; width: 100%; margin: 0; }
+.certificate-page { --u: calc(100cqw / 1122.5); position: relative; aspect-ratio: 1122.5 / 793.7; overflow: hidden; background: #0a3a34; color: #0a3a34; font-family: "Instrument Sans", sans-serif; box-shadow: 0 18px 44px -20px rgba(6, 41, 37, .45); }
+.certificate-pattern { position: absolute; inset: 0; background: #6a6e3f; -webkit-mask: var(--pattern-khatam) 0 0 / calc(64 * var(--u)) calc(64 * var(--u)); mask: var(--pattern-khatam) 0 0 / calc(64 * var(--u)) calc(64 * var(--u)); }
+.certificate-sheet { position: absolute; inset: calc(34 * var(--u)); border: max(1px, calc(3 * var(--u))) solid #c9a24a; background: #fdfaf2; }
+.certificate-lines::before, .certificate-lines::after { content: ""; position: absolute; border: 0 solid #c9a24a; }
+.certificate-lines::before { inset: calc(16 * var(--u)) calc(75 * var(--u)); border-block-width: 1px; }
+.certificate-lines::after { inset: calc(75 * var(--u)) calc(16 * var(--u)); border-inline-width: 1px; }
+.certificate-star { position: absolute; width: calc(64 * var(--u)); height: calc(64 * var(--u)); }
+.certificate-star svg { display: block; width: 100%; height: 100%; }
+.certificate-star--tl { top: calc(1 * var(--u)); left: calc(1 * var(--u)); }
+.certificate-star--tr { top: calc(1 * var(--u)); right: calc(1 * var(--u)); }
+.certificate-star--bl { bottom: calc(1 * var(--u)); left: calc(1 * var(--u)); }
+.certificate-star--br { bottom: calc(1 * var(--u)); right: calc(1 * var(--u)); }
+.certificate-content { position: absolute; inset: calc(56 * var(--u)) calc(94 * var(--u)) calc(38 * var(--u)); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.certificate-content p { margin: 0; }
+.certificate-logo { width: calc(196 * var(--u)); height: auto; }
+.certificate-title { padding-top: calc(22 * var(--u)); font-family: "Cormorant Garamond", serif; font-size: calc(58 * var(--u)); font-weight: 600; line-height: 1.05; letter-spacing: .01em; }
+.certificate-rule { display: flex; align-items: center; gap: calc(12 * var(--u)); margin-top: calc(12 * var(--u)); color: #b98f2f; }
+.certificate-rule i { width: calc(120 * var(--u)); height: 1px; background: currentColor; }
+.certificate-rule b { width: calc(8 * var(--u)); height: calc(8 * var(--u)); background: currentColor; transform: rotate(45deg); }
+.certificate-middle { display: flex; flex-direction: column; align-items: center; width: 100%; margin-block: auto; }
+.certificate-text { color: #4c5d57; font-size: calc(18 * var(--u)); line-height: 1.4; }
+.certificate-name { max-width: calc(840 * var(--u)); padding-block: calc(10 * var(--u)) calc(24 * var(--u)); color: #0f5e55; font-family: "Cormorant Garamond", "Noto Naskh Arabic", "Noto Serif Devanagari", serif; font-weight: 600; overflow-wrap: anywhere; text-wrap: balance; }
+.certificate-course { max-width: calc(800 * var(--u)); padding-top: calc(12 * var(--u)); font-weight: 600; line-height: 1.28; overflow-wrap: anywhere; text-wrap: balance; }
+.certificate-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(28 * var(--u)); width: 100%; margin: 0; }
+.certificate-facts > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding-top: calc(10 * var(--u)); border-top: 1px solid #d9c58f; }
+.certificate-facts dd { margin: 0; font-size: calc(15 * var(--u)); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.certificate-facts dt { margin-top: calc(3 * var(--u)); color: #6b7a74; font-size: calc(11.5 * var(--u)); line-height: 1.3; }
+.certificate-verify { padding-top: calc(18 * var(--u)); color: #6b7a74; font-size: calc(11.5 * var(--u)); line-height: 1.3; }

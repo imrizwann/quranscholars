@@ -14,17 +14,19 @@ export default function RouteMetadata() {
   try { slug = match ? decodeURIComponent(match[1]) : null; } catch { slug = null; }
   const query = useGetRecordedCourseBySlugQuery(slug, { skip: !slug });
   const course = !query.error ? query.currentData : null;
+  // Learner names on certificate pages must stay out of search engines.
+  const verifyPage = /^\/verify(?:\/|$)/.test(pathname);
   const privatePage = /^\/(?:learn|dashboard|admin|instructor|profile|login|register|forgot-password|reset-password|verify-email|account-deleted)(?:\/|$)/.test(pathname);
   useEffect(() => {
     const origin = siteOrigin();
-    const heading = course?.title || names[pathname] || (slug ? query.isError ? "Course unavailable" : "Course details" : privatePage ? "Your account" : "DarsLearn");
+    const heading = course?.title || names[pathname] || (verifyPage ? "Verify a certificate" : null) || (slug ? query.isError ? "Course unavailable" : "Course details" : privatePage ? "Your account" : "DarsLearn");
     const title = heading === "DarsLearn" ? heading : `${heading} | DarsLearn`;
     const description = (course?.shortDescription || "Learn through structured recorded courses on DarsLearn. Explore lessons, meet your instructor, and continue your learning at your pace.").replace(/\s+/g, " ").slice(0, 220);
     const image = course?.thumbnail || `${origin}/og-image.png`;
     const canonical = new URL(pathname, origin).href;
     document.title = title;
     for (const [attribute, key, content] of [
-      ["name", "description", description], ["name", "robots", privatePage || query.isError ? "noindex, nofollow" : "index, follow"],
+      ["name", "description", description], ["name", "robots", privatePage || (verifyPage && pathname !== "/verify") || query.isError ? "noindex, nofollow" : "index, follow"],
       ["property", "og:title", title], ["property", "og:description", description], ["property", "og:type", "website"],
       ["property", "og:site_name", "DarsLearn"], ["property", "og:url", canonical], ["property", "og:image", image],
       ["name", "twitter:card", "summary_large_image"], ["name", "twitter:title", title], ["name", "twitter:description", description], ["name", "twitter:image", image],
@@ -36,6 +38,6 @@ export default function RouteMetadata() {
     let link = document.head.querySelector('link[rel="canonical"]');
     if (!link) { link = document.createElement("link"); link.rel = "canonical"; document.head.appendChild(link); }
     link.href = canonical;
-  }, [pathname, slug, course, query.isError, privatePage]);
+  }, [pathname, slug, course, query.isError, privatePage, verifyPage]);
   return null;
 }
