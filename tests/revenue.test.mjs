@@ -10,7 +10,7 @@ import { JSDOM } from "jsdom";
 import React, { act } from "react";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
-import { parseMoney, moneyText, moneyInput, payoutActions } from "../src/features/revenue/revenue-utils.js";
+import { gstText, parseMoney, moneyText, moneyInput, payoutActions } from "../src/features/revenue/revenue-utils.js";
 
 test("money inputs retain exact minor units and reject silent rounding or unsafe amounts", () => {
   assert.equal(parseMoney("123.45"), 12345); assert.equal(parseMoney("000.01"), 1);
@@ -21,6 +21,12 @@ test("money inputs retain exact minor units and reject silent rounding or unsafe
   assert.match(moneyText(Number.MAX_SAFE_INTEGER), /\.91$/);
   assert.match(moneyText(-1), /-.*0\.01$/);
   assert.deepEqual(payoutActions("processing"), ["paid", "fail"]); assert.deepEqual(payoutActions("paid"), []);
+});
+test("GST wording follows the API's rate and never claims GST while unregistered", () => {
+  assert.equal(gstText({ taxRateBps: 0, gstRegistered: false }), "DarsLearn is not GST-registered, so no GST is taken from new sales.");
+  assert.equal(gstText({ taxRateBps: 1800 }), "New sales include 18% GST in the course price.");
+  assert.match(gstText({ taxRateBps: 1250 }), /12.5% GST/);
+  for (const policy of [undefined, null, {}, { taxRateBps: "1800" }]) assert.equal(gstText(policy), "");
 });
 test("earnings UI handles loading, live balances, test notice, sales, payout history, errors and account switches", { timeout: 20_000 }, async () => {
   const dom = new JSDOM("<!doctype html><html><body><div id='root'></div></body></html>", { url: "https://frontend.example.test", pretendToBeVisual: true });
@@ -63,7 +69,7 @@ test("earnings UI handles loading, live balances, test notice, sales, payout his
         const testing = url.searchParams.get('mode') === 'test';
         return Response.json({ data: { currency: 'INR', currencyExponent: 2, currencies: ['INR'], availableModes: { live: 0, test: 2, unknown: 0 }, balance: { availableMinor: 0, heldMinor: 0, reservedMinor: 0, paidMinor: 0, carryForwardMinor: 0 }, totals: { sales: testing ? 2 : 0, grossMinor: testing ? 269800 : 0, refundedMinor: 0, gatewayFeeMinor: testing ? 6368 : 0, salesTaxMinor: 0, earnedMinor: testing ? 131716 : 0, platformMinor: testing ? 131716 : 0, reviewPending: 0, feePending: 0, reviewedSales: testing ? 2 : 0, reviewedGrossMinor: testing ? 269800 : 0, reviewedRefundedMinor: 0, reviewedGatewayFeeMinor: testing ? 6368 : 0, netMinor: testing ? 263432 : 0, shareableMinor: testing ? 263432 : 0, processorLossMinor: 0 }, groups: admin && testing ? [{ id: 'a'.repeat(24), name: 'One', sales: 1, grossMinor: 134900, earnedMinor: 65858, balance: null }, { id: null, name: 'Instructor missing', sales: 1, grossMinor: 134900, earnedMinor: 0, balance: null }] : [], groupBy: admin ? 'instructor' : 'course', pagination } });
       }
-      return Response.json({ data: { currency: "INR", currencyExponent: 2, currencies: ["INR"], balance: { availableMinor: 4882, heldMinor: 2000, reservedMinor: 0, paidMinor: 5000, carryForwardMinor: 0 }, totals: { sales: 1, grossMinor: 10000, refundedMinor: 0, gatewayFeeMinor: 236, salesTaxMinor: 0, earnedMinor: 4882, platformMinor: 4882, reviewPending: 1, feePending: 0 }, groups: admin ? (url.searchParams.get("sort") === "earnings_desc" ? [{ id: "b".repeat(24), name: "Two", sales: 1, grossMinor: 15000, earnedMinor: 6000, balance: { availableMinor: 6000 } }, { id: "a".repeat(24), name: "One", sales: 1, grossMinor: 10000, earnedMinor: 4882, balance: { availableMinor: 4882 } }] : [{ id: "a".repeat(24), name: "One", sales: 1, grossMinor: 10000, earnedMinor: 4882, balance: { availableMinor: 4882 } }, { id: "b".repeat(24), name: "Two", sales: 1, grossMinor: 15000, earnedMinor: 6000, balance: { availableMinor: 6000 } }]) : [], groupBy: admin ? "instructor" : "course", pagination: admin ? { ...pagination, total: 2 } : pagination } });
+      return Response.json({ data: { policy: { taxRateBps: 0, gstRegistered: false }, ...(admin && { turnover: { financialYear: "2026-27", sales: 1, grossMinor: 160000000, refundedMinor: 0, registration: { limitMinor: 200000000, warningMinor: 150000000, status: "near" } } }), currency: "INR", currencyExponent: 2, currencies: ["INR"], balance: { availableMinor: 4882, heldMinor: 2000, reservedMinor: 0, paidMinor: 5000, carryForwardMinor: 0 }, totals: { sales: 1, grossMinor: 10000, refundedMinor: 0, gatewayFeeMinor: 236, salesTaxMinor: 0, earnedMinor: 4882, platformMinor: 4882, reviewPending: 1, feePending: 0 }, groups: admin ? (url.searchParams.get("sort") === "earnings_desc" ? [{ id: "b".repeat(24), name: "Two", sales: 1, grossMinor: 15000, earnedMinor: 6000, balance: { availableMinor: 6000 } }, { id: "a".repeat(24), name: "One", sales: 1, grossMinor: 10000, earnedMinor: 4882, balance: { availableMinor: 4882 } }] : [{ id: "a".repeat(24), name: "One", sales: 1, grossMinor: 10000, earnedMinor: 4882, balance: { availableMinor: 4882 } }, { id: "b".repeat(24), name: "Two", sales: 1, grossMinor: 15000, earnedMinor: 6000, balance: { availableMinor: 6000 } }]) : [], groupBy: admin ? "instructor" : "course", pagination: admin ? { ...pagination, total: 2 } : pagination } });
     };
     root = createRoot(document.getElementById("root"));
     const mount = admin => act(async () => { root.render(React.createElement(Provider, { store }, React.createElement(MemoryRouter, null, React.createElement(React.Fragment, null, React.createElement(mod.Dashboard, { admin }), React.createElement(Location))))); });
@@ -71,7 +77,7 @@ test("earnings UI handles loading, live balances, test notice, sales, payout his
     const click = async text => { const button = [...document.querySelectorAll("button")].find(node => node.textContent.trim() === text); assert.ok(button, text); await act(async () => { button.click(); }); };
     await mount(false); assert.equal(document.querySelectorAll("dd[aria-busy=true]").length, 4);
     await act(async () => { release(); }); await settle(() => document.body.textContent.includes("48.82"));
-    assert.match(document.body.textContent, /18% GST/); assert.match(document.body.textContent, /Test sales never become payable/);
+    assert.match(document.body.textContent, /not GST-registered/); assert.doesNotMatch(document.body.textContent, /18%|Less GST|registration limit/); assert.match(document.body.textContent, /Test sales never become payable/);
     assert.equal(document.body.textContent.includes("Prepare payout"), false);
     assert.equal(document.querySelector('[name="revenue-sort"]'), null, "a single-row summary does not show a redundant sort control");
     assert.ok(requests.every(request => request.credentials === "include"));
@@ -101,6 +107,9 @@ test("earnings UI handles loading, live balances, test notice, sales, payout his
     await act(async () => { root.unmount(); root = null; store.dispatch({ type: "user/setUser", payload: { _id: "admin-two", role: "admin" } }); });
     assert.equal(Object.keys(store.getState()[api.reducerPath].queries).length, 0);
     root = createRoot(document.getElementById("root")); await mount(true);
+    await settle(() => document.querySelector('[aria-label="GST registration"]'));
+    assert.match(document.querySelector('[aria-label="GST registration"]').textContent, /close to the GST registration limit.*16,00,000.*20,00,000.*Speak to your CA/s);
+    assert.equal(document.querySelector('[aria-label="GST registration"]').getAttribute("role"), "alert");
     await settle(() => document.body.textContent.includes("Reconcile payments"));
     assert.ok(requests.some(request => new URL(request.url).pathname.startsWith("/api/admin/revenue/")));
     assert.equal(document.querySelector(".revenue-settings"), null);

@@ -8,14 +8,14 @@ export default function RevenueCalculation({ totals, currency, exponent, mode, a
   const base = Math.max(0, Number(totals.reviewedGrossMinor) || 0);
   const bar = (value, tone) => base > 0 && Number.isFinite(Number(value)) ? <span className="revenue-line-bar" data-tone={tone} style={{ "--share": `${Math.min(100, Math.max(0, (Number(value) / base) * 100))}%` }} aria-hidden="true" /> : null;
   return <section className="revenue-calculation" aria-label="Earnings calculation">
-    <div><h3>{mode === "test" ? "Test earnings calculation" : "Earnings calculation"}</h3><p className="revenue-note">All confirmed sales, less refunds, included 18% GST, and verified gateway fees. The remaining amount is shared equally between instructor and platform.</p></div>
+    <div><h3>{mode === "test" ? "Test earnings calculation" : "Earnings calculation"}</h3><p className="revenue-note">All confirmed sales, less refunds, {totals.salesTaxMinor > 0 && "included GST, "}and verified gateway fees. The remaining amount is shared equally between instructor and platform.</p></div>
     <p className="revenue-formula">Net sales <span aria-hidden="true">×</span> 50% <span aria-hidden="true">=</span> {admin ? "Instructor earnings" : "Your earnings"}</p>
     {reviewed ? <>
       <p className="revenue-note">Based on {totals.reviewedSales} verified {totals.reviewedSales === 1 ? "sale" : "sales"}{totals.reviewPending > 0 ? `; ${totals.reviewPending} with payment exceptions are excluded` : ""}. {mode === "test" && "Simulated earnings only; these funds cannot be paid out."}</p>
       <dl className="revenue-calculation-lines">
         <div><dt>Verified gross sales</dt><dd>{format(totals.reviewedGrossMinor)}</dd>{bar(totals.reviewedGrossMinor, "gross")}</div>
         <div><dt>Less refunds</dt><dd>− {format(totals.reviewedRefundedMinor)}</dd>{bar(totals.reviewedRefundedMinor, "deduct")}</div>
-        <div><dt>Less GST / sales tax</dt><dd>− {format(totals.salesTaxMinor)}</dd>{bar(totals.salesTaxMinor, "deduct")}</div>
+        {totals.salesTaxMinor > 0 && <div><dt>Less GST / sales tax</dt><dd>− {format(totals.salesTaxMinor)}</dd>{bar(totals.salesTaxMinor, "deduct")}</div>}
         <div><dt>Less gateway fees</dt><dd>− {format(totals.reviewedGatewayFeeMinor)}</dd>{bar(totals.reviewedGatewayFeeMinor, "deduct")}</div>
         <div className="revenue-calculation-subtotal"><dt>Net after deductions</dt><dd>{format(totals.netMinor)}</dd>{bar(totals.netMinor, "net")}</div>
         {totals.processorLossMinor > 0 && <><div><dt>Processing losses covered by platform</dt><dd>+ {format(totals.processorLossMinor)}</dd></div><div><dt>Eligible for revenue sharing</dt><dd>{format(totals.shareableMinor)}</dd></div></>}

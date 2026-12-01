@@ -1,4 +1,9 @@
 export { formatMoney as moneyText } from "../../lib/money.js";
+// The rate comes from the API's dated schedule. Past sales keep the rate they were paid at.
+export function gstText(policy) {
+  if (!Number.isInteger(policy?.taxRateBps)) return "";
+  return policy.taxRateBps > 0 ? `New sales include ${policy.taxRateBps / 100}% GST in the course price.` : "DarsLearn is not GST-registered, so no GST is taken from new sales.";
+}
 export function moneyInput(value, exponent = 2) {
   if (!Number.isSafeInteger(value) || value < 0) return "";
   const scale = 10n ** BigInt(exponent), amount = BigInt(value);

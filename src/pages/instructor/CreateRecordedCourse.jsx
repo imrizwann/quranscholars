@@ -99,7 +99,7 @@ export default function CreateRecordedCourse() {
         </section>
 
         <section className="cw-card create-section" aria-labelledby="create-pricing">
-          <SectionHead number={3} title={<span id="create-pricing">Pricing</span>} description="Prices are in INR and include 18% GST. You can change them later." />
+          <SectionHead number={3} title={<span id="create-pricing">Pricing</span>} description="Prices are in INR and are the full amount learners pay, including any tax. You can change them later." />
           <div className="cw-form-grid">
             <label>Original price (INR)<input name="price" value={price} onChange={event => setPrice(event.target.value)} placeholder="e.g. 1500" type="number" min="0.01" step="0.01" required disabled={busy} /><span className="cw-field-hint">Enter an amount greater than zero.</span></label>
             <label>Sale price (INR, optional)<input name="salePrice" value={salePrice} onChange={event => setSalePrice(event.target.value)} placeholder="e.g. 1200" type="number" min="0" step="0.01" disabled={busy} /><span className="cw-field-hint">Leave empty for no discount. Must not exceed the original price.</span></label>

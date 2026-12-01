@@ -12,7 +12,7 @@ import DateRangePicker from "@/components/ui/DateRangePicker.jsx";
 import useDebouncedValue from "@/hooks/useDebouncedValue.js";
 import revenueApi from "@/services/api/revenueApi.js";
 import { userMessage } from "@/lib/user-messages.js";
-import { moneyText, dateText, payoutActions, salesMonthOptions, businessDate } from "./revenue-utils.js";
+import { gstText, moneyText, dateText, payoutActions, salesMonthOptions, businessDate } from "./revenue-utils.js";
 import RevenueDialogs from "./RevenueDialogs.jsx";
 import RevenueCalculation from "./RevenueCalculation.jsx";
 import "@/components/lms/dashboard-analytics.css";
@@ -37,8 +37,20 @@ function BalancePipeline({ balance, format, admin }) {
   </section>;
 }
 
+// Shown to admins while the business is unregistered. Turnover outside DarsLearn is unknown here.
+function RegistrationNotice({ turnover }) {
+  const registration = turnover?.registration;
+  if (!registration) return null;
+  const amount = value => moneyText(value, "INR", 2);
+  const title = { over: "GST registration may now be required", near: "You are close to the GST registration limit" }[registration.status] || "GST registration";
+  return <section className={registration.status === "below" ? "revenue-notice" : "cw-error"} role={registration.status === "below" ? undefined : "alert"} aria-label="GST registration">
+    <p><strong>{title}</strong></p>
+    <p>Live course sales in {turnover.financialYear}: {amount(turnover.grossMinor)} of the usual {amount(registration.limitMinor)} limit. {registration.status === "below" ? "Other businesses under the same PAN also count, and some states use a lower limit." : "Speak to your CA now. Other businesses under the same PAN also count, and some states use a lower limit."}</p>
+  </section>;
+}
+
 const payoutSteps = admin => [
-  { icon: BadgeCheck, title: "Sale confirmed", text: "Each verified payment is recorded with its GST and gateway fee." },
+  { icon: BadgeCheck, title: "Sale confirmed", text: "Each verified payment is recorded with its gateway fee and any GST." },
   { icon: Clock3, title: "30-day hold", text: "Earnings wait 30 days so refunds can be settled first." },
   { icon: CalendarDays, title: "Monthly statement", text: "Each complete calendar month (India time) is totalled." },
   { icon: Landmark, title: "Bank transfer", text: admin ? "The instructor's share is transferred and recorded in Payout history." : "Your share is transferred and recorded in Payout history." },
@@ -129,13 +141,14 @@ function RevenueWorkspace({ admin }) {
     { label: "Payouts in progress", key: "reservedMinor", icon: Receipt, note: "Reserved for monthly transfers" },
     { label: "Paid to instructors", key: "paidMinor", icon: Banknote, note: "Gross payouts, including any withholding" },
   ];
-  return <WorkspacePage eyebrow={admin ? "Administration" : "Teaching workspace"} title={admin ? "Revenue & payouts" : "Your earnings"} description={admin ? "Track course sales, GST, earnings, and recorded instructor payouts." : "Track your course earnings and monthly payment history."} action={<AsyncButton className="cw-button" onClick={refresh} loading={content.isFetching} loadingLabel="Updating"><RefreshCw size={16} />Refresh</AsyncButton>}>
+  return <WorkspacePage eyebrow={admin ? "Administration" : "Teaching workspace"} title={admin ? "Revenue & payouts" : "Your earnings"} description={admin ? "Track course sales, earnings, and recorded instructor payouts." : "Track your course earnings and monthly payment history."} action={<AsyncButton className="cw-button" onClick={refresh} loading={content.isFetching} loadingLabel="Updating"><RefreshCw size={16} />Refresh</AsyncButton>}>
     <div className="revenue-report-heading"><div><h2>Live payout balances</h2><p className="revenue-note">{instructor ? `For ${instructor.name}. ` : ""}Across all sales months in {currency}. The report filters below do not change these time periods.</p></div></div>
     <div className="analytics-metrics"><DashboardMetrics items={metrics.map(item => ({ ...item, label: !admin && item.key === "paidMinor" ? "Paid to you" : item.label, value: data ? format(data.balance[item.key]) : summary.isError ? "Unavailable" : undefined, loading: !data && !summary.isError }))} /></div>
     {data && <BalancePipeline balance={data.balance} format={format} admin={admin} />}
     {data?.balance.carryForwardMinor > 0 && <p className="cw-error">{format(data.balance.carryForwardMinor)} will be offset against future earnings following refunds or adjustments. Other instructors’ balances are unaffected.</p>}
+    {admin && <RegistrationNotice turnover={data?.turnover} />}
     <section className="studio-panel revenue-howto" aria-labelledby="revenue-howto-title">
-      <div className="revenue-howto-head"><span className="revenue-howto-icon"><ShieldCheck size={20} aria-hidden="true" /></span><div><h2 id="revenue-howto-title">How earnings are calculated</h2><p className="revenue-note">Course prices include 18% GST. We calculate GST, verified gateway fees, and the 50% instructor share automatically from confirmed sales. Statements cover complete calendar months in India time, with a 30-day hold. Test sales never become payable.</p></div></div>
+      <div className="revenue-howto-head"><span className="revenue-howto-icon"><ShieldCheck size={20} aria-hidden="true" /></span><div><h2 id="revenue-howto-title">How earnings are calculated</h2><p className="revenue-note">{gstText(data?.policy)} Verified gateway fees and the 50% instructor share are calculated automatically from confirmed sales. Statements cover complete calendar months in India time, with a 30-day hold. Test sales never become payable.</p></div></div>
       <ol className="revenue-steps">{payoutSteps(admin).map(({ icon: Icon, title, text }, index) => <li key={title}><span className="revenue-step-icon"><Icon size={18} aria-hidden="true" /></span><div><h3><span>{index + 1}.</span> {title}</h3><p>{text}</p></div></li>)}</ol>
     </section>
     <nav className="revenue-tabs" aria-label="Revenue reports">{[["summary", "Overview"], ["sales", "Sales ledger"], ["payouts", "Payout history"]].map(([key, label]) => <button key={key} type="button" aria-current={view === key ? "page" : undefined} onClick={() => { setView(key); setSort("newest"); if (key !== "sales") setStatus("all"); setPage(1); }}>{label}</button>)}</nav>
@@ -166,7 +179,7 @@ function RevenueWorkspace({ admin }) {
       {view === "summary" ? <>
         {!report.groups.length ? <p className="analytics-empty">No sales match these filters. Your verified course payments will appear here.</p> : <TableScroll label="Revenue report" className="revenue-table-scroll"><table className="analytics-table"><thead><tr><th scope="col">{report.groupBy === "instructor" ? "Instructor" : "Course"}</th><th scope="col">Sales</th><th scope="col">Gross sales</th><th scope="col">Earnings</th>{admin && report.groupBy === "instructor" && <th scope="col">Payout</th>}</tr></thead><tbody>{report.groups.map(row => <tr key={row.id || "unattributed"}><th scope="row">{admin && report.groupBy === "instructor" && row.id ? <button className="cw-text-link" onClick={() => { setInstructor({ id: row.id, name: row.name }); setPage(1); }}>{row.name}</button> : row.name}</th><td data-label="Sales">{row.sales}</td><td data-label="Gross sales">{format(row.grossMinor)}</td><td data-label="Earnings">{format(row.earnedMinor)}</td>{admin && report.groupBy === "instructor" && <td data-label="Live available">{!row.id ? "Instructor missing" : mode === "test" ? "Test sales cannot be paid out" : mode !== "live" ? "Select live payments to prepare payouts" : <><span>{format(row.balance?.availableMinor ?? 0)}</span><button type="button" className="cw-button" disabled={!data || summary.isFetching} onClick={() => setDialog({ type: "payout", salesPeriod: period || undefined, row, currency, exponent: data?.currencyExponent ?? 2 })}>Prepare payout</button></>}</td>}</tr>)}</tbody></table></TableScroll>}
       </> : view === "sales" ? <>
-        <div className="revenue-report-heading"><h2>Sales ledger</h2><div className="revenue-ledger-controls"><SelectField label="Payment status" name="revenue-status" value={status} onChange={change(setStatus)} options={[{ value: "all", label: "All statuses" }, { value: "paid", label: "Paid" }, { value: "refunded", label: "Refunded" }, { value: "disputed", label: "Disputed" }, { value: "review_required", label: "Payment exception" }]} /><SelectField label="Sort by" name="revenue-sort" value={sort} options={sortOptions} onChange={change(setSort)} /></div></div><p className="revenue-note">GST and earnings update automatically from confirmed sales. Disputed or incomplete payments are flagged below.</p>
+        <div className="revenue-report-heading"><h2>Sales ledger</h2><div className="revenue-ledger-controls"><SelectField label="Payment status" name="revenue-status" value={status} onChange={change(setStatus)} options={[{ value: "all", label: "All statuses" }, { value: "paid", label: "Paid" }, { value: "refunded", label: "Refunded" }, { value: "disputed", label: "Disputed" }, { value: "review_required", label: "Payment exception" }]} /><SelectField label="Sort by" name="revenue-sort" value={sort} options={sortOptions} onChange={change(setSort)} /></div></div><p className="revenue-note">Earnings update automatically from confirmed sales. Disputed or incomplete payments are flagged below.</p>
         {!report.items.length ? <p className="analytics-empty">No sales match these filters.</p> : <TableScroll label="Revenue report" className="revenue-table-scroll"><table className="analytics-table"><thead><tr><th scope="col">Course / sale date</th><th scope="col">Payment</th><th scope="col">Earnings</th><th scope="col">Details</th></tr></thead><tbody>{report.items.map(sale => <tr key={sale.id}><th scope="row">{sale.courseTitle}<small>{dateText(sale.earnedAt)}{admin && ` · ${sale.instructorName}`}</small></th><td data-label="Payment">{format(sale.grossMinor)}<small><span className="revenue-sale-status" data-status={sale.status}>{sale.status.replaceAll("_", " ")}</span> · {sale.mode}</small>{sale.refundedMinor > 0 && <small>Refunded {format(sale.refundedMinor)}</small>}</td><td data-label="Earnings">{format(sale.earnedMinor)}<small>{sale.reviewReasons.length ? sale.reviewReasons.join("; ") : `Hold ends ${dateText(sale.availableAt)}`}</small></td><td data-label="Details"><button className="cw-button" onClick={() => setDialog({ type: "sale", id: sale.id })}>View details</button></td></tr>)}</tbody></table></TableScroll>}
       </> : <>
         <div className="revenue-report-heading"><h2>Monthly payout history</h2><SelectField label="Sort by" name="revenue-sort" value={sort} options={sortOptions} onChange={change(setSort)} /></div><p className="revenue-note">Each payout covers one complete sales month in India time, after its 30-day hold. Later refunds or fee changes appear as adjustments to a following statement. Transfers are made outside DarsLearn; a paid status records a confirmed bank transfer.</p>
