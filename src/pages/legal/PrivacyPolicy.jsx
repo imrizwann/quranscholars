@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import MarketingHero from "@/components/marketing/MarketingHero.jsx";
 import LegalDocument from "@/components/legal/LegalDocument.jsx";
 
-const LAST_UPDATED = "27 November 2026";
+const LAST_UPDATED = "1 December 2026";
 const EMAIL = "contact@darslearn.com";
 
 const summary = [
@@ -19,6 +19,7 @@ const sections = [
     "Account details: your name, email address, and password (stored only as a secure hash), or your Google account if you sign in with Google, plus a profile photo if you add one.",
     "Profile details you choose to add, such as gender, city, state, country, and preferred language.",
     "Learning activity: your enrollments, the lessons you watch and your progress, quiz attempts and results, private notes, and course reviews.",
+    "Certificates you create: the name you enter, the course and instructor, your completion date, and a certificate ID.",
     "Purchase records: the course, amount, payment status, and the payment reference from our payment provider. Card and bank details are entered with the payment provider, not stored by DarsLearn.",
     "Messages you send us through the contact form or by email.",
     "For instructors: application details (name, email, teaching background, languages) and documents submitted for review, course content, and earnings and payout records.",
@@ -27,6 +28,7 @@ const sections = [
   { id: "use", title: "How we use your information", items: [
     "Create and secure your account, including email verification and password resets.",
     "Give you access to the courses you enroll in, save your progress, and let you continue where you left off.",
+    "Create your certificates and let others check that they are genuine.",
     "Process payments, send receipts, and handle refund requests. Your viewing activity is used to check refund eligibility.",
     "Send essential emails, such as purchase confirmations and important account notices.",
     "Review instructor applications and pay instructors their earnings.",
@@ -37,13 +39,14 @@ const sections = [
     "The instructor of a course you enroll in can see your name, email address, profile photo, enrollment date, progress, and quiz results for that course.",
     "Reviews you post (rating, comment, and your first name and last initial) are public on the course page.",
     "Instructor profiles (name, photo, biography, and teaching details) are shown publicly on course pages.",
+    "Certificates: anyone who has a certificate's link or ID can see the name you entered, the course, the instructor, and the completion and issue dates. We ask search engines not to list these pages. Creating a certificate is optional.",
     "Your notes are private to you.",
   ] },
   { id: "providers", title: "Service providers", paragraphs: [
     "We use trusted providers to run DarsLearn. Each receives only the information it needs to provide its service:",
   ], items: [
     "Payments: Razorpay",
-    "Video and file storage and delivery: Cloudflare",
+    "Video and file storage and delivery, and producing certificate PDFs: Cloudflare",
     "Database hosting: MongoDB Atlas",
     "Background processing: Redis Cloud",
     "Email delivery: Resend",
@@ -51,6 +54,7 @@ const sections = [
   ], note: "We do not sell personal information. We may disclose information when the law requires it, or when needed to protect learners, instructors, or the platform." },
   { id: "retention", title: "How long we keep information", paragraphs: [
     "We keep your account and learning information while your account is active. Purchase and payment records are kept for as long as accounting, tax, and other legal requirements need them, even after an account is deleted.",
+    "Certificates are kept while your account is active. If a payment is refunded or disputed, its certificate is withdrawn and its public page no longer shows your details. Deleting your account removes your certificates and their public pages, and the stored PDF files are deleted. Copies you have already downloaded or shared are not affected.",
     "Some records may also be kept to resolve disputes or prevent misuse. When information is no longer needed, we delete or anonymise it.",
   ] },
   { id: "security", title: "How we protect it", items: [
