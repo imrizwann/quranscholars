@@ -70,7 +70,7 @@ export default function QuizImport({ existingCount, disabled, onAdd, onClose }) 
     <details className="qz-import-help">
       <summary>Get questions from your AI assistant</summary>
       <div className="qz-import-help-body">
-        <p className="cw-field-hint">Describe the topic and copy the instructions into Claude, ChatGPT, Gemini or any AI assistant you use. Then paste its answer below. DarsLearn does not send anything to an AI service.</p>
+        <p className="cw-field-hint">Describe the topic and copy the instructions into Claude, ChatGPT, Gemini or any AI assistant you use. It replies with the questions in one box: use that box's Copy button, then paste below. DarsLearn does not send anything to an AI service.</p>
         <div className="qz-import-ai">
           <label htmlFor={ids.topic}>Topic</label>
           <input id={ids.topic} dir="auto" maxLength={200} value={ai.topic} placeholder="For example: Makharij of the throat letters" onChange={event => setAi({ ...ai, topic: event.target.value })} />
@@ -95,7 +95,7 @@ export default function QuizImport({ existingCount, disabled, onAdd, onClose }) 
 
     <label className="qz-import-paste" htmlFor={ids.paste}>Paste questions</label>
     <textarea id={ids.paste} className="qz-import-text" dir="auto" rows={8} maxLength={MAX_PASTE_LENGTH} aria-describedby={ids.help} value={text} disabled={disabled} placeholder={SAMPLE} onChange={event => edit(event.target.value)} />
-    <p id={ids.help} className="cw-field-hint">Number each question. Mark the correct option with <code>*</code> at the end of its line, or add a line such as <code>Answer: B</code>. Add <code>Explanation:</code> to show learners why, once the answer is revealed.</p>
+    <p id={ids.help} className="cw-field-hint">Start each question with a number such as <code>Q1.</code> or <code>1.</code>. Mark the correct option with <code>*</code> at the end of its line, or add a line such as <code>Answer: B</code>. Add <code>Explanation:</code> to show learners why, once the answer is revealed.</p>
     <button type="button" className="cw-button cw-primary qz-import-check" disabled={disabled || !text.trim()} onClick={check}><ListChecks size={15} aria-hidden="true" />Check questions</button>
 
     {parsed && <div className="qz-import-review">

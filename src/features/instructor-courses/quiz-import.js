@@ -21,6 +21,7 @@ const ANSWER = /^(?:correct\s+)?answers?\s*[:-]\s*(.+)$/i;
 const EXPLANATION = /^(?:explanation|reason)\s*[:-]\s*(.*)$/i;
 const MARKED = new RegExp(`\\s*(?:\\*|\\(correct\\)|${c(0x2713)}|${c(0x2714)})\\s*$`, "i");
 const TRUE_FALSE = { true: 0, false: 1 };
+const PREAMBLE = /^(?:sure|certainly|of course|absolutely|okay|ok|great|here (?:are|is)|below (?:are|is))\b.*[:.!]$/i;
 
 // AI replies often add markdown emphasis, headings or quotes; they carry no meaning here.
 const tidy = line => line.replace(/\*\*(.+?)\*\*/g, "$1").replace(/__(.+?)__/g, "$1").replace(/^#{1,6}\s+/, "").replace(/^\s*>\s?/, "").trim();
@@ -83,15 +84,31 @@ function parseText(text) {
   // number (an AI's introduction, for example) is ignored.
   const numbered = lines.some(line => QUESTION.test(tidy(line)) || QUESTION_LABEL.test(tidy(line)));
   const items = [], ignored = [];
+  // Code fences (an AI's copyable block) and horizontal rules are treated as blank lines.
+  const tidied = lines.map(line => /^\s*(?:`{3,}|~{3,})/.test(line) ? "" : tidy(line)).map(line => /^(?:-{3,}|_{3,}|\*{3,})$/.test(line) ? "" : line);
+  // Copying a chat reply often drops list numbers and blank lines. A line directly followed by
+  // an option or an Answer line, once the previous question has its options, starts a question.
+  const opensQuestion = index => {
+    const next = tidied.slice(index + 1).find(Boolean);
+    return Boolean(next) && (OPTION.test(next) || ANSWER.test(next));
+  };
   let current = null, blank = false, section = "prompt", started = !numbered;
-  const start = prompt => { current = { prompt: prompt ? [prompt] : [], options: [], markers: [], marked: [], answer: null, explanation: null }; items.push(current); section = "prompt"; };
-  for (const raw of lines) {
-    const line = tidy(raw);
-    if (!line || /^(?:-{3,}|_{3,}|\*{3,})$/.test(line)) { blank = true; continue; }
+  // Without numbers, a lone line with no options or answer (an AI's opening or closing
+  // remark) is listed as ignored instead of becoming a broken question.
+  const settle = () => {
+    if (numbered || !current || current.options.length || current.answer !== null || current.explanation !== null) return;
+    items.pop(); ignored.push(...current.prompt);
+  };
+  const start = prompt => { settle(); current = { prompt: prompt ? [prompt] : [], options: [], markers: [], marked: [], answer: null, explanation: null }; items.push(current); section = "prompt"; };
+  for (const [index, line] of tidied.entries()) {
+    if (!line) { blank = true; continue; }
     const question = QUESTION.exec(line);
     const option = OPTION.exec(line), bullet = !option && BULLET.exec(line);
     const answer = ANSWER.exec(line), explanation = EXPLANATION.exec(line);
     if (question || QUESTION_LABEL.test(line)) { started = true; start(question ? question[1] : ""); }
+    // A typical AI opening before the first question, such as "Here are your questions:".
+    else if (!items.length && PREAMBLE.test(line)) ignored.push(line);
+    else if (started && current && section !== "prompt" && !option && !bullet && !answer && !explanation && opensQuestion(index)) start(line);
     else if (!started) ignored.push(line);
     else if (current && answer) { current.answer = answer[1]; section = "answer"; }
     else if (current && explanation) { current.explanation = explanation[1]; section = "explanation"; }
@@ -110,6 +127,7 @@ function parseText(text) {
     else start(line);
     blank = false;
   }
+  settle();
   return { items: items.map(finishText), ignored };
 }
 
@@ -189,27 +207,41 @@ export const AI_LANGUAGES = ["English", "Urdu", "Hindi", "Arabic", "Roman Urdu"]
 export function aiInstructions({ topic, count, language }) {
   const subject = cleanQuizText(topic).slice(0, 200);
   const total = Math.min(QUIZ_LIMITS.questions, Math.max(1, Math.trunc(Number(count)) || 10));
+  // Chat apps render "1." lines as lists and drop the numbers when the reply is copied, so the
+  // reply uses "Q1." and comes in one code block, whose Copy button copies it exactly.
   return [
     `Write ${total} multiple-choice quiz questions about: ${subject}`,
-    `Write the questions and answers in ${AI_LANGUAGES.includes(language) ? language : "English"}.`,
+    `Write the questions, options and explanations in ${AI_LANGUAGES.includes(language) ? language : "English"}.`,
     "",
     "Rules:",
+    "- Put your whole answer inside ONE code block marked as text, with nothing before or after it, so it can be copied exactly with the code block's Copy button.",
+    '- Start every question with "Q" and its number, for example "Q1.", "Q2.", "Q3.". Never use a numbered list.',
     "- Each question has 3 or 4 answer options and exactly one correct answer.",
+    '- Label the options "A)", "B)", "C)", "D)" in English letters, whatever the language of the text.',
     '- True/False questions are allowed, with the options "A) True" and "B) False".',
     '- Mark the correct option by ending its line with " *".',
     '- After the options, add one line starting with "Explanation:" giving a short reason.',
+    '- Keep the words "Q", "Explanation:" and the option letters in English exactly as shown.',
     "- Quote the Quran only when you are certain of the exact text, and give the surah and ayah number.",
-    "- Use plain text only: no markdown, bold text, tables or extra comments.",
+    "- Inside the code block, use plain text only: no bold, headings or tables.",
     "- Leave one blank line between questions.",
     "",
     "Use exactly this format:",
     "",
-    "1. Question text?",
+    "```text",
+    "Q1. Question text?",
     "A) First option",
     "B) Second option, the correct one *",
     "C) Third option",
     "D) Fourth option",
     "Explanation: A short reason.",
+    "",
+    "Q2. Next question?",
+    "A) First option *",
+    "B) Second option",
+    "C) Third option",
+    "Explanation: A short reason.",
+    "```",
   ].join("\n");
 }
 

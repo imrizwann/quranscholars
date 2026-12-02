@@ -154,6 +154,31 @@ test("the Excel template is served, and rows copied with the headings import cle
   assert.deepEqual(ready(parseQuizInput(copied)).map(question => [question.options.length, question.correctOption]), [[2, 0], [2, 0]]);
 });
 
+test("a chat reply copied as displayed, without list numbers or blank lines, still splits into questions", () => {
+  const copied = [
+    "Here are your questions:",
+    "Which letter is pronounced from the throat?",
+    "A) Ha *", "B) Ba", "C) Mim",
+    "Explanation: Ha is a throat letter.",
+    "How many counts is a natural madd?",
+    "A) One", "B) Two *", "C) Four",
+    "Explanation: It lasts two counts.",
+    "The Quran was revealed in Arabic.",
+    "Answer: True",
+    "Let me know if you need more!",
+  ].join("\n");
+  const result = parseQuizInput(copied);
+  assert.deepEqual(ready(result).map(question => [question.prompt, question.correctOption, question.explanation]), [
+    ["Which letter is pronounced from the throat?", 0, "Ha is a throat letter."],
+    ["How many counts is a natural madd?", 1, "It lasts two counts."],
+    ["The Quran was revealed in Arabic.", 0, ""],
+  ]);
+  assert.equal(result.items.length, 3, "the opening and closing remarks are not questions");
+  assert.deepEqual(result.ignored, ["Here are your questions:", "Let me know if you need more!"]);
+  const fenced = ["```text", "Q1. First?", "A) Yes *", "B) No", "", "Q2. Second?", "A) Yes", "B) No *", "```"].join("\n");
+  assert.deepEqual(ready(parseQuizInput(fenced)).map(question => question.correctOption), [0, 1]);
+});
+
 test("copied questions paste back unchanged", () => {
   const questions = [
     { prompt: "First line\nsecond line", options: ["Ha", "Ba", "Mim"], correctOption: 2, explanation: "Because\nit is." },
@@ -169,8 +194,11 @@ test("AI instructions are bounded, and the example they ask for is itself valid"
   assert(text.split("\n")[0].length < 260, "the topic is capped");
   assert.match(text, /in English\./);
   assert.match(aiInstructions({ topic: "Madd", count: "7", language: "Urdu" }), /^Write 7 .*\n.*in Urdu\./);
-  const example = text.slice(text.indexOf("1. Question text?"));
-  assert.equal(ready(parseQuizInput(example)).length, 1);
+  assert.match(text, /inside ONE code block/);
+  assert.match(text, /"Q1\."/);
+  // The example reply, code fences included, reads as two valid questions.
+  const example = text.slice(text.indexOf("```text"));
+  assert.equal(ready(parseQuizInput(example)).length, 2);
 });
 
 test("shared rules match the API: control characters removed, limits and quiz size enforced", () => {
