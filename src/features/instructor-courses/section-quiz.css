@@ -197,3 +197,7 @@
   .qz-import-ai-copy { grid-column: 1; }
   .course-workspace .qz-question, .qz-settings, .qz-import { padding: 12px; }
 }
+
+/* Add option and Add question read as secondary actions on a light grey fill. */
+.course-workspace .qz :is(.qz-add-option, .qz-add-question > .cw-button) { border-color: color-mix(in srgb, var(--muted-foreground) 22%, var(--border)); background: var(--muted); }
+.course-workspace .qz :is(.qz-add-option, .qz-add-question > .cw-button):hover:not(:disabled) { border-color: var(--primary); background: color-mix(in srgb, var(--muted-foreground) 8%, var(--muted)); color: var(--primary); }
