@@ -604,7 +604,7 @@
 /* Lessons of the selected section sit on light grey, so they stand apart from the white
    panel around them. Grey text inside is darkened to keep about 5.8:1 contrast. */
 .cw-lessons .cw-lesson {
-  background: color-mix(in srgb, var(--muted-foreground) 3%, var(--muted));
+  background: color-mix(in srgb, var(--muted) 60%, var(--surface));
   --muted-foreground: #545e59;
 }
 .cw-lesson-title {

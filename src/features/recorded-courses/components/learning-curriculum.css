@@ -45,7 +45,7 @@
 
 /* Lesson timeline. A light grey panel separates the lessons from the white section card
    and sidebar; a hovered lesson lifts to white. */
-.learning-section-panel { background: color-mix(in srgb, var(--muted-foreground) 3%, var(--muted)); }
+.learning-section-panel { background: color-mix(in srgb, var(--muted) 60%, var(--surface)); }
 /* Darker small text keeps AA contrast (about 5.8:1) on the grey panel. */
 .learning-section-panel .learning-lesson-copy small { color: color-mix(in srgb, var(--foreground) 25%, var(--muted-foreground)); }
 .learning-lessons { position: relative; margin: 0; padding: 6px 0; list-style: none; }
