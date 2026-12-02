@@ -72,28 +72,32 @@ export default function QuizImport({ existingCount, disabled, onAdd, onClose }) 
 
     <details className="qz-import-help">
       <summary>Get questions from your AI assistant</summary>
-      <p className="cw-field-hint">Describe the topic and copy the instructions into Claude, ChatGPT, Gemini or any AI assistant you use. Then paste its answer below. DarsLearn does not send anything to an AI service.</p>
-      <div className="qz-import-ai">
-        <label htmlFor={ids.topic}>Topic</label>
-        <input id={ids.topic} dir="auto" maxLength={200} value={ai.topic} placeholder="For example: Makharij of the throat letters" onChange={event => setAi({ ...ai, topic: event.target.value })} />
-        <label htmlFor={ids.count}>Questions</label>
-        <input id={ids.count} type="number" inputMode="numeric" min={1} max={QUIZ_LIMITS.questions} value={ai.count} onChange={event => setAi({ ...ai, count: event.target.value })} />
-        <label htmlFor={ids.language}>Language</label>
-        <select id={ids.language} value={ai.language} onChange={event => setAi({ ...ai, language: event.target.value })}>{AI_LANGUAGES.map(language => <option key={language}>{language}</option>)}</select>
+      <div className="qz-import-help-body">
+        <p className="cw-field-hint">Describe the topic and copy the instructions into Claude, ChatGPT, Gemini or any AI assistant you use. Then paste its answer below. DarsLearn does not send anything to an AI service.</p>
+        <div className="qz-import-ai">
+          <label htmlFor={ids.topic}>Topic</label>
+          <input id={ids.topic} dir="auto" maxLength={200} value={ai.topic} placeholder="For example: Makharij of the throat letters" onChange={event => setAi({ ...ai, topic: event.target.value })} />
+          <label htmlFor={ids.count}>Questions</label>
+          <input id={ids.count} type="number" inputMode="numeric" min={1} max={QUIZ_LIMITS.questions} value={ai.count} onChange={event => setAi({ ...ai, count: event.target.value })} />
+          <label htmlFor={ids.language}>Language</label>
+          <select id={ids.language} value={ai.language} onChange={event => setAi({ ...ai, language: event.target.value })}>{AI_LANGUAGES.map(language => <option key={language}>{language}</option>)}</select>
+          <button type="button" className="cw-button cw-button-compact qz-import-ai-copy" disabled={ai.topic.trim().length < 3} onClick={copyInstructions}><ClipboardCopy size={15} aria-hidden="true" />Copy AI instructions</button>
+        </div>
+        <p className="qz-import-warning">AI can be wrong, especially about Quran text and tajweed rules. Check every question and answer before adding it.</p>
       </div>
-      <button type="button" className="cw-button cw-button-compact" disabled={ai.topic.trim().length < 3} onClick={copyInstructions}><ClipboardCopy size={15} aria-hidden="true" />Copy AI instructions</button>
-      <p className="qz-import-warning">AI can be wrong, especially about Quran text and tajweed rules. Check every question and answer before adding it.</p>
     </details>
     <details className="qz-import-help">
       <summary>Use a spreadsheet</summary>
-      <p className="cw-field-hint">Download the template and open it in Excel or Google Sheets. Write one question per row, with the correct answer as a letter (or TRUE or FALSE for true/false questions). Then select the filled cells, including the headings, copy them and paste them below.</p>
-      <button type="button" className="cw-button cw-button-compact" onClick={downloadTemplate}><Download size={15} aria-hidden="true" />Download template</button>
+      <div className="qz-import-help-body">
+        <p className="cw-field-hint">Download the template and open it in Excel or Google Sheets. Write one question per row, with the correct answer as a letter (or TRUE or FALSE for true/false questions). Then select the filled cells, including the headings, copy them and paste them below.</p>
+        <button type="button" className="cw-button cw-button-compact" onClick={downloadTemplate}><Download size={15} aria-hidden="true" />Download template</button>
+      </div>
     </details>
     {copyState && <p className="cw-notice" role="status">{copyState}</p>}
     {fallback && <textarea className="qz-import-fallback" aria-label="AI instructions" readOnly rows={8} value={fallback} onFocus={event => event.target.select()} />}
 
     <label className="qz-import-paste" htmlFor={ids.paste}>Paste questions</label>
-    <textarea id={ids.paste} dir="auto" rows={10} maxLength={MAX_PASTE_LENGTH} aria-describedby={ids.help} value={text} disabled={disabled} placeholder={SAMPLE} onChange={event => edit(event.target.value)} />
+    <textarea id={ids.paste} className="qz-import-text" dir="auto" rows={8} maxLength={MAX_PASTE_LENGTH} aria-describedby={ids.help} value={text} disabled={disabled} placeholder={SAMPLE} onChange={event => edit(event.target.value)} />
     <p id={ids.help} className="cw-field-hint">Number each question. Mark the correct option with <code>*</code> at the end of its line, or add a line such as <code>Answer: B</code>. Add <code>Explanation:</code> to show learners why, once the answer is revealed.</p>
     <button type="button" className="cw-button cw-primary qz-import-check" disabled={disabled || !text.trim()} onClick={check}><ListChecks size={15} aria-hidden="true" />Check questions</button>
 

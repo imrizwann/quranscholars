@@ -130,7 +130,7 @@ function QuizFields({ initial, courseId, sectionId, disabled, onEditing, onBusy 
           <legend className="sr-only">Question {index + 1}</legend>
           <div className="qz-question-head">
             <span className="qz-number" aria-hidden="true">{index + 1}</span>
-            <label className="qz-prompt">Question {index + 1}<textarea name={`questions[${index}][prompt]`} dir="auto" rows={2} {...inputError(`questions[${index}][prompt]`)} required minLength={3} maxLength={QUIZ_LIMITS.prompt} value={item.prompt} placeholder="Type the question learners will answer" onChange={event => changeQuestion(index, "prompt", event.target.value)} /></label>
+            <label className="qz-prompt">Question {index + 1}<textarea name={`questions[${index}][prompt]`} dir="auto" rows={1} {...inputError(`questions[${index}][prompt]`)} required minLength={3} maxLength={QUIZ_LIMITS.prompt} value={item.prompt} placeholder="Type the question learners will answer" onChange={event => changeQuestion(index, "prompt", event.target.value)} /></label>
             {draft.questions.length > 1 && <button type="button" className="cw-button cw-danger cw-icon-button" aria-label={`Remove question ${index + 1}`} title="Remove question" onClick={() => change(previous => ({ ...previous, questions: previous.questions.filter((_, i) => i !== index) }))}><Trash2 size={15} aria-hidden="true" /></button>}
           </div>
           <div className="qz-options" role="group" aria-label={`Answer options for question ${index + 1}`}>
@@ -150,8 +150,8 @@ function QuizFields({ initial, courseId, sectionId, disabled, onEditing, onBusy 
             })}
             <button type="button" className="cw-button cw-button-compact qz-add-option" disabled={blocked || item.options.length >= MAX_OPTIONS} onClick={() => changeQuestion(index, "options", [...item.options, ""])}><Plus size={15} aria-hidden="true" />Add option</button>
           </div>
-          <label className="qz-explanation">Explanation <span className="cw-field-hint">(optional, shown to learners with the correct answer)</span>
-            <textarea name={`questions[${index}][explanation]`} dir="auto" rows={2} {...inputError(`questions[${index}][explanation]`)} maxLength={QUIZ_LIMITS.explanation} value={item.explanation} placeholder="Why this answer is correct" onChange={event => changeQuestion(index, "explanation", event.target.value)} />
+          <label className="qz-explanation"><span className="qz-explanation-head">Explanation<small>Optional. Learners see it with the correct answer.</small></span>
+            <textarea name={`questions[${index}][explanation]`} dir="auto" rows={1} {...inputError(`questions[${index}][explanation]`)} maxLength={QUIZ_LIMITS.explanation} value={item.explanation} placeholder="Why this answer is correct" onChange={event => changeQuestion(index, "explanation", event.target.value)} />
           </label>
         </fieldset>
       </li>)}

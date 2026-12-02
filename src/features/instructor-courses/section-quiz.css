@@ -150,3 +150,50 @@
   .qz-import { padding: 12px; }
   .qz-import-ai { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Compact controls. The studio sizes fields (47px) and buttons (44px) for single forms; a
+   quiz repeats them dozens of times, so inside the quiz editor they are smaller and evenly
+   spaced. Mobile keeps 16px text in fields so phones do not zoom. */
+.course-workspace .qz :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select, textarea) { padding: 7px 10px; border-radius: 6px; font-size: var(--font-size-body); line-height: 1.45; }
+.course-workspace .qz :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select) { min-height: 38px; }
+/* Question and explanation boxes start at one line and grow with their text. */
+.course-workspace .qz :is(.qz-prompt, .qz-explanation) textarea { min-height: 38px; max-height: 320px; field-sizing: content; }
+.course-workspace .qz .qz-import-text { min-height: 160px; }
+.course-workspace .qz .cw-button { min-height: 36px; padding: 6px 12px; }
+.course-workspace .qz .cw-button-compact { min-height: 34px; padding: 5px 10px; }
+.course-workspace .qz .cw-icon-button { flex: 0 0 34px; width: 34px; min-height: 34px; padding: 0; }
+
+.qz-form { gap: 14px; }
+.qz-questions { gap: 10px; }
+.course-workspace .qz-question { padding: 14px 16px; }
+.qz-settings { gap: 12px 14px; padding: 14px 16px; }
+/* The number and delete button line up with the question box, not the middle of the card. */
+.qz-question-head { align-items: flex-start; }
+.qz-number { margin: 25px 0 0; }
+.qz-question-head > .cw-icon-button { margin: 23px 0 0; }
+.qz-options { gap: 6px; margin-top: 12px; }
+.qz-explanation { gap: 4px; margin-top: 12px; }
+.qz-explanation-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.qz-explanation-head small { color: var(--muted-foreground); font-size: var(--font-size-caption); font-weight: 400; }
+.qz-add-question { gap: 8px 12px; }
+.qz-savebar { padding: 10px 12px; }
+
+/* Bulk entry */
+.qz-bulk-bar { margin-top: 14px; }
+.qz-import { gap: 10px; padding: 14px 16px; }
+.qz-import-help { padding: 0; }
+.qz-import-help summary { padding: 10px 12px; }
+.qz-import-help-body { display: grid; gap: 10px; padding: 0 12px 12px; }
+.qz-import-ai { gap: 8px 12px; }
+.qz-import-ai input[type=number] { max-width: 96px; }
+.qz-import-ai-copy { grid-column: 2; justify-self: start; }
+.qz-import-review { gap: 10px; }
+.qz-import-list > li { gap: 6px; padding: 10px 12px; }
+
+@media (max-width: 640px) {
+  .course-workspace .qz :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select, textarea) { font-size: 16px; }
+  .qz-number { display: none; }
+  .qz-question-head > .cw-icon-button { margin-top: 25px; }
+  .qz-import-ai-copy { grid-column: 1; }
+  .course-workspace .qz-question, .qz-settings, .qz-import { padding: 12px; }
+}
