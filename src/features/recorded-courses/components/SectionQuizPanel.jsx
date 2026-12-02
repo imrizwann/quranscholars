@@ -20,7 +20,7 @@ function QuizHeader({ quiz, exit }) {
   return <div className="learning-quiz-heading">
     <span className="learning-quiz-heading-icon" aria-hidden="true"><ClipboardCheck size={20} /></span>
     <div>
-      <h2>{quiz.title}</h2>
+      <h2 dir="auto">{quiz.title}</h2>
       <ul className="learning-quiz-facts" aria-label="Quiz details">
         <li>{quiz.questions.length} {quiz.questions.length === 1 ? "question" : "questions"}</li>
         <li>Pass mark {quiz.passingPercent}%</li>
@@ -90,11 +90,11 @@ function QuizForm({ quiz, courseId, sectionId, onDone, refreshing }) {
         })}</ol>
       </div>
       <fieldset className="learning-quiz-question" key={question.id} disabled={blocked}>
-        <legend tabIndex={-1} ref={heading}><span className="learning-quiz-number">Question {index + 1}</span><span className="learning-quiz-prompt">{question.prompt}</span></legend>
+        <legend tabIndex={-1} ref={heading}><span className="learning-quiz-number">Question {index + 1}</span><span className="learning-quiz-prompt" dir="auto">{question.prompt}</span></legend>
         <div className="learning-quiz-options">{question.options.map((option, optionIndex) => <label key={optionIndex}>
           <input type="radio" name={`question-${question.id}`} value={optionIndex} checked={answers[question.id] === String(optionIndex)} onChange={event => setAnswers(previous => ({ ...previous, [question.id]: event.target.value }))} />
           <span className="learning-quiz-letter" aria-hidden="true">{letter(optionIndex)}</span>
-          <span>{option}</span>
+          <span dir="auto">{option}</span>
         </label>)}</div>
       </fieldset>
       <nav className="learning-quiz-navigation" aria-label="Quiz navigation">
@@ -153,7 +153,7 @@ function SubmittedQuiz({ quiz, result, refreshing, onDone, onRetake }) {
                 <span className="learning-quiz-number">Question {index + 1} of {total}</span>
                 {verdict && <span className="learning-quiz-verdict" data-tone={verdict}>{verdict === "correct" ? <Check size={13} strokeWidth={3} aria-hidden="true" /> : <X size={13} strokeWidth={3} aria-hidden="true" />}{verdict === "correct" ? "Correct" : "Incorrect"}</span>}
               </span>
-              <span className="learning-quiz-prompt">{question.prompt}</span>
+              <span className="learning-quiz-prompt" dir="auto">{question.prompt}</span>
             </legend>
             <div className="learning-quiz-options">{question.options.map((option, optionIndex) => {
               const mine = chosen === optionIndex;
@@ -163,11 +163,12 @@ function SubmittedQuiz({ quiz, result, refreshing, onDone, onRetake }) {
               return <label key={optionIndex} data-tone={tone}>
                 <input type="radio" name={`submitted-${question.id}`} value={optionIndex} checked={mine} readOnly />
                 <span className="learning-quiz-letter" aria-hidden="true">{mark}</span>
-                <span>{option}</span>
+                <span dir="auto">{option}</span>
                 {mine && <span className="learning-quiz-chosen">Your answer</span>}
                 {rightAnswer && <span className="learning-quiz-chosen">Correct answer</span>}
               </label>;
             })}</div>
+            {outcome?.explanation && <div className="learning-quiz-explanation"><strong>Explanation</strong><p dir="auto">{outcome.explanation}</p></div>}
           </fieldset>
         </li>;
       })}</ol>

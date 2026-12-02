@@ -96,3 +96,57 @@
   .cw-quiz-option.qz-option { gap: 6px; padding-left: 2px; padding-right: 2px; }
   .qz-letter { width: 22px; height: 22px; }
 }
+
+/* Question text can span lines and be written in Arabic, Urdu or English. */
+.course-workspace .qz-prompt textarea, .course-workspace .qz-explanation textarea { width: 100%; min-height: 44px; resize: vertical; line-height: 1.55; }
+.qz-explanation { display: grid; gap: 6px; margin-top: 12px; padding-left: 40px; font-size: var(--font-size-label); font-weight: 600; }
+.qz-explanation .cw-field-hint { display: inline; font-weight: 400; }
+
+/* Bulk entry */
+.qz-bulk-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.qz-import { display: grid; gap: 12px; margin-top: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.qz-import-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.qz-import-head h4 { font-size: 1rem; font-weight: 650; }
+.qz-import-help { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
+.qz-import-help[open] { display: grid; gap: 10px; }
+.qz-import-help summary { font-weight: 600; cursor: pointer; }
+.qz-import-ai { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 8px 12px; font-size: var(--font-size-label); font-weight: 600; }
+.qz-import-help > .cw-button { justify-self: start; }
+.qz-import-ai input[type=number] { max-width: 110px; }
+.qz-import-warning { padding: 8px 10px; border-radius: 6px; background: color-mix(in srgb, #c98a10 12%, var(--surface)); color: var(--foreground); font-size: var(--font-size-label); }
+.course-workspace .qz-import-paste { display: block; font-weight: 600; font-size: var(--font-size-label); }
+.course-workspace .qz-import textarea { width: 100%; resize: vertical; font-family: inherit; line-height: 1.55; }
+.qz-import code { padding: 0 4px; border-radius: 4px; background: var(--muted); font-size: .9em; }
+.qz-import-check { justify-self: start; }
+.qz-import-review { display: grid; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.qz-import-summary { font-weight: 650; }
+.qz-import-summary:focus { outline: none; }
+.qz-import-ignored { padding: 8px 10px; border-radius: 6px; background: var(--muted); font-size: var(--font-size-label); }
+.qz-import-ignored ul { margin-top: 4px; padding-inline-start: 18px; color: var(--muted-foreground); list-style: disc; }
+.qz-import-list { display: grid; gap: 10px; max-height: 520px; overflow: auto; padding-right: 4px; list-style: none; }
+.qz-import-list > li { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
+.qz-import-list > li[data-state=invalid] { border-color: color-mix(in srgb, var(--destructive) 55%, var(--border)); background: color-mix(in srgb, var(--destructive) 4%, var(--surface)); }
+.course-workspace.course-workspace .qz-import-include { display: inline-flex; align-items: center; gap: 8px; font-size: var(--font-size-label); font-weight: 600; cursor: pointer; }
+.qz-import-flag { color: var(--destructive); font-size: var(--font-size-label); font-weight: 650; }
+.qz-import-prompt { font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+.qz-import-options { display: grid; gap: 4px; }
+.qz-import-options li { display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.qz-import-options li[data-correct] { color: var(--primary); font-weight: 600; }
+.qz-import-options li[data-correct] .qz-letter { background: var(--primary); color: var(--primary-foreground); }
+.qz-import-explanation { display: grid; gap: 2px; color: var(--muted-foreground); font-size: var(--font-size-label); }
+.qz-import-explanation p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.qz-import-problems { padding-inline-start: 18px; color: var(--destructive); font-size: var(--font-size-label); list-style: disc; }
+.qz-import-mode { display: grid; gap: 6px; margin: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
+.qz-import-mode legend { padding: 0 4px; font-weight: 600; font-size: var(--font-size-label); }
+.course-workspace.course-workspace .qz-import-mode label, .course-workspace.course-workspace .qz-import-confirm { display: flex; align-items: center; gap: 8px; font-size: var(--font-size-label); cursor: pointer; }
+/* The studio stretches inputs to full width; choice controls keep their natural size. The
+   repeated class outranks the studio's input rule without !important. */
+.course-workspace.course-workspace .qz-import input:is([type=checkbox], [type=radio]):not([hidden]) { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; padding: 0; accent-color: var(--primary); }
+.qz-import-confirm { font-weight: 600; }
+.qz-import-review > .cw-button { justify-self: start; }
+
+@media (max-width: 640px) {
+  .qz-explanation { padding-left: 0; }
+  .qz-import { padding: 12px; }
+  .qz-import-ai { grid-template-columns: minmax(0, 1fr); }
+}

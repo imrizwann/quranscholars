@@ -274,12 +274,12 @@ test("instructor questions survive a failed refresh, validate clearly, save and 
   const input = name => document.getElementsByName(name)[0];
   const fill = async (name, value) => act(async () => {
     const element = input(name);
-    Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set.call(element, value);
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(element), "value").set.call(element, value);
     element.dispatchEvent(new window.Event("input", { bubbles: true }));
   });
   await fill("questions[0][prompt]", "Which answer is correct?");
   await click(button("Save draft"));
-  assert.match(document.querySelector('[role="alert"]').textContent, /option 1/);
+  assert.match(document.querySelector('[role="alert"]').textContent, /option A/);
   assert.equal(document.activeElement, input("questions[0][options][0]"));
   assert.equal(writes.length, 0);
   await fill("questions[0][options][0]", "First answer");
@@ -307,4 +307,98 @@ test("instructor questions survive a failed refresh, validate clearly, save and 
   await fill("questions[0][prompt]", "An updated question?");
   await click(button("Save draft")); await settle(() => stored.questions[0].prompt === "An updated question?");
   assert.notEqual(writes.at(-1).version, null, "editing uses the saved version instead of creating a second quiz");
+}));
+
+// Bulk entry: pasted questions are checked, shown as plain text, added only after review,
+// and saved through the normal quiz save.
+function quizServer(initial) {
+  let stored = initial; const writes = [];
+  globalThis.fetch = async request => {
+    if (request.method === "PUT") { const body = await request.json(); writes.push(body); stored = { ...body, version: randomUUID() }; return response(stored); }
+    return response(stored);
+  };
+  return { writes, stored: () => stored };
+}
+async function setText(element, value) {
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(element), "value").set.call(element, value);
+    element.dispatchEvent(new window.Event("input", { bubbles: true }));
+  });
+}
+const existingQuiz = () => ({ title: "Practice quiz", version: randomUUID(), published: false, passingPercent: 70,
+  questions: [{ prompt: "Existing question?", options: ["Yes", "No"], correctOption: 0, explanation: "" }] });
+const editor = mod => React.createElement(mod.Editor, { courseId: "course1", sectionId: "section1", open: true, onOpenChange() {}, onEditing() {}, onBusy() {} });
+
+test("pasted questions are checked, shown as plain text, added after review and saved with explanations", async () => fixture(async ({ mod, render, settle }) => {
+  const server = quizServer(existingQuiz());
+  await render(editor(mod)); await settle(() => button("Save draft"));
+  await click(button("Add questions in bulk"));
+  const paste = document.querySelector(".qz-import textarea[aria-describedby]");
+  assert.equal(paste.getAttribute("dir"), "auto");
+  await setText(paste, [
+    "Here are the questions:",
+    "1. Which letter is a throat letter? <img src=x onerror=\"globalThis.quizInjected=true\">",
+    "A) Ha *", "B) Ba", "Explanation: Ha comes from the throat.", "",
+    "2. Natural madd counts?", "A) Two", "B) Four", "Answer: A", "",
+    "3. Nothing is marked", "A) One", "B) Two",
+  ].join("\n"));
+  await click(button("Check questions"));
+  await settle(() => document.querySelector(".qz-import-summary"));
+  assert.match(document.querySelector(".qz-import-summary").textContent, /2 of 3 questions are ready, 1 need changes/);
+  assert.equal(document.querySelector(".qz-import img"), null, "pasted markup is shown as text, never as HTML");
+  assert.match(document.querySelector(".qz-import-list").textContent, /<img src=x/);
+  assert.equal(globalThis.quizInjected, undefined);
+  assert.match(document.querySelector(".qz-import-ignored").textContent, /Here are the questions:/);
+  assert.match(document.querySelector(".qz-import-problems").textContent, /Mark the correct option/);
+  const add = button("Add 2 questions");
+  assert.equal(add.disabled, true, "nothing is added before the instructor confirms the review");
+  await click([...document.querySelectorAll(".qz-import-confirm input")][0]);
+  assert.equal(button("Add 2 questions").disabled, false);
+  await click(button("Add 2 questions"));
+  assert.equal(document.querySelector(".qz-import"), null);
+  assert.match(document.body.textContent, /2 questions added\. Check them below, then save the quiz\./);
+  assert.equal(document.getElementsByName("questions[0][prompt]")[0].value, "Existing question?");
+  assert.equal(document.getElementsByName("questions[2][prompt]")[0].value, "Natural madd counts?");
+  assert.equal(server.writes.length, 0, "importing does not save");
+  await click(button("Save draft")); await settle(() => server.writes.length === 1);
+  assert.deepEqual(server.writes[0].questions.map(question => [question.prompt.slice(0, 20), question.correctOption, question.explanation]), [
+    ["Existing question?", 0, ""], ["Which letter is a th", 0, "Ha comes from the throat."], ["Natural madd counts?", 0, ""],
+  ]);
+}));
+
+test("replacing questions asks for confirmation, and copied questions use the paste format", async () => fixture(async ({ mod, render, settle }) => {
+  quizServer(existingQuiz());
+  let clipboard = "";
+  Object.defineProperty(window.navigator, "clipboard", { configurable: true, value: { writeText: async text => { clipboard = text; } } });
+  await render(editor(mod)); await settle(() => button("Save draft"));
+  await click(button("Copy questions"));
+  await settle(() => clipboard);
+  assert.equal(clipboard, "1. Existing question?\nA) Yes *\nB) No");
+  await click(button("Add questions in bulk"));
+  await setText(document.querySelector(".qz-import textarea[aria-describedby]"), "1. Replacement question?\nA) First *\nB) Second\nExplanation: Because.");
+  await click(button("Check questions")); await settle(() => document.querySelector(".qz-import-summary"));
+  await click([...document.querySelectorAll(".qz-import-mode input")][1]);
+  await click(document.querySelector(".qz-import-confirm input"));
+  await click(button("Replace with 1 question"));
+  await settle(() => document.body.textContent.includes("Replace 1 existing question?"));
+  assert.equal(document.getElementsByName("questions[0][prompt]")[0].value, "Existing question?", "nothing changes before confirming");
+  await click(button("Replace questions"));
+  await settle(() => document.getElementsByName("questions[0][prompt]")[0]?.value === "Replacement question?");
+  assert.equal(document.getElementsByName("questions[1][prompt]").length, 0);
+  assert.equal(document.getElementsByName("questions[0][explanation]")[0].value, "Because.");
+}));
+
+test("learners see an explanation with a revealed answer, as plain text in its own direction", async () => fixture(async ({ mod, render, settle }) => {
+  const results = [{ questionId: "q1", correct: true, correctOption: 1, explanation: "Because <b>it</b> is." }, { questionId: "q2", correct: false }];
+  const latestAttempt = { scorePercent: 50, correctCount: 1, passed: false, submittedAt: new Date().toISOString(), attemptsRemaining: 3, answers: [{ questionId: "q1", optionIndex: 1 }, { questionId: "q2", optionIndex: 0 }], results };
+  globalThis.fetch = async () => response({ title: "Practice", version: "v1", passingPercent: 70, attemptsRemaining: 3, passed: false, latestAttempt,
+    questions: [{ id: "q1", prompt: ["Line one", "Line two"].join(String.fromCharCode(10)), options: ["First", "Second"] }, { id: "q2", prompt: "Hidden answer", options: ["A", "B"] }] });
+  await render(React.createElement(mod.Quiz, { courseId: "course1", sectionId: "section1", onDone() {} }));
+  await settle(() => document.body.textContent.includes("Your answers"));
+  const explanations = document.querySelectorAll(".learning-quiz-explanation");
+  assert.equal(explanations.length, 1, "only the question whose answer is revealed shows an explanation");
+  assert.equal(explanations[0].querySelector("p").textContent, "Because <b>it</b> is.");
+  assert.equal(explanations[0].querySelector("b"), null);
+  assert.equal(explanations[0].querySelector("p").getAttribute("dir"), "auto", "the label does not decide the direction of the text");
+  assert.equal(document.querySelector(".learning-quiz-answers .learning-quiz-prompt").getAttribute("dir"), "auto");
 }));

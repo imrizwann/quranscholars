@@ -1,19 +1,21 @@
+import { QUIZ_LIMITS, cleanQuizText, questionProblems } from "./quiz-rules.js";
+
+const fieldName = (index, field) => {
+  const [name, option] = field.split(".");
+  if (name === "options") return `questions[${index}][options][${option ?? 0}]`;
+  return `questions[${index}][${name === "correctOption" ? "correct" : name}]`;
+};
+
 // Match the instructor API's constraints and identify the field to correct.
 export function validateQuizDraft(draft) {
-  const length = value => value.trim().length;
-  if (length(draft.title) < 3 || length(draft.title) > 150) return { field: "title", message: "Enter a quiz title between 3 and 150 characters." };
+  const title = cleanQuizText(draft.title);
+  if (title.length < 3 || title.length > QUIZ_LIMITS.title) return { field: "title", message: `Enter a quiz title between 3 and ${QUIZ_LIMITS.title} characters.` };
   const pass = Number(draft.passingPercent);
   if (!Number.isInteger(pass) || pass < 1 || pass > 100) return { field: "passingPercent", message: "Enter a whole-number pass mark from 1 to 100." };
+  if (draft.questions.length > QUIZ_LIMITS.questions) return { field: "questions[0][prompt]", message: `A quiz can have up to ${QUIZ_LIMITS.questions} questions. Remove ${draft.questions.length - QUIZ_LIMITS.questions} to save.` };
   for (const [index, question] of draft.questions.entries()) {
-    const field = `questions[${index}]`;
-    if (length(question.prompt) < 3 || length(question.prompt) > 1000) return { field: `${field}[prompt]`, message: `Question ${index + 1}: enter a question between 3 and 1,000 characters.` };
-    const seen = new Set();
-    for (const [optionIndex, option] of question.options.entries()) {
-      const normalized = option.trim().toLocaleLowerCase();
-      if (!normalized || length(option) > 400) return { field: `${field}[options][${optionIndex}]`, message: `Question ${index + 1}: enter option ${optionIndex + 1} (up to 400 characters), or remove the unused option.` };
-      if (seen.has(normalized)) return { field: `${field}[options][${optionIndex}]`, message: `Question ${index + 1}: each answer option must be different.` };
-      seen.add(normalized);
-    }
+    const [problem] = questionProblems({ ...question, correctOption: Number(question.correctOption) });
+    if (problem) return { field: fieldName(index, problem.field), message: `Question ${index + 1}: ${problem.message.charAt(0).toLowerCase()}${problem.message.slice(1)}` };
   }
   return null;
 }
