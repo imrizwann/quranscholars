@@ -51,7 +51,8 @@
 .learning-lessons { position: relative; margin: 0; padding: 6px 0; list-style: none; }
 .learning-lessons > li { position: relative; }
 /* Connector between lesson dots */
-.learning-lessons > li:not(:last-child)::after { content: ""; position: absolute; left: 26px; top: 36px; bottom: -12px; width: 2px; background: color-mix(in srgb, var(--muted-foreground) 30%, var(--muted)); }
+/* Drawn above the lesson rows, so a hovered or current row background cannot hide it. */
+.learning-lessons > li:not(:last-child)::after { content: ""; position: absolute; z-index: 2; left: 26px; top: 36px; bottom: -12px; width: 2px; background: color-mix(in srgb, var(--muted-foreground) 30%, var(--muted)); pointer-events: none; }
 .learning-lessons > li[data-state="done"]:not(:last-child)::after { background: color-mix(in srgb, var(--primary) 45%, var(--border)); }
 .learning-lessons a { position: relative; z-index: 1; display: flex; align-items: flex-start; gap: 12px; margin: 0 6px; padding: 10px 8px 10px 10px; border-radius: 8px; color: var(--foreground); transition: background-color 160ms var(--ease-out-ui, ease); }
 @media (hover: hover) { .learning-lessons a:hover { background: var(--surface); } }
@@ -61,6 +62,8 @@
 li[data-state="done"] .learning-lesson-node { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
 li[data-state="started"] .learning-lesson-node { border-color: var(--primary); color: var(--primary); }
 a[aria-current=page] .learning-lesson-node { border-color: var(--primary); background: var(--surface); color: var(--primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent); }
+/* A completed lesson keeps its green check while it is open; the ring still marks it as current. */
+li[data-state="done"] a[aria-current=page] .learning-lesson-node { background: var(--primary); color: var(--primary-foreground); }
 .learning-lesson-copy { flex: 1; min-width: 0; }
 .learning-lesson-copy strong { display: block; font-size: .9375rem; font-weight: 550; line-height: 1.45; }
 a[aria-current=page] .learning-lesson-copy strong { color: var(--primary); font-weight: 650; }
