@@ -32,7 +32,7 @@ function CourseDetailsContent({ course, catalogUrl, catalogState, relatedCourses
           {hasOutcomes && <Outcomes outcomes={course.outcomes} />}
           <div className={hasOutcomes ? "cd-about" : undefined}>
             {hasOutcomes && <h3>About this course</h3>}
-            <CourseDescription key={course.id || course.slug} text={course.description} />
+            <CourseDescription key={course.id || course.slug} stripHeading text={course.description} />
           </div>
           {course.tags.length > 0 && <ul className="cd-tags" aria-label="Course topics">{course.tags.map((tag, index) => <li key={index}>{tag}</li>)}</ul>}
         </section>

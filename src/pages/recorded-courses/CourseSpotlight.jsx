@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { splitOutcomes } from "@/features/recorded-courses/model/courseText.js";
 import { ArrowRight, Check, CirclePlay, Clock3, Languages, Layers3, PlayCircle, Signal } from "lucide-react";
 import CourseLearningLink from "@/features/recorded-courses/components/CourseLearningLink.jsx";
 import ProfileAvatar from "@/features/profile/components/ProfileAvatar.jsx";
@@ -12,7 +13,7 @@ const listed = value => value && value !== "Not specified";
 // using the course's real outcomes, structure and teacher.
 export default function CourseSpotlight({ course }) {
   const { data: details } = useGetRecordedCourseBySlugQuery(course.slug);
-  const outcomes = (details?.outcomes || []).filter(Boolean).slice(0, MAX_OUTCOMES);
+  const outcomes = splitOutcomes((details?.outcomes || [])).items.slice(0, MAX_OUTCOMES);
   const sections = details?.sections?.filter(section => section.lessons.length).length || course.totalSections;
   const { instructor } = course;
   const hasTeacher = instructor?.name && instructor.name !== "Instructor not listed";

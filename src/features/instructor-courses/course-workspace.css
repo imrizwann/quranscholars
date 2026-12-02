@@ -1466,3 +1466,6 @@
   .course-workspace input:not([type=checkbox]):not([type=radio]), .course-workspace textarea { font-size: 16px; }
   .cw-readiness-list > li { gap: 10px; }
 }
+
+/* Soft guidance shown while an instructor types; it never blocks saving. */
+.cw-field-warning { display: block; margin-top: 4px; color: #7a5a0c; font-size: var(--font-size-label); font-weight: 500; line-height: 1.5; }

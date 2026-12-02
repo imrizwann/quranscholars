@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { splitOutcomes } from "@/features/recorded-courses/model/courseText.js";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, Clock3, Globe2, Layers3, MonitorPlay, PlayCircle, Signal, Users, VideoOff } from "lucide-react";
@@ -171,11 +172,14 @@ export function SectionNav() {
 
 /* ---------- Learning outcomes ---------- */
 
-export function Outcomes({ outcomes }) {
+export function Outcomes({ outcomes: all }) {
   const [showAll, setShowAll] = useState(false);
+  // A lead-in such as "By the end of this course, you will be able to:" is text, not an outcome.
+  const { lead, items: outcomes } = splitOutcomes(all);
   const visible = showAll ? outcomes : outcomes.slice(0, OUTCOME_PREVIEW);
   const hidden = outcomes.length - OUTCOME_PREVIEW;
   return <div className="cd-outcomes">
+    {lead.map((text, index) => <p key={index} className="cd-outcomes-lead">{text}</p>)}
     <ul>{visible.map((outcome, index) => <li key={index}><span><Check aria-hidden="true" /></span>{outcome}</li>)}</ul>
     {hidden > 0 && <button type="button" className="cd-text-button" aria-expanded={showAll} onClick={() => setShowAll(value => !value)}>
       {showAll ? "Show fewer" : `Show all ${outcomes.length} outcomes`}<ChevronDown size={16} className={showAll ? "rotate-180" : undefined} aria-hidden="true" />

@@ -228,3 +228,39 @@
   .learning-content-toggle > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .learning-topbar-title h1 { font-size: .9375rem; }
 }
+
+/* ==========================================================================
+   Readability, lesson focus and phone order
+   ========================================================================== */
+/* About 70 characters per line, in darker text, for comfortable reading. */
+.learning-description, .learning-requirements, .learning-outcomes-lead, .learning-instructor p { max-width: 72ch; }
+.learning-description, .learning-requirements, .learning-outcomes-lead { color: color-mix(in srgb, var(--foreground) 85%, var(--muted-foreground)); }
+.learning-outcomes-lead { margin-top: 12px; font-size: .9375rem; line-height: 1.7; }
+.learning-inline-link { padding: 0; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.learning-inline-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 2px; }
+/* The save status sits right under Previous and Up next, inside the lesson card. */
+.learning-lesson-navigation + .learning-save-status { margin-top: -10px; }
+
+/* Tablets and phones: the lesson tools follow the video, and the lesson list comes after them.
+   The top-bar Course content button scrolls to the list. */
+@media (max-width: 1000px) {
+  .learning-grid { grid-template-areas: "stage" "details" "curriculum"; }
+  .learning-curriculum { scroll-margin-top: 72px; }
+}
+/* Phones keep the previous and next lesson names, shortened to fit. */
+@media (max-width: 640px) {
+  .learning-step strong { display: block; font-size: var(--font-size-label); }
+  .learning-step small { font-size: var(--font-size-caption); letter-spacing: .04em; text-transform: uppercase; }
+  .learning-step-next small { color: color-mix(in srgb, var(--primary-foreground) 80%, transparent); }
+  .learning-lesson-navigation + .learning-save-status { margin-top: -4px; padding-inline: 16px; }
+}
+/* Lesson names shorten at their end, also in the right-aligned Up next step. */
+.learning-step > span > strong { max-width: 100%; }
+/* Phones: shorter tab labels without icons, so all tabs fit without hidden scrolling. */
+.learning-tab-short { display: none; }
+@media (max-width: 640px) {
+  .learning-tabs button > svg { display: none; }
+  .learning-tab-full { display: none; }
+  .learning-tab-short { display: inline; }
+}
+@media (max-width: 380px) { .learning-tabs { gap: 0; padding-inline: 4px; } .learning-tabs button { padding-inline: 5px; } }

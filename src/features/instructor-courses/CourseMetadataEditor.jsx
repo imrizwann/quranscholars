@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { descriptionStartsWithHeading } from "@/features/recorded-courses/model/courseText.js";
 import { Check, X } from "lucide-react";
 import AsyncButton from "@/components/ui/AsyncButton.jsx";
 import SelectField from "@/components/ui/SelectField.jsx";
@@ -59,7 +60,7 @@ export default function CourseMetadataEditor({ course, disabled, onBusy, onCance
   return <form className="cw-stack" onSubmit={submit} aria-label="Edit course details">
     <label>Course title<input {...inputProps("title")} required minLength={3} maxLength={150} autoFocus />{feedback("title")}</label>
     <label>Subtitle (optional)<input {...inputProps("shortDescription")} maxLength={200} placeholder="Summarize what learners will gain" aria-describedby={["metadata-subtitle-help", fieldErrors.shortDescription && "metadata-shortDescription-error"].filter(Boolean).join(" ")} /><span id="metadata-subtitle-help" className="cw-field-hint">Shown below the course title and on course cards. {values.shortDescription.length}/200 characters.</span>{feedback("shortDescription")}</label>
-    <label>Description<textarea {...inputProps("description")} required minLength={30} maxLength={10000} rows={6} aria-describedby={["metadata-description-help", fieldErrors.description && "metadata-description-error"].filter(Boolean).join(" ")} /><span id="metadata-description-help" className="cw-field-hint">Use paragraphs for a clear course introduction. At least 30 characters. {values.description.length.toLocaleString("en")}/10,000 characters.</span>{feedback("description")}</label>
+    <label>Description<textarea {...inputProps("description")} required minLength={30} maxLength={10000} rows={6} aria-describedby={["metadata-description-help", fieldErrors.description && "metadata-description-error"].filter(Boolean).join(" ")} /><span id="metadata-description-help" className="cw-field-hint">Use paragraphs for a clear course introduction, and start with the text itself: the page adds its own heading. At least 30 characters. {values.description.length.toLocaleString("en")}/10,000 characters.</span>{descriptionStartsWithHeading(values.description) && <span className="cw-field-warning" role="status">The first line looks like a heading. Learners see a heading already, so it is left out on course pages; you can delete it.</span>}{feedback("description")}</label>
     <div className="cw-form-grid">
       <CourseCategorySelect value={category || values.category} disabled={busy} error={fieldErrors.category} onChange={item => { change("category", item?._id || ""); setCategory(item); }} />
       <SelectField label="Level" name="level" value={values.level || null} options={["Beginner", "Intermediate", "Advanced"]} required disabled={busy} error={fieldErrors.level} onChange={(value) => change("level", value)} />

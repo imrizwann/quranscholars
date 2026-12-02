@@ -23,19 +23,29 @@ import { QueryMessage } from "@/features/instructor-courses/WorkspaceParts.jsx";
 import "@/layouts/workspace.css";
 import "./course-learning.css";
 import { instructorProfileUrl } from "@/features/profile/instructor-link.js";
+import { splitOutcomes } from "@/features/recorded-courses/model/courseText.js";
 
 function ClassroomSkeleton({ label }) {
   return <div className="learning-skeleton" role="status" aria-busy="true"><span className="sr-only">{label}</span><div className="learning-skeleton-stage"><div className="learning-skeleton-line" /><div className="learning-skeleton-video" /><div className="learning-skeleton-line" /></div><div className="learning-skeleton-content">{Array.from({ length: 7 }, (_, index) => <div className="learning-skeleton-line" key={index} />)}</div></div>;
 }
 
 // Lesson first (what to do now), then the course context a learner may want to revisit.
-function CourseOverview({ course, lesson, section, resources }) {
+// The Overview tab is about the lesson being watched; course information has its own tab.
+function LessonOverview({ lesson, section, resources, onCourse }) {
+  const described = Boolean(lesson.description || section.description);
   return <div className="learning-overview">
     {lesson.description && <section><h2>About this lesson</h2><p className="learning-description">{lesson.description}</p></section>}
     {resources}
     {section.description && <section><h2>In this section</h2><p className="learning-description">{section.description}</p></section>}
-    <section><h2>About this course</h2><CourseDescription key={course.id} text={course.description || "Work through the lessons in order and return to any topic whenever you need to practice."} textClassName="learning-description" buttonClassName="cw-button mt-2" /><dl className="learning-course-facts"><div><dt><Globe2 size={16} aria-hidden="true" />Language</dt><dd>{course.language}</dd></div><div><dt><Signal size={16} aria-hidden="true" />Level</dt><dd>{course.level}</dd></div>{course.totalDurationSeconds > 0 && <div><dt><Clock3 size={16} aria-hidden="true" />Duration</dt><dd>{course.durationLabel}</dd></div>}</dl></section>
-    {course.outcomes.length > 0 && <section><h2>What you’ll learn</h2><ul className="learning-outcomes">{course.outcomes.map((outcome, index) => <li key={index}><Check size={16} aria-hidden="true" /><span>{outcome}</span></li>)}</ul></section>}
+    {!described && <section className="learning-overview-empty"><h2>About this lesson</h2><p className="learning-description">Watch the lesson, then use My notes to keep your own notes. The course description and what you’ll learn are under <button type="button" className="learning-inline-link" onClick={onCourse}>About course</button>.</p></section>}
+  </div>;
+}
+
+function CourseAbout({ course }) {
+  const outcomes = splitOutcomes(course.outcomes);
+  return <div className="learning-overview">
+    <section><h2>About this course</h2><CourseDescription key={course.id} stripHeading text={course.description || "Work through the lessons in order and return to any topic whenever you need to practice."} textClassName="learning-description" buttonClassName="cw-button mt-2" /><dl className="learning-course-facts"><div><dt><Globe2 size={16} aria-hidden="true" />Language</dt><dd>{course.language}</dd></div><div><dt><Signal size={16} aria-hidden="true" />Level</dt><dd>{course.level}</dd></div>{course.totalDurationSeconds > 0 && <div><dt><Clock3 size={16} aria-hidden="true" />Duration</dt><dd>{course.durationLabel}</dd></div>}</dl></section>
+    {outcomes.items.length > 0 && <section><h2>What you’ll learn</h2>{outcomes.lead.map((text, index) => <p key={index} className="learning-outcomes-lead">{text}</p>)}<ul className="learning-outcomes">{outcomes.items.map((outcome, index) => <li key={index}><Check size={16} aria-hidden="true" /><span>{outcome}</span></li>)}</ul></section>}
     {course.requirements.length > 0 && <section><h2>Before you begin</h2><ul className="learning-requirements">{course.requirements.map((item, index) => <li key={index}>{item}</li>)}</ul></section>}
     <section className="learning-instructor"><span className="learning-instructor-icon"><GraduationCap size={23} aria-hidden="true" /></span><div><span className="studio-label">Your instructor</span><h2>{course.instructor.name}</h2>{course.instructor.bio && <p>{course.instructor.bio}</p>}<Link to={instructorProfileUrl(course.instructor) || `/courses/${encodeURIComponent(course.slug)}#course-instructor`}>View instructor<ChevronRight size={15} aria-hidden="true" /></Link></div></section>
   </div>;
@@ -71,7 +81,7 @@ function LearningWorkspaceBody({ course, userId, lessonId, progress, contentOpen
   const [finished, setFinished] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get("tab") || "overview";
-  const tab = ["overview", "notes", "reviews", "quiz"].includes(requestedTab) && !(requestedTab === "reviews" && course.canManage) ? requestedTab : "overview";
+  const tab = ["overview", "notes", "course", "reviews", "quiz"].includes(requestedTab) && !(requestedTab === "reviews" && course.canManage) ? requestedTab : "overview";
   const setTab = useCallback(value => setSearchParams(previous => {
     const next = new URLSearchParams(previous);
     if (value === "overview") next.delete("tab"); else next.set("tab", value);
@@ -170,14 +180,14 @@ function LearningWorkspaceBody({ course, userId, lessonId, progress, contentOpen
           {previous ? <Link className="learning-step learning-step-previous" aria-label={`Previous lesson: ${previous.title}`} to={`/learn/${encodeURIComponent(course.slug)}/${encodeURIComponent(previous.id)}`}><ArrowLeft size={18} aria-hidden="true" /><span><small>Previous</small><strong>{previous.title}</strong></span></Link> : <span className="learning-first-lesson">This is the first lesson</span>}
           {next ? <Link className="learning-step learning-step-next" aria-label={`Next lesson: ${next.title}`} to={`/learn/${encodeURIComponent(course.slug)}/${encodeURIComponent(next.id)}`}><span><small>Up next</small><strong>{next.title}</strong></span><ArrowRight size={18} aria-hidden="true" /></Link> : <Link className="learning-step learning-step-next" to="/dashboard/learning"><span><small>Last lesson</small><strong>Back to My learning</strong></span><ArrowRight size={18} aria-hidden="true" /></Link>}
         </nav>
+        <p className="learning-save-status" role="status" aria-live="polite">{watch.status === "error" ? "Progress has not synced. Retry to save it." : watch.status === "complete" ? "Lesson complete. Your progress is saved." : "Your progress saves automatically."}</p>
         {finished && <div className="learning-finished" role="status"><Check size={18} aria-hidden="true" /><p>{next ? "You’ve reached the end of this lesson. Continue when you’re ready." : "You’ve reached the end of the final lesson. You can revisit any lesson to keep practicing."}</p></div>}
         {learningState?.completed && !course.canManage && <CourseCertificate courseId={course.id} />}
         {sectionProgress?.quiz?.unlocked && <div className="learning-section-checkpoint"><ClipboardCheck size={20} aria-hidden="true" /><div><strong>Section complete</strong><p>{sectionProgress.quiz.passed ? "You’ve also passed this section’s optional quiz." : "Check your understanding with an optional quiz. Your lesson progress is complete."}</p></div><button type="button" className="cw-button" onClick={() => openQuiz(section.id)}>{sectionProgress.quiz.passed ? "Review quiz" : "Take optional quiz"}</button></div>}
         {(watch.status === "error" || progress.error) && <div className="learning-progress-error" role="alert"><p>{watch.error || "We could not load your saved progress. You can still watch this lesson."}</p><button type="button" className="cw-button" onClick={() => { watch.retry(); progress.refetch(); }}>Retry progress</button></div>}
-        <p className="learning-save-status" role="status" aria-live="polite">{watch.status === "error" ? "Progress has not synced. Retry to save it." : watch.status === "complete" ? "Lesson complete. Your progress is saved." : "Your progress saves automatically."}</p>
       </section>
       <aside id="learning-course-content" className="learning-curriculum" aria-labelledby="learning-content-title" hidden={!contentOpen}><LearningCurriculum course={course} sections={sections} lesson={lesson} lessons={lessons} learningState={learningState} progressLoading={progress.isLoading} onQuiz={openQuiz} /></aside>
-      <section className="learning-details" aria-label="Lesson information and notes" ref={details} tabIndex={-1}><Tabs.Root value={tab} onValueChange={setTab}><Tabs.List className="learning-tabs" aria-label="Lesson tools"><Tabs.Tab value="overview"><BookOpen size={16} aria-hidden="true" />Overview</Tabs.Tab><Tabs.Tab value="notes"><NotebookPen size={16} aria-hidden="true" />My notes</Tabs.Tab>{!course.canManage && <Tabs.Tab value="reviews"><MessageSquare size={16} aria-hidden="true" />Reviews</Tabs.Tab>}{quizTarget?.quiz && <Tabs.Tab value="quiz" disabled={!quizTarget.quiz.unlocked} title={quizTarget.quiz.unlocked ? "Optional knowledge check" : "Complete this section’s lessons to unlock"}><ClipboardCheck size={16} aria-hidden="true" />Quiz (optional)</Tabs.Tab>}</Tabs.List><Tabs.Panel value="overview"><CourseOverview course={course} lesson={lesson} section={section} resources={<LessonResources key={lesson.id} target={{ courseId: course.id, sectionId: lesson.sectionId, lessonId: lesson.id }} />} /></Tabs.Panel>{!course.canManage && <Tabs.Panel value="reviews"><CourseReviewEditor key={course.id} courseId={course.id} /></Tabs.Panel>}<Tabs.Panel value="notes" keepMounted><LessonNotes key={`${userId}/${course.id}/${lesson.id}`} userId={userId} courseId={course.id} lesson={lesson} active={tab === "notes"} getTime={() => playback.current.time} /></Tabs.Panel>{quizTarget?.quiz?.unlocked && <Tabs.Panel value="quiz"><SectionQuizPanel key={quizTarget.sectionId} courseId={course.id} sectionId={quizTarget.sectionId} onDone={() => setTab("overview")} /></Tabs.Panel>}</Tabs.Root></section>
+      <section className="learning-details" aria-label="Lesson information and notes" ref={details} tabIndex={-1}><Tabs.Root value={tab} onValueChange={setTab}><Tabs.List className="learning-tabs" aria-label="Lesson tools"><Tabs.Tab value="overview"><BookOpen size={16} aria-hidden="true" />Overview</Tabs.Tab><Tabs.Tab value="notes"><NotebookPen size={16} aria-hidden="true" />My notes</Tabs.Tab><Tabs.Tab value="course"><GraduationCap size={16} aria-hidden="true" /><span className="learning-tab-full">About course</span><span className="learning-tab-short">Course</span></Tabs.Tab>{!course.canManage && <Tabs.Tab value="reviews"><MessageSquare size={16} aria-hidden="true" />Reviews</Tabs.Tab>}{quizTarget?.quiz && <Tabs.Tab value="quiz" disabled={!quizTarget.quiz.unlocked} title={quizTarget.quiz.unlocked ? "Optional knowledge check" : "Complete this section’s lessons to unlock"}><ClipboardCheck size={16} aria-hidden="true" /><span className="learning-tab-full">Quiz (optional)</span><span className="learning-tab-short">Quiz</span></Tabs.Tab>}</Tabs.List><Tabs.Panel value="overview"><LessonOverview lesson={lesson} section={section} onCourse={() => setTab("course")} resources={<LessonResources key={lesson.id} target={{ courseId: course.id, sectionId: lesson.sectionId, lessonId: lesson.id }} />} /></Tabs.Panel><Tabs.Panel value="course"><CourseAbout course={course} /></Tabs.Panel>{!course.canManage && <Tabs.Panel value="reviews"><CourseReviewEditor key={course.id} courseId={course.id} /></Tabs.Panel>}<Tabs.Panel value="notes" keepMounted><LessonNotes key={`${userId}/${course.id}/${lesson.id}`} userId={userId} courseId={course.id} lesson={lesson} active={tab === "notes"} getTime={() => playback.current.time} /></Tabs.Panel>{quizTarget?.quiz?.unlocked && <Tabs.Panel value="quiz"><SectionQuizPanel key={quizTarget.sectionId} courseId={course.id} sectionId={quizTarget.sectionId} onDone={() => setTab("overview")} /></Tabs.Panel>}</Tabs.Root></section>
     </div>
     <footer className="learning-footer"><p>Your playback position and personal notes sync with your account.</p><Link to="/contact"><CircleHelp size={16} aria-hidden="true" />Get help with this course</Link></footer>
   </>;
@@ -203,7 +213,12 @@ export default function RecordedCoursePlayer() {
         {course && <><span className="learning-topbar-divider" aria-hidden="true" /><div className="learning-topbar-title"><h1>{course.title}</h1><p>{course.instructor.name}</p></div></>}
       </div>
       <div className="learning-topbar-end">
-        {course && allowed && <button type="button" className="learning-content-toggle" onClick={() => setContentOpen(value => !value)} aria-expanded={contentOpen} aria-controls="learning-course-content" title={contentOpen ? "Hide course content" : "Show course content"}>{contentOpen ? <PanelRightClose size={18} aria-hidden="true" /> : <PanelRightOpen size={18} aria-hidden="true" />}<span>Course content</span></button>}
+        {course && allowed && <button type="button" className="learning-content-toggle" onClick={() => {
+          if (!window.matchMedia("(max-width: 1000px)").matches) { setContentOpen(value => !value); return; }
+          setContentOpen(true);
+          const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          requestAnimationFrame(() => document.getElementById("learning-course-content")?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" }));
+        }} aria-expanded={contentOpen} aria-controls="learning-course-content" title={contentOpen ? "Hide course content" : "Show course content"}>{contentOpen ? <PanelRightClose size={18} aria-hidden="true" /> : <PanelRightOpen size={18} aria-hidden="true" />}<span>Course content</span></button>}
         <WorkspaceAccountMenu type={user?.role === "instructor" ? "instructor" : user?.role === "admin" ? "admin" : "student"} />
       </div>
     </header>

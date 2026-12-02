@@ -333,3 +333,6 @@
   .cd-collapse, .cd-card-body { transition: none; }
   .cd-section-toggle > svg, .cd-faq summary svg, .cd-section-nav a, .cd-mobile-bar, .cd-mobile-bar[data-visible] { transition: none; }
 }
+
+/* A lead-in line written above the outcomes, such as "By the end, you will be able to:". */
+.cd-outcomes-lead { margin-bottom: 14px; color: var(--foreground); font-size: .9375rem; line-height: 1.7; }

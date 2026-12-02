@@ -1,11 +1,14 @@
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { courseDescriptionText } from "../model/courseText.js";
 
-export default function CourseDescription({ text, textClassName = "cd-description", buttonClassName = "cd-text-button cd-description-toggle" }) {
+// stripHeading leaves out a generic first line such as "Full Course Description" (course descriptions only).
+export default function CourseDescription({ text, textClassName = "cd-description", buttonClassName = "cd-text-button cd-description-toggle", stripHeading = false }) {
   const id = useId();
   const [expanded, setExpanded] = useState(false);
   // Descriptions are plain text; drop Markdown heading markers ("## ") that instructors sometimes type.
-  const description = text?.replace(/^[ \t]*#{1,6}[ \t]+/gm, "").trim() || "A detailed course description has not been added yet.";
+  const plain = text?.replace(/^[ \t]*#{1,6}[ \t]+/gm, "").trim();
+  const description = (stripHeading ? courseDescriptionText(plain) : plain) || "A detailed course description has not been added yet.";
   const characters = Array.from(description);
   const lengthy = characters.length > 600;
   const preview = lengthy ? `${characters.slice(0, 600).join("").replace(/\s+\S*$/, "").trimEnd()}…` : description;

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { splitOutcomes } from "@/features/recorded-courses/model/courseText.js";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, CirclePlay, Lock } from "lucide-react";
 import { useGetRecordedCourseBySlugQuery } from "@/features/recorded-courses/services/recordedCoursesRepository.js";
@@ -34,7 +35,7 @@ export default function HomeCourseOutline({ course }) {
   const scroll = useScrollEnd(details);
   if (!details || !sections.length) return null;
 
-  const outcomes = details.outcomes.filter(Boolean).slice(0, MAX_OUTCOMES);
+  const outcomes = splitOutcomes(details.outcomes).items.slice(0, MAX_OUTCOMES);
   const totalLessons = sections.reduce((sum, section) => sum + section.lessons.length, 0);
   const previewCount = sections.reduce((sum, section) => sum + section.lessons.filter(lesson => lesson.previewable).length, 0);
   const courseLink = `/courses/${details.slug}`;
