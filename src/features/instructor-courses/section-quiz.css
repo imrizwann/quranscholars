@@ -198,9 +198,6 @@
   .course-workspace .qz-question, .qz-settings, .qz-import { padding: 12px; }
 }
 
-/* Add option and Add question read as secondary actions on a light grey fill. */
-.course-workspace .qz :is(.qz-add-option, .qz-add-question > .cw-button) { border-color: color-mix(in srgb, var(--muted-foreground) 22%, var(--border)); background: var(--muted); }
-.course-workspace .qz :is(.qz-add-option, .qz-add-question > .cw-button):hover:not(:disabled) { border-color: var(--primary); background: color-mix(in srgb, var(--muted-foreground) 8%, var(--muted)); color: var(--primary); }
 /* Both add buttons sit at the right; the question count stays on the left. */
 .qz-add-option { justify-self: end; }
 .qz-add-question { flex-direction: row-reverse; justify-content: space-between; }
@@ -240,3 +237,6 @@
 /* The styled language select matches the compact fields. */
 .course-workspace .qz .qs-select-trigger { min-height: 38px; padding: 7px 10px; border-radius: 6px; font-size: var(--font-size-body); }
 .qz-import-language { min-width: 0; }
+/* The dialog header sits outside the studio styles; its close button matches the grey buttons. */
+.qz-dialog-head .qz-dialog-close { border-color: color-mix(in srgb, var(--muted-foreground) 22%, var(--border)); background: var(--muted); }
+.qz-dialog-head .qz-dialog-close:hover:not(:disabled) { border-color: color-mix(in srgb, var(--muted-foreground) 40%, var(--border)); background: color-mix(in srgb, var(--muted-foreground) 10%, var(--muted)); }
