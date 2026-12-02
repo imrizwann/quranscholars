@@ -12,7 +12,9 @@ export default function ConfirmationModal({
   const cancel = useRef(null);
   return <Dialog.Root open={open} onOpenChange={(next) => { if (!next && !busy) onCancel(); }}>
     <Dialog.Portal>
-      <Dialog.Backdrop className="qs-confirm-backdrop qs-backdrop-motion" />
+      {/* Pages inside the workspace layout (itself a dialog for its mobile menu) and dialogs opened
+          from another dialog count as nested, which would hide this backdrop. */}
+      <Dialog.Backdrop forceRender className="qs-confirm-backdrop qs-backdrop-motion" />
       <Dialog.Popup initialFocus={cancel} finalFocus={returnFocus} className="qs-confirm-popup qs-dialog-motion" aria-busy={busy || undefined}>
         <Dialog.Title className="qs-confirm-title">{title}</Dialog.Title>
         <Dialog.Description className="qs-confirm-description">{description}</Dialog.Description>

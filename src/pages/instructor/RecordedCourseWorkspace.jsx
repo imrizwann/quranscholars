@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import SectionDetailsEditor from "@/features/instructor-courses/SectionDetailsEditor.jsx";
 import SectionQuizEditor from "@/features/instructor-courses/SectionQuizEditor.jsx";
+import SectionQuizButton from "@/features/instructor-courses/SectionQuizButton.jsx";
 import { CourseDetailsPanel } from "@/features/instructor-courses/StudioInformation.jsx";
 import CoursePricingEditor from "@/features/instructor-courses/CoursePricingEditor.jsx";
 import CoursePublishing from "@/features/instructor-courses/CoursePublishing.jsx";
@@ -158,7 +159,7 @@ function Workspace({ courseId }) {
   const [sectionDetailsEditing, setSectionDetailsEditing] = useState(false);
   const [sectionOpen, setSectionOpen] = useState(true);
   const [quizOpen, setQuizOpen] = useState(false);
-  const quizEditor = useRef(null);
+  const quizButton = useRef(null);
   useEffect(() => { setSectionOpen(true); setQuizOpen(false); setSectionDetailsEditing(false); }, [selected?._id]);
   const [editingLessonId, setEditingLessonId] = useState(null);
   function changeSectionEditing(value) { editingRef.current = value; setSectionEditing(value); }
@@ -440,9 +441,10 @@ function Workspace({ courseId }) {
             </section>
             <CollapsiblePanel as="section" key={selected?._id || "no-section"} className="cw-card cw-lessons" label={selected ? 'section: ' + selected.title : 'lesson workspace'} open={sectionOpen} onOpenChange={setSectionOpen}
               heading={<div><p className="cw-eyebrow">{selected ? "Selected section" : "Lesson workspace"}</p><h2>{selected?.title || "Your lessons"}</h2></div>}
+              actions={selected && <SectionQuizButton ref={quizButton} courseId={courseId} sectionId={selected._id} disabled={busy || sectionEditing || Boolean(course.error)} onOpen={() => setQuizOpen(true)} />}
               endActions={selected && <CurriculumActions label={`Section actions: ${selected.title}`} disabled={busy || sectionEditing || Boolean(lessons.error) || Boolean(course.error)} loading={pendingAction === `delete:${sectionPath}`} items={[
                 { label: "Edit section", icon: Pencil, onClick: () => { setSectionOpen(true); setSectionDetailsEditing(true); changeSectionEditing(true); } },
-                { label: "Manage quiz", icon: ClipboardCheck, onClick: () => { setSectionOpen(true); setQuizOpen(true); requestAnimationFrame(() => quizEditor.current?.querySelector('button')?.focus()); } },
+                { label: "Manage quiz", icon: ClipboardCheck, onClick: () => setQuizOpen(true) },
                 { label: "Delete section", icon: Trash2, danger: true, disabled: liveContentLocked && (selected.published || lessonItems.some(lesson => lesson.published)), onClick: () => remove(sectionPath, "section", { courseId, sectionId: selected._id }) },
               ]} />}>
               {!selected ? <div className="cw-empty"><FolderOpen size={34} strokeWidth={1.5} aria-hidden="true" /><h3>A place for every lesson</h3><p>Select a section to add lessons and upload their videos.</p></div> : <>
@@ -458,12 +460,7 @@ function Workspace({ courseId }) {
                 {lessons.data?.items.length === 0 && <div className="cw-empty"><Video size={28} aria-hidden="true" /><p>No lessons yet. Add a title below, then upload your video.</p></div>}
                 <Pagination pagination={lessons.data?.pagination} page={lessonPage} onPage={setLessonPage} disabled={busy || sectionEditing} loading={lessons.loading} />
                 <CurriculumItemForm key={`lesson-form:${selected._id}`} label="Lesson" loading={pendingAction === `create:${sectionPath}/lessons`} disabled={busy || sectionEditing || Boolean(lessons.error) || Boolean(course.error)} onCreate={fields => create("lesson", fields)} />
-                {!quizOpen && <div className="studio-quiz-bar">
-                  <span className="studio-quiz-bar-icon"><ClipboardCheck size={18} aria-hidden="true" /></span>
-                  <div><h3>Section quiz</h3><p className="cw-field-hint">Optional knowledge check that unlocks after this section’s lessons.</p></div>
-                  <button type="button" className="cw-button" disabled={busy || sectionEditing} onClick={() => { setQuizOpen(true); requestAnimationFrame(() => quizEditor.current?.querySelector("input")?.focus()); }}>Open quiz editor</button>
-                </div>}
-                <div ref={quizEditor}><SectionQuizEditor key={`quiz:${selected._id}`} open={quizOpen} onOpenChange={setQuizOpen} courseId={courseId} sectionId={selected._id} disabled={busy || (sectionEditing && !quizEditing) || Boolean(course.error) || Boolean(sections.error)} onBusy={setBusy} onEditing={changeQuizEditing} /></div>
+                <SectionQuizEditor key={`quiz:${selected._id}`} open={quizOpen} onOpenChange={setQuizOpen} sectionTitle={selected.title} returnFocus={quizButton} courseId={courseId} sectionId={selected._id} disabled={busy || (sectionEditing && !quizEditing) || Boolean(course.error) || Boolean(sections.error)} onBusy={setBusy} onEditing={changeQuizEditing} />
               </>}
             </CollapsiblePanel>
           </div>

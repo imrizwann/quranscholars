@@ -301,7 +301,17 @@ test("instructor questions survive a failed refresh, validate clearly, save and 
   await click(button("Save draft")); await settle(() => document.body.textContent.includes("Draft saved."));
   assert.equal(stored.questions.length, 1); assert.deepEqual(stored.questions[0].options, ["First answer", "Second answer"]);
   assert.equal(stored.questions[0].correctOption, 0);
-  await click(button("Close quiz editor")); await click(button("Reopen editor"));
+  const close = () => document.querySelector('[aria-label="Close quiz editor"]');
+  await fill("questions[0][prompt]", "Not saved yet?");
+  await click(close());
+  await settle(() => document.body.textContent.includes("Discard your quiz changes?"));
+  await click(button("Keep editing"));
+  assert.equal(input("questions[0][prompt]").value, "Not saved yet?", "keeping the dialog keeps unsaved changes");
+  await click(close()); await settle(() => button("Discard changes"));
+  await click(button("Discard changes"));
+  await settle(() => !input("questions[0][prompt]"));
+  assert.match(document.body.textContent, /No unsaved changes/, "discarding clears the unsaved state");
+  await click(button("Reopen editor"));
   await settle(() => input("questions[0][prompt]"));
   assert.equal(input("questions[0][prompt]").value, stored.questions[0].prompt);
   await fill("questions[0][prompt]", "An updated question?");

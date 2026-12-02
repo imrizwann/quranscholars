@@ -8,24 +8,6 @@
 .cw-studio-tabs [role="tab"] svg { flex-shrink: 0; opacity: .75; }
 .cw-studio-tabs [role="tab"][aria-selected="true"] svg { opacity: 1; }
 
-/* Section quiz bar (shown under a section's lessons while the editor is closed) */
-.studio-quiz-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 14px;
-  margin-top: 20px;
-  padding: 14px 16px;
-  border: 1px dashed color-mix(in srgb, var(--primary) 35%, var(--border));
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--primary) 4%, var(--surface));
-}
-.studio-quiz-bar-icon { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 9px; background: var(--surface); color: var(--primary); box-shadow: 0 1px 2px rgb(0 0 0 / 6%); }
-.studio-quiz-bar > div { flex: 1 1 240px; min-width: 0; }
-.studio-quiz-bar h3 { font-size: var(--font-size-body); font-weight: 650; }
-.studio-quiz-bar .cw-field-hint { margin-top: 1px; }
-.studio-quiz-bar .cw-button { border-radius: var(--radius-button, 4px); }
-
 /* Publishing checklist: progress and status marks */
 .cw-readiness-progress { display: grid; gap: 8px; margin: 18px 0 6px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: color-mix(in srgb, var(--muted) 45%, var(--surface)); }
 .cw-readiness-progress > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
@@ -87,3 +69,10 @@
   .cw-video .cw-video-layout[data-preview] > .cw-video-preview { order: 1; }
   .cw-video .cw-video-layout[data-preview] > .cw-video-upload > :not(.cw-transfer) { order: 2; }
 }
+
+/* Manage quiz button in the selected section's header, with the quiz state. */
+.course-workspace .studio-quiz-open { gap: 6px; border-radius: var(--radius-button, 4px); }
+.studio-quiz-status { padding: 1px 8px; border-radius: 999px; background: var(--muted); color: var(--muted-foreground); font-size: var(--font-size-caption); font-weight: 650; white-space: nowrap; }
+.studio-quiz-status[data-state="draft"] { background: #fdf3d8; color: #7a5a0c; }
+.studio-quiz-status[data-state="published"] { background: color-mix(in srgb, var(--primary) 12%, var(--surface)); color: var(--primary); }
+@media (max-width: 520px) { .studio-quiz-open > span:not(.studio-quiz-status) { display: none; } }

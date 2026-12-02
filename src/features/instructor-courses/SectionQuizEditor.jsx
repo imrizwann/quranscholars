@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Check, ChevronDown, ClipboardCheck, ClipboardCopy, ListPlus, Plus, Trash2 } from "lucide-react";
+import { Dialog } from "@base-ui/react/dialog";
+import { Check, ClipboardCheck, ClipboardCopy, ListPlus, Plus, Trash2, X } from "lucide-react";
 import api from "@/services/api/instructor/recordedCoursesApi.js";
 import AsyncButton from "@/components/ui/AsyncButton.jsx";
+import ConfirmationModal from "@/components/ui/ConfirmationModal.jsx";
 import { QueryMessage } from "./WorkspaceParts.jsx";
 import { userMessage } from "@/lib/user-messages.js";
 import { validateQuizDraft } from "./quiz-draft.js";
@@ -14,20 +16,46 @@ const MAX_QUESTIONS = QUIZ_LIMITS.questions, MAX_OPTIONS = QUIZ_LIMITS.options;
 const letter = index => String.fromCharCode(65 + index);
 const question = () => ({ prompt: "", options: ["", "", "", ""], correctOption: 0, explanation: "" });
 
-export default function SectionQuizEditor({ courseId, sectionId, open, onOpenChange, disabled, onEditing, onBusy }) {
+/**
+ * The section quiz editor in a large dialog, separate from the section and lesson forms.
+ * Clicking outside never closes it; closing with unsaved changes asks first, and nothing
+ * closes while a save is in progress.
+ */
+export default function SectionQuizEditor({ courseId, sectionId, sectionTitle, open, onOpenChange, disabled, onEditing, onBusy, returnFocus }) {
   const [dirty, setDirty] = useState(false);
-  if (!open) return null;
-  return <section className="cw-section-quiz qz" aria-labelledby={`quiz-title-${sectionId}`}>
-    <div className="qz-head">
-      <span className="qz-head-icon"><ClipboardCheck size={20} aria-hidden="true" /></span>
-      <div className="qz-head-copy">
-        <h3 id={`quiz-title-${sectionId}`}>Section quiz</h3>
-        <p className="cw-field-hint">An optional knowledge check that unlocks after this section’s lessons. Taking or passing it is not required to complete the section or course.</p>
-      </div>
-      <button type="button" className="cw-button cw-button-compact" disabled={disabled || dirty} onClick={() => onOpenChange(false)}>Close quiz editor<ChevronDown size={15} aria-hidden="true" /></button>
-    </div>
-    <QuizEditor courseId={courseId} sectionId={sectionId} disabled={disabled} onBusy={onBusy} onEditing={value => { setDirty(value); onEditing(value); }} />
-  </section>;
+  const [saving, setSaving] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  function requestClose() {
+    if (saving) return;
+    if (dirty) setConfirming(true); else onOpenChange(false);
+  }
+  function discard() { setConfirming(false); setDirty(false); onEditing(false); onOpenChange(false); }
+  return <Dialog.Root open={open} disablePointerDismissal onOpenChange={next => { if (next) onOpenChange(true); else requestClose(); }}>
+    <Dialog.Portal>
+      {/* The workspace layout is itself inside a dialog (its mobile menu), which would make this
+          one count as nested and hide its backdrop. */}
+      <Dialog.Backdrop forceRender className="qz-dialog-backdrop" />
+      <Dialog.Popup className="qz-dialog" finalFocus={returnFocus} aria-busy={saving || undefined}>
+        <header className="qz-dialog-head">
+          <span className="qz-head-icon"><ClipboardCheck size={20} aria-hidden="true" /></span>
+          <div className="qz-head-copy">
+            <Dialog.Title className="qz-dialog-title">Section quiz</Dialog.Title>
+            <Dialog.Description className="cw-field-hint">{sectionTitle ? <><strong dir="auto">{sectionTitle}</strong>. </> : null}An optional knowledge check that unlocks after this section’s lessons.</Dialog.Description>
+          </div>
+          <button type="button" className="cw-button cw-icon-button qz-dialog-close" aria-label="Close quiz editor" title="Close" disabled={saving} onClick={requestClose}><X size={18} aria-hidden="true" /></button>
+        </header>
+        {/* The studio class gives the editor its usual field and button styles outside the page. */}
+        <div className="course-workspace qz-dialog-body">
+          <section className="qz" aria-label="Quiz editor">
+            <QuizEditor courseId={courseId} sectionId={sectionId} disabled={disabled} onBusy={value => { setSaving(value); onBusy(value); }} onEditing={value => { setDirty(value); onEditing(value); }} />
+          </section>
+        </div>
+      </Dialog.Popup>
+    </Dialog.Portal>
+    <ConfirmationModal open={confirming} danger title="Discard your quiz changes?"
+      description="Your unsaved questions and settings will be lost. Saved questions are not affected."
+      confirmLabel="Discard changes" cancelLabel="Keep editing" onCancel={() => setConfirming(false)} onConfirm={discard} />
+  </Dialog.Root>;
 }
 
 function QuizEditor({ courseId, sectionId, disabled, onEditing, onBusy }) {
