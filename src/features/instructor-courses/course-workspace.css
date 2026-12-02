@@ -110,8 +110,36 @@
 .cw-search-form {
   align-items: end;
 }
+/* Studio buttons are 38px (42px on touch screens). Plain buttons have a light grey fill so
+   they read as buttons on white cards; hovering darkens the grey. Primary (teal), danger
+   and borderless icon buttons keep their own styles. */
 .course-workspace .cw-button {
-  min-height: 44px;
+  min-height: 38px;
+  padding: 6px 14px;
+}
+.course-workspace .cw-button-compact {
+  min-height: 34px;
+  padding: 5px 10px;
+}
+.course-workspace .cw-icon-button {
+  flex-basis: 38px;
+  width: 38px;
+  min-height: 38px;
+  padding: 0;
+}
+.course-workspace .cw-button:not(.cw-primary):not(.cw-secondary):not(.cw-danger) {
+  border-color: color-mix(in srgb, var(--muted-foreground) 22%, var(--border));
+  background: var(--muted);
+  color: var(--foreground);
+}
+.course-workspace .cw-button:not(.cw-primary):not(.cw-secondary):not(.cw-danger):hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--muted-foreground) 40%, var(--border));
+  background: color-mix(in srgb, var(--muted-foreground) 10%, var(--muted));
+  color: var(--foreground);
+}
+@media (pointer: coarse) {
+  .course-workspace .cw-button, .course-workspace .cw-button-compact { min-height: 42px; }
+  .course-workspace .cw-icon-button { flex-basis: 42px; width: 42px; min-height: 42px; }
 }
 .cw-between {
   justify-content: space-between;
