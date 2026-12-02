@@ -205,16 +205,16 @@
 .qz-add-option { justify-self: end; }
 .qz-add-question { flex-direction: row-reverse; justify-content: space-between; }
 
-/* Quiz dialog: a large, separate space for the editor. A classic entrance: the backdrop fades
-   in and the dialog glides down a short way as it fades in, with a gentle standard ease and no
-   zoom. Closing reverses it. On phones it fills the screen. */
-.qz-dialog-backdrop { position: fixed; inset: 0; z-index: 104; background: rgb(24 32 29 / .48); backdrop-filter: blur(2px); opacity: 1; transition: opacity 300ms ease; }
+/* Quiz dialog: a large, separate space for the editor. A short, quiet entrance: the backdrop
+   fades in and the dialog fades in with a slight glide down, no zoom. Closing is quicker still.
+   On phones it fills the screen. */
+.qz-dialog-backdrop { position: fixed; inset: 0; z-index: 104; background: rgb(24 32 29 / .48); backdrop-filter: blur(2px); opacity: 1; transition: opacity 150ms ease-out; }
 .qz-dialog-backdrop[data-starting-style], .qz-dialog-backdrop[data-ending-style] { opacity: 0; }
-.qz-dialog-backdrop[data-ending-style] { transition-duration: 220ms; }
+.qz-dialog-backdrop[data-ending-style] { transition-duration: 120ms; transition-timing-function: ease-in; }
 .qz-dialog { position: fixed; z-index: 105; left: 50%; top: 50%; display: flex; flex-direction: column; width: min(1000px, calc(100vw - 48px)); height: min(920px, calc(100dvh - 48px)); overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: 0 30px 70px -24px rgb(6 41 37 / .42), 0 2px 8px rgb(6 41 37 / .08); outline: none;
-  translate: -50% -50%; opacity: 1; transition: opacity 300ms ease, translate 300ms ease-out; }
-.qz-dialog[data-starting-style], .qz-dialog[data-ending-style] { opacity: 0; translate: -50% calc(-50% - 28px); }
-.qz-dialog[data-ending-style] { transition-duration: 220ms; transition-timing-function: ease-in; }
+  translate: -50% -50%; opacity: 1; transition: opacity 180ms ease-out, translate 180ms cubic-bezier(0.2, 0, 0, 1); }
+.qz-dialog[data-starting-style], .qz-dialog[data-ending-style] { opacity: 0; translate: -50% calc(-50% - 8px); }
+.qz-dialog[data-ending-style] { transition-duration: 120ms; transition-timing-function: ease-in; }
 .qz-dialog-head { display: flex; align-items: flex-start; gap: 12px 14px; padding: 16px 20px; border-bottom: 1px solid var(--border); background: var(--surface); }
 .qz-dialog-head .qz-head-copy { flex: 1 1 auto; }
 .qz-dialog-title { font-family: var(--font-display); font-size: 1.125rem; font-weight: 650; line-height: 1.35; }
@@ -230,7 +230,7 @@
 
 @media (max-width: 640px) {
   .qz-dialog { left: 0; top: 0; width: 100%; height: 100dvh; border: 0; border-radius: 0; translate: 0 0; }
-  .qz-dialog[data-starting-style], .qz-dialog[data-ending-style] { translate: 0 -24px; }
+  .qz-dialog[data-starting-style], .qz-dialog[data-ending-style] { translate: 0 -8px; }
   .qz-dialog-head { padding: 12px 14px; }
   .course-workspace.qz-dialog-body { padding: 0 12px; }
   .qz-dialog .qz-savebar { margin: 6px -12px 0; padding: 10px 12px; gap: 8px; }
