@@ -237,3 +237,6 @@
   .qz-dialog .qz-save-state small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .qz-dialog, .qz-dialog-backdrop { transition: none; } }
+/* The styled language select matches the compact fields. */
+.course-workspace .qz .qs-select-trigger { min-height: 38px; padding: 7px 10px; border-radius: 6px; font-size: var(--font-size-body); }
+.qz-import-language { min-width: 0; }

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseQuizInput, parseCells, quizToText, aiInstructions, quizTemplateCsv, MAX_PASTE_LENGTH } from "../src/features/instructor-courses/quiz-import.js";
+import { readFileSync } from "node:fs";
+import { parseQuizInput, parseCells, quizToText, aiInstructions, MAX_PASTE_LENGTH } from "../src/features/instructor-courses/quiz-import.js";
 import { QUIZ_LIMITS, cleanQuizText, questionProblems } from "../src/features/instructor-courses/quiz-rules.js";
 import { validateQuizDraft } from "../src/features/instructor-courses/quiz-draft.js";
 
@@ -146,11 +147,11 @@ test("spreadsheet cells are read by their headings, including quoted cells and t
   assert.deepEqual(parseCells("a\t\"b\"\"c\"\n\t\n"), [["a", "b\"c"]]);
 });
 
-test("the downloadable template, filled and copied as cells, imports cleanly", () => {
-  const csv = quizTemplateCsv();
-  assert(csv.startsWith(BOM), "Excel keeps UTF-8 with the BOM");
-  const cells = csv.slice(1).trim().split("\r\n").map(line => line.slice(1, -1).split("\",\"").join("\t")).join("\n");
-  assert.equal(ready(parseQuizInput(cells)).length, 2);
+test("the Excel template is served, and rows copied with the headings import cleanly, even with rows above them", () => {
+  const file = readFileSync("public/templates/darslearn-quiz-template.xlsx");
+  assert.equal(file.subarray(0, 2).toString("latin1"), "PK", "an .xlsx file is a zip archive");
+  const copied = ["DarsLearn quiz", "Question\tA\tB\tC\tD\tE\tF\tCorrect\tExplanation", "Which letter is from the throat?\tHa\tBa\t\t\t\t\tA\tBecause", "Madd is two counts.\t\t\t\t\t\t\tTRUE\t"].join("\r\n");
+  assert.deepEqual(ready(parseQuizInput(copied)).map(question => [question.options.length, question.correctOption]), [[2, 0], [2, 0]]);
 });
 
 test("copied questions paste back unchanged", () => {

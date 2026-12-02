@@ -135,10 +135,13 @@ export function parseCells(text) {
 
 const HEADINGS = { question: /^(question|prompt)$/i, explanation: /^(explanation|reason)$/i, correct: /^(correct|correct answer|answer)$/i, option: /^(?:option\s*)?([a-f])$/i };
 function parseSpreadsheet(text) {
-  const rows = parseCells(text);
+  let rows = parseCells(text);
   let columns = { question: 0, options: [1, 2, 3, 4, 5, 6], correct: 7, explanation: 8 };
+  // Instructors may copy a few rows above the headings; the heading row starts the data.
+  const headingIndex = rows.slice(0, 5).findIndex(row => row.some(value => HEADINGS.question.test(value.trim())));
+  if (headingIndex > 0) rows = rows.slice(headingIndex);
   const headings = rows[0]?.map(value => value.trim());
-  if (headings?.some(value => HEADINGS.question.test(value))) {
+  if (headingIndex >= 0) {
     rows.shift();
     const find = pattern => headings.findIndex(value => pattern.test(value));
     columns = { question: find(HEADINGS.question), correct: find(HEADINGS.correct), explanation: find(HEADINGS.explanation),
@@ -213,16 +216,4 @@ export function aiInstructions({ topic, count, language }) {
 export async function copyToClipboard(text) {
   if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
   await navigator.clipboard.writeText(text);
-}
-
-const csvCell = value => `"${String(value).replace(/"/g, '""')}"`;
-// A spreadsheet starting point: headings and two examples. Instructors fill it in Excel or
-// Google Sheets, then copy the cells and paste them here. The BOM keeps Excel on UTF-8.
-export function quizTemplateCsv() {
-  const rows = [
-    ["Question", "A", "B", "C", "D", "E", "F", "Correct", "Explanation"],
-    ["Which letter is pronounced from the throat?", "Ha", "Ba", "Mim", "", "", "", "A", "Ha is one of the throat letters."],
-    ["Natural madd is held for two counts.", "", "", "", "", "", "", "TRUE", ""],
-  ];
-  return `${BOM}${rows.map(row => row.map(csvCell).join(",")).join("\r\n")}\r\n`;
 }
