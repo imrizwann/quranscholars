@@ -12,6 +12,12 @@ const clock = seconds => {
 };
 const sectionSeconds = section => section.lessons.reduce((total, lesson) => total + (Number(lesson.durationSeconds) || 0), 0);
 
+// Says how many lessons are left, so a learner who skipped one knows why the quiz is locked.
+function lockedQuizHint(progress) {
+  const left = Math.max(0, (progress.totalLessons ?? 0) - (progress.completedLessons ?? 0));
+  return left ? `Watch ${left} more ${left === 1 ? "lesson" : "lessons"} in this section to unlock` : "Finish this section’s lessons to unlock";
+}
+
 export default function LearningCurriculum({ course, sections, lesson, lessons, learningState, progressLoading, onQuiz }) {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(() => new Set([lesson.sectionId]));
@@ -86,7 +92,7 @@ export default function LearningCurriculum({ course, sections, lesson, lessons, 
           })}</ol>
           {progress?.quiz && <button type="button" className="learning-quiz-link" data-unlocked={progress.quiz.unlocked || undefined} data-passed={progress.quiz.passed || undefined} disabled={!progress.quiz.unlocked} onClick={() => onQuiz(section.id)}>
             <span className="learning-quiz-icon" aria-hidden="true">{progress.quiz.unlocked ? progress.quiz.passed ? <Check size={15} strokeWidth={3} /> : <ClipboardCheck size={16} /> : <LockKeyhole size={15} />}</span>
-            <span><strong>{progress.quiz.title}</strong><small>Optional quiz · {progress.quiz.unlocked ? progress.quiz.passed ? "Passed · Review quiz" : `${progress.quiz.questionCount} questions · Take quiz` : "Finish this section's lessons to unlock"}</small></span>
+            <span><strong>{progress.quiz.title}</strong><small>Optional quiz · {progress.quiz.unlocked ? progress.quiz.passed ? "Passed · Review quiz" : `${progress.quiz.questionCount} questions · Take quiz` : lockedQuizHint(progress)}</small></span>
           </button>}
         </div>
       </section>;
