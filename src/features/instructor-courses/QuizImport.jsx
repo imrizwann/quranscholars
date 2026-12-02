@@ -70,7 +70,7 @@ export default function QuizImport({ existingCount, disabled, onAdd, onClose }) 
     <details className="qz-import-help">
       <summary>Get questions from your AI assistant</summary>
       <div className="qz-import-help-body">
-        <p className="cw-field-hint">Describe the topic and copy the instructions into Claude, ChatGPT, Gemini or any AI assistant you use. It replies with the questions in one box: use that box's Copy button, then paste below. DarsLearn does not send anything to an AI service.</p>
+        <p className="cw-field-hint">Describe the topic and copy the instructions into Claude, ChatGPT, Gemini or any AI assistant you use. It replies with the questions in one box: use the Copy button on that box, then paste below. DarsLearn does not send anything to an AI service.</p>
         <div className="qz-import-ai">
           <label htmlFor={ids.topic}>Topic</label>
           <input id={ids.topic} dir="auto" maxLength={200} value={ai.topic} placeholder="For example: Makharij of the throat letters" onChange={event => setAi({ ...ai, topic: event.target.value })} />
