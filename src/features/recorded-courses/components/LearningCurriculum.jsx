@@ -64,7 +64,7 @@ export default function LearningCurriculum({ course, sections, lesson, lessons, 
           </span>
           <ChevronDown size={18} aria-hidden="true" />
         </button></h3>
-        <div id={panelId} hidden={!isOpen}>
+        <div id={panelId} className="learning-section-panel" hidden={!isOpen}>
           <ol className="learning-lessons">{section.lessons.map(item => {
             const active = item.id === lesson.id;
             const state = lessonProgress.get(item.id);
