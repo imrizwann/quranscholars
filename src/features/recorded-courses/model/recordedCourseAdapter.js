@@ -1,4 +1,5 @@
 import { trailerPlaybackSource } from "../../../lib/trailer-playback.js";
+import { safeSocialLinks } from "../../profile/public-social-links.js";
 
 const formatDuration = (totalSeconds = 0) => {
   const seconds = Math.max(0, Number(totalSeconds) || 0);
@@ -82,6 +83,7 @@ const adaptRecordedCourse = (record = {}) => {
       bio: record?.instructor?.bio || "",
       avatar: typeof record?.instructor?.avatar === "string" ? playbackUrl(record.instructor.avatar) : null,
       profileUrl: record?.instructor?.profileUrl || null,
+      socialLinks: safeSocialLinks(record?.instructor?.socialLinks),
     },
     thumbnail: resolveCourseImage(record?.thumbnailUrl || record?.thumbnail),
     trailerVideo: trailerPlaybackSource(record)?.src || null,

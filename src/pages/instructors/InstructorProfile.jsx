@@ -5,6 +5,7 @@ import { useGetRecordedCoursesQuery } from "@/features/recorded-courses/services
 import RecordedCourseCard from "@/features/recorded-courses/components/RecordedCourseCard.jsx";
 import CourseDescription from "@/features/recorded-courses/components/CourseDescription.jsx";
 import ProfileAvatar from "@/features/profile/components/ProfileAvatar.jsx";
+import SocialLinks from "@/features/profile/components/SocialLinks.jsx";
 import { Pagination, QueryMessage } from "@/features/instructor-courses/WorkspaceParts.jsx";
 import LoadingState from "@/components/feedback/LoadingState.jsx";
 import "./instructors.css";
@@ -50,6 +51,7 @@ export default function InstructorProfile() {
             <h1 id="instructor-name">{item.name}</h1>
             {item.title && <p className="instructor-hero-title">{item.title}</p>}
             {item.languages.length > 0 && <ul className="instructor-languages" aria-label="Teaching languages"><li className="instructor-languages-label"><Languages size={15} aria-hidden="true" />Teaches in</li>{item.languages.map(language => <li key={language}>{language}</li>)}</ul>}
+            <SocialLinks name={item.name} links={item.socialLinks} className="instructor-social" />
             <div className="instructor-hero-actions">
               {item.courseCount > 0 && <a href="#instructor-courses" className="cw-button cw-primary">Browse courses<ArrowRight size={16} aria-hidden="true" /></a>}
               <Link to="/contact" className="cw-button instructor-contact"><Mail size={16} aria-hidden="true" />Contact us</Link>

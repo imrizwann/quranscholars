@@ -22,6 +22,7 @@ test("workspaces render real courses and library data, covers, and honest unavai
       export { default as fileUploadApi } from './src/services/api/user/fileUploadApis.js';
       export { default as instructorApplicationApi } from './src/services/api/user/instructorApplicationApi.js';
       export { default as userAuthApi } from './src/services/api/user/userAuthApis.js';
+      export { default as courseApi } from './src/services/api/courses/courses.api.js';
       export { default as Courses } from './src/pages/instructor/InstructorCourses.jsx';
       export { default as InstructorDashboard } from './src/pages/instructor/InstructorDashboard.jsx';
       export { default as StudentDashboard } from './src/pages/dashboard/StudentDashboard.jsx';
@@ -37,7 +38,7 @@ test("workspaces render real courses and library data, covers, and honest unavai
   try {
     const mod = await import(pathToFileURL(output));
     // The learner profile page also uses the photo, teaching-application and account APIs, as in src/app/store.js.
-    apis = [mod.coursesApi, mod.paymentApi, mod.learnerApi, mod.revenueApi, mod.fileUploadApi, mod.instructorApplicationApi, mod.userAuthApi];
+    apis = [mod.coursesApi, mod.paymentApi, mod.learnerApi, mod.revenueApi, mod.fileUploadApi, mod.instructorApplicationApi, mod.userAuthApi, mod.courseApi];
     const records = [{ _id: "course-1", title: "Real Tajweed Course", slug: "tajweed", status: "Draft", category: { name: "Tajweed" }, thumbnailUrl: "https://media.example.test/cover.webp", stats: { totalSections: 2, totalLessons: 7 }, trailerVideo: { status: "COMPLETED" } }, { _id: "course-2", title: "Course Without Cover", slug: "no-cover", status: "Published", published: true }];
     globalThis.fetch = async (request) => {
       const url = new URL(request.url);
@@ -73,6 +74,8 @@ test("workspaces render real courses and library data, covers, and honest unavai
     assert.match(progress, /Your progress/); assert.match(progress, /Completed lessons/); assert.match(progress, /Real Tajweed Course/);
     const account = render(mod.StudentSectionPage, "/dashboard/profile");
     assert.match(account, /amina@example.test/); assert.doesNotMatch(account, /learner@example.com|Save changes/);
+    // Instructors also manage the social profiles shown on their public profile.
+    assert.match(account, /Social profiles/);
   } finally {
     globalThis.fetch = previousFetch;
     for (const api of apis || []) store?.dispatch(api.util.resetApiState());

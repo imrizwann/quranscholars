@@ -6,6 +6,7 @@ import { WorkspacePage } from "@/components/lms/WorkspaceUI.jsx";
 import AsyncButton from "@/components/ui/AsyncButton.jsx";
 import AvatarImage from "@/features/profile/components/AvatarImage.jsx";
 import LearnerProfileForm from "@/features/profile/components/LearnerProfileForm.jsx";
+import SocialLinksForm from "@/features/profile/components/SocialLinksForm.jsx";
 import ProfileDeleteModal from "@/features/profile/components/ProfileDeleteModal.jsx";
 import TeachingCard from "@/features/profile/components/TeachingCard.jsx";
 import useAvatarUpload from "@/features/profile/useAvatarUpload.js";
@@ -92,6 +93,7 @@ export function AccountProfilePage() {
       <div className="account-main">
         <IdentityCard user={user} />
         {user?._id && <LearnerProfileForm key={user._id} />}
+        {user?._id && user.role === "instructor" && <SocialLinksForm key={`social-${user._id}`} userId={user._id} />}
       </div>
       <aside className="account-side" aria-label="Learning and teaching summary">
         {isLearner(user?.role) && <LearningSnapshot />}

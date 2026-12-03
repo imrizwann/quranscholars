@@ -10,6 +10,7 @@ import CourseRating from "@/features/recorded-courses/components/CourseRating.js
 import CourseVideo from "@/features/recorded-courses/components/CourseVideo.jsx";
 import ProfileAvatar from "@/features/profile/components/ProfileAvatar.jsx";
 import { instructorProfileUrl } from "@/features/profile/instructor-link.js";
+import SocialLinks from "@/features/profile/components/SocialLinks.jsx";
 import { useGetCourseAccessQuery } from "@/services/api/user/paymentApi.js";
 import { courseFaqs, courseSections, OUTCOME_PREVIEW } from "./courseDetailContent.js";
 
@@ -216,6 +217,7 @@ export function InstructorSection({ instructor }) {
         <h3>{instructor.name}</h3>
         <p className="cd-instructor-role">{instructor.title}</p>
         {instructor.bio && <p className="cd-description">{instructor.bio}</p>}
+        <SocialLinks name={instructor.name} links={instructor.socialLinks} variant="compact" className="cd-instructor-social" />
         {profile && <Link className="cw-button cd-instructor-profile" to={profile}>View instructor profile<ArrowUpRight size={16} aria-hidden="true" /></Link>}
       </div>
     </div>
