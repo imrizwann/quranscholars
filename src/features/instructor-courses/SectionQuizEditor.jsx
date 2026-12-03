@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import { Check, ClipboardCheck, ClipboardCopy, ListPlus, Plus, Trash2, X } from "lucide-react";
+import { Tabs } from "@base-ui/react/tabs";
+import { ChartColumn, Check, ClipboardCheck, ClipboardCopy, Eye, ListPlus, PencilLine, Plus, Trash2, X } from "lucide-react";
 import api from "@/services/api/instructor/recordedCoursesApi.js";
 import AsyncButton from "@/components/ui/AsyncButton.jsx";
 import ConfirmationModal from "@/components/ui/ConfirmationModal.jsx";
@@ -10,6 +11,8 @@ import { validateQuizDraft } from "./quiz-draft.js";
 import { QUIZ_LIMITS, isBlankQuestion } from "./quiz-rules.js";
 import { copyToClipboard, quizToText } from "./quiz-import.js";
 import QuizImport from "./QuizImport.jsx";
+import QuizPreview from "./QuizPreview.jsx";
+import QuizResults from "./QuizResults.jsx";
 import "./section-quiz.css";
 
 const MAX_QUESTIONS = QUIZ_LIMITS.questions, MAX_OPTIONS = QUIZ_LIMITS.options;
@@ -19,7 +22,8 @@ const question = () => ({ prompt: "", options: ["", "", "", ""], correctOption: 
 /**
  * The section quiz editor in a large dialog, separate from the section and lesson forms.
  * Clicking outside never closes it; closing with unsaved changes asks first, and nothing
- * closes while a save is in progress.
+ * closes while a save is in progress. Tabs: Questions (the editor), Preview (the quiz as
+ * learners take it, from the current questions) and Results (learner results for the saved quiz).
  */
 export default function SectionQuizEditor({ courseId, sectionId, sectionTitle, open, onOpenChange, disabled, onEditing, onBusy, returnFocus }) {
   const [dirty, setDirty] = useState(false);
@@ -44,12 +48,7 @@ export default function SectionQuizEditor({ courseId, sectionId, sectionTitle, o
           </div>
           <button type="button" className="cw-button cw-icon-button qz-dialog-close" aria-label="Close quiz editor" title="Close" disabled={saving} onClick={requestClose}><X size={18} aria-hidden="true" /></button>
         </header>
-        {/* The studio class gives the editor its usual field and button styles outside the page. */}
-        <div className="course-workspace qz-dialog-body">
-          <section className="qz" aria-label="Quiz editor">
-            <QuizEditor courseId={courseId} sectionId={sectionId} disabled={disabled} onBusy={value => { setSaving(value); onBusy(value); }} onEditing={value => { setDirty(value); onEditing(value); }} />
-          </section>
-        </div>
+        <QuizEditor courseId={courseId} sectionId={sectionId} disabled={disabled} onBusy={value => { setSaving(value); onBusy(value); }} onEditing={value => { setDirty(value); onEditing(value); }} />
       </Dialog.Popup>
     </Dialog.Portal>
     <ConfirmationModal open={confirming} danger title="Discard your quiz changes?"
@@ -60,12 +59,13 @@ export default function SectionQuizEditor({ courseId, sectionId, sectionTitle, o
 
 function QuizEditor({ courseId, sectionId, disabled, onEditing, onBusy }) {
   const query = api.endpoints.getSectionQuiz.useQuery({ courseId, sectionId }, { refetchOnMountOrArgChange: true });
-  if (!query.currentData) return <QueryMessage query={{ error: query.error, loading: query.isFetching, refresh: query.refetch }} label="Loading section quiz" />;
+  if (!query.currentData) return <div className="course-workspace qz-dialog-body"><QueryMessage query={{ error: query.error, loading: query.isFetching, refresh: query.refetch }} label="Loading section quiz" /></div>;
   // A background read failure must not unmount an instructor's unsaved questions.
-  return <><QueryMessage query={{ error: query.error, refresh: query.refetch }} /><QuizFields initial={query.currentData} courseId={courseId} sectionId={sectionId} disabled={disabled} onEditing={onEditing} onBusy={onBusy} /></>;
+  return <QuizFields initial={query.currentData} courseId={courseId} sectionId={sectionId} disabled={disabled} onEditing={onEditing} onBusy={onBusy} readError={<QueryMessage query={{ error: query.error, refresh: query.refetch }} />} />;
 }
 
-function QuizFields({ initial, courseId, sectionId, disabled, onEditing, onBusy }) {
+function QuizFields({ initial, courseId, sectionId, disabled, onEditing, onBusy, readError }) {
+  const [tab, setTab] = useState("edit");
   const initialDraft = value => ({ ...value, questions: value.questions?.length ? value.questions.map(item => ({ ...item, options: [...item.options], explanation: item.explanation || "" })) : [question()] });
   const [draft, setDraft] = useState(() => initialDraft(initial));
   const [error, setError] = useState("");
@@ -123,7 +123,18 @@ function QuizFields({ initial, courseId, sectionId, disabled, onEditing, onBusy 
   const live = baseline.current.published;
 
   // The import panel sits outside the form, so Enter in its fields cannot save the quiz.
-  return <>
+  // The Questions panel stays mounted, so switching tabs keeps unsaved edits. The studio class
+  // gives the editor and results their usual field and button styles outside the page; the
+  // preview is left without it so it looks exactly like the learner's page.
+  return <Tabs.Root className="qz-tabs-root" value={tab} onValueChange={setTab}>
+  <Tabs.List className="qz-tabs" aria-label="Quiz">
+    <Tabs.Tab value="edit" disabled={saving.isLoading}><PencilLine size={16} aria-hidden="true" />Questions</Tabs.Tab>
+    <Tabs.Tab value="preview" disabled={saving.isLoading}><Eye size={16} aria-hidden="true" />Preview</Tabs.Tab>
+    <Tabs.Tab value="results" disabled={saving.isLoading}><ChartColumn size={16} aria-hidden="true" />Results</Tabs.Tab>
+  </Tabs.List>
+  <Tabs.Panel value="edit" keepMounted className="course-workspace qz-dialog-body">
+  <section className="qz" aria-label="Quiz editor">
+  {readError}
   <div className="qz-bulk-bar">
     <button type="button" className="cw-button cw-button-compact" aria-expanded={importing} disabled={blocked} onClick={() => setImporting(value => !value)}><ListPlus size={15} aria-hidden="true" />Add questions in bulk</button>
     <button type="button" className="cw-button cw-button-compact" disabled={blocked || !filled.length} onClick={copyQuestions}><ClipboardCopy size={15} aria-hidden="true" />Copy questions</button>
@@ -199,5 +210,9 @@ function QuizFields({ initial, courseId, sectionId, disabled, onEditing, onBusy 
       </div>
     </div>
   </form>
-  </>;
+  </section>
+  </Tabs.Panel>
+  <Tabs.Panel value="preview" className="qz-dialog-body qz-preview-body"><QuizPreview draft={draft} dirty={dirty} onBack={() => setTab("edit")} /></Tabs.Panel>
+  <Tabs.Panel value="results" className="course-workspace qz-dialog-body"><QuizResults courseId={courseId} sectionId={sectionId} dirty={dirty} /></Tabs.Panel>
+  </Tabs.Root>;
 }

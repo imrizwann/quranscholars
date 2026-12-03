@@ -240,3 +240,27 @@
 /* The dialog header sits outside the studio styles; its close button matches the grey buttons. */
 .qz-dialog-head .qz-dialog-close { border-color: color-mix(in srgb, var(--muted-foreground) 22%, var(--border)); background: var(--muted); }
 .qz-dialog-head .qz-dialog-close:hover:not(:disabled) { border-color: color-mix(in srgb, var(--muted-foreground) 40%, var(--border)); background: color-mix(in srgb, var(--muted-foreground) 10%, var(--muted)); }
+/* ==========================================================================
+   Quiz dialog tabs: Questions, Preview, Results
+   ========================================================================== */
+.qz-tabs-root { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+.qz-tabs { display: flex; flex-shrink: 0; gap: 4px; padding-inline: 20px; overflow-x: auto; border-bottom: 1px solid var(--border); background: var(--surface); scrollbar-width: none; }
+.qz-tabs [role="tab"] { display: inline-flex; flex-shrink: 0; align-items: center; gap: 8px; min-height: 46px; padding: 10px 14px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted-foreground); font-size: var(--font-size-label); font-weight: 600; white-space: nowrap; cursor: pointer; }
+.qz-tabs [role="tab"]:hover:not([aria-selected="true"]):not([data-disabled]) { color: var(--foreground); }
+.qz-tabs [role="tab"][aria-selected="true"] { border-bottom-color: var(--primary); color: var(--primary); }
+.qz-tabs [role="tab"]:focus-visible { outline: 2px solid var(--ring); outline-offset: -4px; border-radius: 6px 6px 0 0; }
+.qz-tabs [role="tab"][data-disabled] { opacity: .5; cursor: not-allowed; }
+.qz-tabs-root > [role="tabpanel"][hidden] { display: none; }
+/* The preview panel scrolls like the editor, without the studio styles. */
+.qz-dialog-body.qz-preview-body { flex: 1 1 auto; min-height: 0; padding: 18px 24px 24px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; background: color-mix(in srgb, var(--primary) 2%, var(--surface)); }
+.qz-preview-banner { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 12px; margin-bottom: 14px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border)); border-radius: 10px; background: color-mix(in srgb, var(--primary) 6%, var(--surface)); color: var(--foreground); font-size: var(--font-size-label); line-height: 1.6; }
+.qz-preview-banner > svg { flex-shrink: 0; margin-top: 3px; color: var(--primary); }
+.qz-preview-banner p { flex: 1 1 320px; min-width: 0; }
+/* The same card the quiz sits in on the learner page. */
+.qz-preview-frame { max-width: 860px; margin-inline: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.qz-preview-blocked { display: grid; justify-items: start; gap: 12px; max-width: 640px; margin: 12px auto; padding: 18px 20px; border: 1px solid color-mix(in srgb, #b45309 35%, var(--border)); border-radius: 10px; background: #fffaf0; font-size: var(--font-size-label); line-height: 1.6; }
+@media (max-width: 640px) {
+  .qz-tabs { padding-inline: 8px; }
+  .qz-tabs [role="tab"] { padding-inline: 10px; }
+  .qz-dialog-body.qz-preview-body { padding: 12px; }
+}

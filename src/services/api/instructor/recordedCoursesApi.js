@@ -93,7 +93,7 @@ const instructorCoursesApi = createApi({
     }
     return { data, meta: result.meta };
   },
-  tagTypes: ["InstructorCourse", "InstructorSections", "InstructorLessons", "InstructorQuiz", "LessonResources"],
+  tagTypes: ["InstructorCourse", "InstructorSections", "InstructorLessons", "InstructorQuiz", "InstructorQuizResults", "LessonResources"],
   // Private workspace data is retained only while a screen subscribes to it.
   keepUnusedDataFor: 0,
   endpoints: (builder) => ({
@@ -139,7 +139,15 @@ const instructorCoursesApi = createApi({
     }),
     saveSectionQuiz: builder.mutation({
       query: ({ courseId, sectionId, quiz }) => ({ url: `${sectionUrl({ courseId, sectionId })}/quiz`, method: "PUT", body: quiz }),
-      invalidatesTags: onSuccess(args => [{ type: "InstructorQuiz", id: `${args.courseId}/${args.sectionId}` }, courseTag(args)]),
+      invalidatesTags: onSuccess(args => [{ type: "InstructorQuiz", id: `${args.courseId}/${args.sectionId}` }, { type: "InstructorQuizResults", id: `${args.courseId}/${args.sectionId}` }, courseTag(args)]),
+    }),
+    // Learner results for the saved quiz, as counts. fresh asks the API to recount instead of
+    // sharing its recent counts; it is left out of the cache key, so a refresh updates the same entry.
+    getSectionQuizResults: builder.query({
+      query: ({ courseId, sectionId, fresh }) => ({ url: `${sectionUrl({ courseId, sectionId })}/quiz/results`, params: fresh ? { fresh: "1" } : undefined }),
+      serializeQueryArgs: ({ endpointName, queryArgs }) => `${endpointName}(${queryArgs.courseId}/${queryArgs.sectionId})`,
+      extraOptions: { validate: data => Array.isArray(data?.questions) && Number.isInteger(data?.earlierVersionLearners) && (data.summary === null || Number.isInteger(data.summary?.learners)) },
+      providesTags: (_result, _error, args) => [{ type: "InstructorQuizResults", id: `${args.courseId}/${args.sectionId}` }],
     }),
     getStudents: builder.query({
       query: (params) => ({ url: `${root}/students`, params }),

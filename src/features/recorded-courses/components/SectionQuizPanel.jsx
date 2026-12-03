@@ -13,7 +13,12 @@ const ATTEMPTS_USED_UP = "All five attempts have been used. You can continue lea
 export default function SectionQuizPanel({ courseId, sectionId, onDone }) {
   const query = useGetSectionQuizQuery({ courseId, sectionId }, { refetchOnMountOrArgChange: true, refetchOnFocus: true });
   if (query.error || !query.currentData) return <div className="learning-quiz"><QueryMessage query={{ error: query.error, data: query.currentData, loading: query.isFetching, refresh: query.refetch }} label="Checking section quiz access" /></div>;
-  return <QuizForm key={`${courseId}/${sectionId}/${query.currentData.version}`} quiz={query.currentData} courseId={courseId} sectionId={sectionId} onDone={onDone} refreshing={query.isFetching} />;
+  return <LearnerQuiz key={`${courseId}/${sectionId}/${query.currentData.version}`} quiz={query.currentData} courseId={courseId} sectionId={sectionId} onDone={onDone} refreshing={query.isFetching} />;
+}
+
+function LearnerQuiz({ quiz, courseId, sectionId, onDone, refreshing }) {
+  const [submit] = useSubmitSectionQuizMutation();
+  return <QuizForm quiz={quiz} onDone={onDone} refreshing={refreshing} submitAttempt={attempt => submit({ courseId, sectionId, version: quiz.version, ...attempt }).unwrap()} />;
 }
 
 function QuizHeader({ quiz, exit }) {
@@ -32,9 +37,13 @@ function QuizHeader({ quiz, exit }) {
   </div>;
 }
 
-/** Taking the quiz: one question at a time. Next unlocks once the question is answered. */
-function QuizForm({ quiz, courseId, sectionId, onDone, refreshing }) {
-  const [submit, sending] = useSubmitSectionQuizMutation();
+/**
+ * Taking the quiz: one question at a time. Next unlocks once the question is answered.
+ * submitAttempt receives { idempotencyKey, answers } and resolves to the marked attempt.
+ * The instructor preview uses this same form with an attempt marked in the browser.
+ */
+export function QuizForm({ quiz, submitAttempt, onDone, refreshing = false, preview = false }) {
+  const [sending, setSending] = useState(false);
   const [answers, setAnswers] = useState({});
   const [index, setIndex] = useState(0);
   const [submitted, setSubmitted] = useState(null);
@@ -53,7 +62,7 @@ function QuizForm({ quiz, courseId, sectionId, onDone, refreshing }) {
   // A learner may revisit any answered question or the next open one, never skip ahead.
   const reachable = firstOpen === -1 ? total - 1 : firstOpen;
   const last = index === total - 1;
-  const blocked = locked || sending.isLoading || refreshing;
+  const blocked = locked || sending || refreshing;
   const result = submitted || (!retaking ? quiz.latestAttempt || (quiz.passed ? { passed: true, attemptsRemaining: quiz.attemptsRemaining } : null) : null);
   useEffect(() => {
     if (!moved.current) return;
@@ -68,16 +77,16 @@ function QuizForm({ quiz, courseId, sectionId, onDone, refreshing }) {
     event.preventDefault();
     if (pending.current || result || quiz.attemptsRemaining === 0 || refreshing || !total) return;
     if (firstOpen >= 0) { if (firstOpen !== index) goTo(firstOpen); return; }
-    pending.current = true; setError(""); setLocked(true);
+    pending.current = true; setError(""); setLocked(true); setSending(true);
     attempt.current ||= { idempotencyKey: crypto.randomUUID(), answers: quiz.questions.map(item => ({ questionId: item.id, optionIndex: Number(answers[item.id]) })) };
-    try { setSubmitted(await submit({ courseId, sectionId, version: quiz.version, ...attempt.current }).unwrap()); setRetaking(false); }
+    try { setSubmitted(await submitAttempt(attempt.current)); setRetaking(false); }
     catch (failure) { setError(userMessage(failure)); }
-    finally { pending.current = false; }
+    finally { pending.current = false; setSending(false); }
   }
-  if (result) return <SubmittedQuiz quiz={quiz} result={result} refreshing={refreshing} onDone={onDone} onRetake={() => {
+  if (result) return <SubmittedQuiz quiz={quiz} result={result} refreshing={refreshing} onDone={onDone} preview={preview} onRetake={() => {
     moved.current = true; setSubmitted(null); setRetaking(true); setAnswers({}); setIndex(0); setError(""); setLocked(false); attempt.current = null;
   }} />;
-  const exit = <button type="button" className="cw-button cw-button-compact learning-quiz-exit" disabled={sending.isLoading} onClick={onDone}>{attempt.current || quiz.attemptsRemaining === 0 ? "Back to lessons" : "Skip quiz"}</button>;
+  const exit = <button type="button" className="cw-button cw-button-compact learning-quiz-exit" disabled={sending} onClick={onDone}>{preview ? "Back to questions" : attempt.current || quiz.attemptsRemaining === 0 ? "Back to lessons" : "Skip quiz"}</button>;
   return <form className="learning-quiz" onSubmit={finish} noValidate>
     <QuizHeader quiz={quiz} exit={exit} />
     <p className="learning-quiz-note">Optional knowledge check. You can continue learning without taking or passing this quiz.</p>
@@ -101,7 +110,7 @@ function QuizForm({ quiz, courseId, sectionId, onDone, refreshing }) {
         <button type="button" className="cw-button" disabled={blocked || index === 0} onClick={() => goTo(index - 1)}><ArrowLeft size={16} aria-hidden="true" />Back</button>
         {!isAnswered(question) && <span className="learning-quiz-hint">Choose an answer to continue</span>}
         {last
-          ? <AsyncButton className="cw-button cw-primary" type="submit" loading={sending.isLoading} loadingLabel="Checking answers" disabled={sending.isLoading || refreshing || answeredCount < total}>{error ? "Retry submission" : "Submit answers"}</AsyncButton>
+          ? <AsyncButton className="cw-button cw-primary" type="submit" loading={sending} loadingLabel="Checking answers" disabled={sending || refreshing || answeredCount < total}>{error ? "Retry submission" : "Submit answers"}</AsyncButton>
           : <button type="button" className="cw-button cw-primary" disabled={blocked || !isAnswered(question)} onClick={() => goTo(index + 1)}>Next question<ArrowRight size={16} aria-hidden="true" /></button>}
       </nav>
     </>}
@@ -110,7 +119,7 @@ function QuizForm({ quiz, courseId, sectionId, onDone, refreshing }) {
 }
 
 /** After submitting: the score, then every question marked correct or incorrect. */
-function SubmittedQuiz({ quiz, result, refreshing, onDone, onRetake }) {
+function SubmittedQuiz({ quiz, result, refreshing, onDone, onRetake, preview }) {
   const answers = new Map(result.answers?.map(answer => [answer.questionId, answer.optionIndex]) || []);
   const feedback = new Map(result.results?.map(item => [item.questionId, item]) || []);
   const remaining = Math.min(result.attemptsRemaining, quiz.attemptsRemaining);
@@ -135,8 +144,8 @@ function SubmittedQuiz({ quiz, result, refreshing, onDone, onRetake }) {
       </div>
     </div>
     <div className="learning-quiz-result-actions">
-      {remaining > 0 && <button type="button" className="cw-button cw-primary" disabled={refreshing} onClick={onRetake}><RotateCcw size={15} aria-hidden="true" />Retake quiz ({remaining} left)</button>}
-      <button type="button" className={`cw-button${remaining > 0 ? "" : " cw-primary"}`} onClick={onDone}>Back to lessons</button>
+      {remaining > 0 && <button type="button" className="cw-button cw-primary" disabled={refreshing} onClick={onRetake}><RotateCcw size={15} aria-hidden="true" />{preview ? "Try again" : `Retake quiz (${remaining} left)`}</button>}
+      <button type="button" className={`cw-button${remaining > 0 ? "" : " cw-primary"}`} onClick={onDone}>{preview ? "Back to questions" : "Back to lessons"}</button>
     </div>
     {remaining === 0 && <p className="learning-quiz-message">{ATTEMPTS_USED_UP}</p>}
     {total > 0 && result.answers?.length > 0 ? <section className="learning-quiz-answers" aria-label="Submitted answers">
