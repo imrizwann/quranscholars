@@ -16,6 +16,7 @@ import CourseCertificate from "@/features/certificates/CourseCertificate.jsx";
 import useLessonWatch from "@/features/recorded-courses/useLessonWatch.js";
 import { useGetCourseProgressQuery } from "@/services/api/user/learnerApi.js";
 import learnerApi from "@/services/api/user/learnerApi.js";
+import { useGetLearningPlayerQuery } from "@/services/api/user/learningPlayerApi.js";
 import { lessonResumePosition, orderedLearningSections, readLastLesson, saveLastLesson, saveLessonStudy } from "@/features/recorded-courses/services/lessonStudyStorage.js";
 import { WorkspaceEmpty } from "@/components/lms/WorkspaceUI.jsx";
 import WorkspaceAccountMenu from "@/layouts/WorkspaceAccountMenu.jsx";
@@ -52,16 +53,20 @@ function CourseAbout({ course }) {
 }
 
 function LearningWorkspace({ course, userId, lessonId, contentOpen }) {
-  const progress = useGetCourseProgressQuery(course.id, { refetchOnMountOrArgChange: true, refetchOnFocus: true, refetchOnReconnect: true });
-  const [restored, setRestored] = useState(null);
+  const progress = useGetCourseProgressQuery(course.id, { refetchOnMountOrArgChange: 30, refetchOnFocus: true, refetchOnReconnect: true });
+  // Progress that arrived with the page's opening request moments ago is already fresh.
+  const [seeded] = useState(() => progress.currentData && Date.now() - (progress.fulfilledTimeStamp || 0) < 30_000
+    ? { data: progress.currentData, fulfilledTimeStamp: progress.fulfilledTimeStamp } : null);
+  const [restored, setRestored] = useState(seeded);
   const refresh = progress.refetch;
   useEffect(() => {
+    if (seeded) return undefined;
     let active = true;
     // RTK deduplicates this with the mount request. Await its result rather than
     // briefly accepting a cached result before the subscription starts fetching.
     refresh().then(result => { if (active) setRestored(result); });
     return () => { active = false; };
-  }, [refresh]);
+  }, [refresh, seeded]);
   // The protected player reads its starting position when mounted. Wait for the
   // fresh account response, including when an older RTK result is cached. Later
   // background refreshes must not remount or seek a player already in use.
@@ -196,9 +201,14 @@ function LearningWorkspaceBody({ course, userId, lessonId, progress, contentOpen
 export default function RecordedCoursePlayer() {
   const { courseSlug, lessonId } = useParams();
   const user = useSelector(state => state.user.user);
-  const query = learnerApi.endpoints.getLearningCourse.useQuery(courseSlug, { refetchOnMountOrArgChange: true, refetchOnFocus: true, refetchOnReconnect: true });
+  // One request loads the course, access, progress and the opening lesson's playback into the
+  // caches below; their own queries then read them, and still refresh on focus and reconnect.
+  const [openingLesson] = useState(lessonId);
+  const opening = useGetLearningPlayerQuery({ slug: courseSlug, lessonId: openingLesson });
+  const openingDone = !opening.isUninitialized && !opening.isFetching;
+  const query = learnerApi.endpoints.getLearningCourse.useQuery(courseSlug, { skip: !openingDone, refetchOnMountOrArgChange: 30, refetchOnFocus: true, refetchOnReconnect: true });
   const course = query.currentData;
-  const access = useGetCourseAccessQuery(course?.id, { skip: !course?.id, refetchOnMountOrArgChange: true, refetchOnFocus: true, refetchOnReconnect: true, pollingInterval: 60_000, skipPollingIfUnfocused: true });
+  const access = useGetCourseAccessQuery(course?.id, { skip: !course?.id, refetchOnMountOrArgChange: 30, refetchOnFocus: true, refetchOnReconnect: true, pollingInterval: 60_000, skipPollingIfUnfocused: true });
   const owner = course?.canManage === true;
   const allowed = !access.error && (access.currentData?.canAccessCourse === true || owner);
   const pending = (!query.error && !course) || (course && !access.currentData && !access.error);

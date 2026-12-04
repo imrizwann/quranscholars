@@ -5,6 +5,8 @@ import courseApi from "../courses/courses.api.js";
 import { normalizeRecordedCourseDetail } from "@/features/recorded-courses/services/recordedCourseContract.js";
 import { lessonCompletionSummary } from "@/features/recorded-courses/model/courseProgress.js";
 
+// The learning page course, as GET /courses/by-slug/:slug and the player bundle return it.
+export const learningCourseResponse = response => ({ ...normalizeRecordedCourseDetail(response), canManage: response.data.canManage === true });
 const unwrap = (response) => {
   if (response?.success !== true || !response.data) throw new Error("Invalid learner response");
   return response.data;
@@ -119,7 +121,7 @@ const learnerApi = createApi({
     getLearningCourse: builder.query({
       extraOptions: { retryTransientRead: true },
       query: slug => ({ url: `/api/learner/courses/by-slug/${encodeURIComponent(slug)}`, timeout: 15_000 }),
-      transformResponse: response => ({ ...normalizeRecordedCourseDetail(response), canManage: response.data.canManage === true }),
+      transformResponse: learningCourseResponse,
       providesTags: ["LearningCourse"],
     }),
     getLearnerAnalytics: builder.query({
