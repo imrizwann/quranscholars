@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import MarketingHero from "@/components/marketing/MarketingHero.jsx";
 import LegalDocument from "@/components/legal/LegalDocument.jsx";
 
-const LAST_UPDATED = "1 December 2026";
+const LAST_UPDATED = "4 December 2026";
 const EMAIL = "contact@darslearn.com";
 
 const summary = [
@@ -22,7 +22,7 @@ const sections = [
     "Certificates you create: the name you enter, the course and instructor, your completion date, and a certificate ID.",
     "Purchase records: the course, amount, payment status, and the payment reference from our payment provider. Card and bank details are entered with the payment provider, not stored by DarsLearn.",
     "Messages you send us through the contact form or by email.",
-    "For instructors: application details (name, email, teaching background, languages) and documents submitted for review, course content, and earnings and payout records.",
+    "For instructors: application details (name, email, teaching background, languages) and documents submitted for review, course content, the social profile links you add, earnings and payout records, and which version of the Instructor Agreement you accepted and when.",
     "Technical information such as device and browser type, IP address, sign-in sessions, and error logs.",
   ] },
   { id: "use", title: "How we use your information", items: [
@@ -55,6 +55,7 @@ const sections = [
   { id: "retention", title: "How long we keep information", paragraphs: [
     "We keep your account and learning information while your account is active. Purchase and payment records are kept for as long as accounting, tax, and other legal requirements need them, even after an account is deleted.",
     "Certificates are kept while your account is active. If a payment is refunded or disputed, its certificate is withdrawn and its public page no longer shows your details. Deleting your account removes your certificates and their public pages, and the stored PDF files are deleted. Copies you have already downloaded or shared are not affected.",
+    "Records of which version of the Instructor Agreement an instructor accepted, and when, are kept as legal records even after an account is deleted. They contain only an account reference, the version and the date.",
     "Some records may also be kept to resolve disputes or prevent misuse. When information is no longer needed, we delete or anonymise it.",
   ] },
   { id: "security", title: "How we protect it", items: [

@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { ArrowRight, Check, CheckCircle2, ChevronRight, Clock3, FileText, Info, Loader2, Presentation, Trash2, UploadCloud, XCircle } from "lucide-react";
 import { useGetMyInstructorApplicationQuery, useSubmitInstructorApplicationMutation } from "../../services/api/user/instructorApplicationApi.js";
+import { LEGAL_DOCUMENTS, useGetLegalDocumentQuery } from "../../services/api/legal/legalApi.js";
+import InstructorAgreementConsent from "../../features/legal/InstructorAgreementConsent.jsx";
+import InstructorAgreementBox from "../../features/legal/InstructorAgreementBox.jsx";
 import { userMessage } from "../../lib/user-messages.js";
 
 import FileTypeIcon, { FileTypeLabel } from "@/components/files/FileTypeIcon.jsx";
@@ -43,6 +46,9 @@ function ApplicationPage({ user }) {
   const eligible = user?.role === "user";
   const query = useGetMyInstructorApplicationQuery(undefined, { skip: !eligible, refetchOnMountOrArgChange: true, refetchOnFocus: true });
   const [submit, submission] = useSubmitInstructorApplicationMutation();
+  // Applying means accepting this exact version of the Instructor Agreement.
+  const agreement = useGetLegalDocumentQuery(LEGAL_DOCUMENTS.instructorAgreement, { skip: !eligible });
+  const [agreed, setAgreed] = useState(false);
   const application = query.currentData?.application;
   const inProgress = query.currentData?.submissionInProgress;
   const available = eligible && query.currentData?.submissionEnabled && !query.isError && !inProgress;
@@ -86,15 +92,22 @@ function ApplicationPage({ user }) {
     event.preventDefault();
     if (!available || busy) return;
     if (!files.length && !retainedDocuments.length) { showError("Add at least one certificate to support your application."); return; }
+    if (!agreement.currentData) { showError("The Instructor Agreement could not be loaded. Refresh the page and try again."); return; }
+    if (!agreed) { showError("Please read and accept the Instructor Agreement and Content Guidelines to apply."); return; }
     setFormError("");
     const body = new FormData(event.currentTarget);
+    body.append("agreementVersion", agreement.currentData.version);
     if (revising) {
       body.append("revision", String(editingRevision));
       body.append("retainedDocuments", JSON.stringify(retainedDocuments));
     }
     files.forEach(file => body.append("documents", file));
-    try { await submit(body).unwrap(); setEditingRevision(null); setFiles([]); setRetainedDocuments([]); }
-    catch (error) { showError(userMessage(error)); }
+    try { await submit(body).unwrap(); setEditingRevision(null); setFiles([]); setRetainedDocuments([]); setAgreed(false); }
+    catch (error) {
+      // The agreement changed while this page was open: load the new version and ask again.
+      if (error?.data?.code === "INSTRUCTOR_AGREEMENT_CHANGED") { setAgreed(false); agreement.refetch(); }
+      showError(userMessage(error));
+    }
   }
 
   if (!user) return <main className="start-page apply-page">
@@ -172,11 +185,21 @@ function ApplicationPage({ user }) {
             </div>
             {files.length > 0 && <ul className="application-documents" aria-label="Selected certificates">{files.map((file, index) => <li key={index} className="qs-file-surface" data-file-kind={filePresentation(file).kind}><FileTypeIcon name={file.name} contentType={file.contentType || file.type} /><div><span>{file.name}</span><small><FileTypeLabel name={file.name} contentType={file.contentType || file.type} /> &middot; {fileSize(file.size)}</small></div><button type="button" className="cw-button cw-icon-button cw-danger" aria-label={"Remove " + file.name} onClick={() => setFiles(files.filter((_, position) => position !== index))}><Trash2 size={16} aria-hidden="true" /></button></li>)}</ul>}
           </fieldset>
+          <fieldset disabled={!available || busy}>
+            <legend className="application-section-title"><span className="apply-step-number" aria-hidden="true">4</span>Instructor agreement</legend>
+            {agreement.currentData
+              ? <>
+                <InstructorAgreementBox agreement={agreement.currentData} id="application-agreement-text" />
+                <InstructorAgreementConsent id="application-agreement" statement={agreement.currentData.acceptanceStatement || "I have read and agree to the Instructor Agreement and Content Guidelines."} checked={agreed} describedBy="application-agreement-text" onChange={setAgreed} />
+              </>
+              : <p className="application-help" role="status">{agreement.isError ? <>The Instructor Agreement could not be loaded. <button type="button" className="cw-text-link" onClick={agreement.refetch}>Try again</button></> : "Loading the Instructor Agreement..."}</p>}
+          </fieldset>
           {formError && <p ref={errorRef} tabIndex={-1} className="application-error" role="alert">{formError}</p>}
           <div className="apply-submit">
             <div className="public-actions">
-              <button type="submit" className="cw-button cw-primary" disabled={!available || busy}>{busy ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}{busy ? "Submitting application..." : revising ? "Resubmit application" : "Submit application"}</button>
+              <button type="submit" className="cw-button cw-primary" disabled={!available || busy || !agreed || !agreement.currentData} aria-describedby={agreed ? undefined : "application-agreement-hint"}>{busy ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}{busy ? "Submitting application..." : revising ? "Resubmit application" : "Submit application"}</button>
               {revising && <button type="button" className="cw-button" disabled={busy} onClick={() => { setEditingRevision(null); setRetainedDocuments([]); setFiles([]); setFormError(""); }}>Cancel changes</button>}
+              {!agreed && <span id="application-agreement-hint" className="agreement-hint">Tick the agreement in step 4 to submit.</span>}
             </div>
             <p role={busy ? "status" : undefined}>{busy ? "Keep this page open until your application is submitted." : "Submitting an application does not grant instructor access or change your access to learning."}</p>
           </div>

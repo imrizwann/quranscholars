@@ -6,6 +6,7 @@ import CollapsibleSidebar, {
   SidebarToggle,
 } from "@/components/navigation/CollapsibleSidebar.jsx";
 import WorkspaceAccountMenu from "./WorkspaceAccountMenu.jsx";
+import InstructorAgreementPrompt from "@/features/legal/InstructorAgreementPrompt.jsx";
 import Brand from "@/components/branding/Brand.jsx";
 import {
   ArrowUpRight,
@@ -235,6 +236,7 @@ export default function WorkspaceLayout({ type = "student" }) {
             <WorkspaceAccountMenu type={type} />
           </header>
           <div id="workspace-content" tabIndex={-1}>
+            {instructor && <InstructorAgreementPrompt />}
             <Outlet />
           </div>
         </div>

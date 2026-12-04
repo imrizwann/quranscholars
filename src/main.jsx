@@ -103,6 +103,7 @@ const VideoDeletionStatus = lazy(
   () => import("@/pages/instructor/VideoDeletionStatus.jsx"),
 );
 const PrivacyPolicy = lazy(() => import("@/pages/legal/PrivacyPolicy.jsx"));
+const LegalPolicyPage = lazy(() => import("@/pages/legal/LegalPolicyPage.jsx"));
 const AccountProfilePage = lazy(() =>
   import("@/pages/account/AccountPages.jsx").then((m) => ({ default: m.AccountProfilePage })),
 );
@@ -382,6 +383,8 @@ const router = createBrowserRouter([
 
       { path: "/privacy", element: <PrivacyPolicy /> },
       { path: "/course-policy", element: <CoursePolicy /> },
+      { path: "/terms", element: <LegalPolicyPage document="terms" /> },
+      { path: "/instructor-agreement", element: <LegalPolicyPage document="instructor-agreement" /> },
       {
         path: "/share/courses/:slug",
         element: <CourseRouteRedirect basePath="/courses" includeSlug />,

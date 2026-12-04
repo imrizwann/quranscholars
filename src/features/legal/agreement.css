@@ -1,0 +1,60 @@
+/* ==========================================================================
+   Instructor Agreement: inline agreement, consent checkbox, workspace prompt,
+   publish confirmation
+   ========================================================================== */
+
+/* Inline agreement: what is never allowed, then the full text in a scrollable box */
+.agreement-box { display: grid; gap: 12px; min-width: 0; }
+.agreement-box-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 16px; }
+.agreement-box-head strong { display: block; color: var(--foreground); font-size: var(--font-size-body); font-weight: 650; }
+.agreement-box-head span { display: block; color: var(--muted-foreground); font-size: var(--font-size-caption); }
+.agreement-box-head a { display: inline-flex; align-items: center; gap: 5px; color: var(--primary); font-size: var(--font-size-label); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.agreement-never { padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--destructive) 28%, var(--border)); border-radius: 10px; background: color-mix(in srgb, var(--destructive) 4%, var(--surface)); }
+.agreement-never h3 { display: flex; align-items: center; gap: 8px; color: color-mix(in srgb, var(--destructive) 80%, var(--foreground)); font-size: var(--font-size-label); font-weight: 700; }
+.agreement-never ul { display: grid; gap: 6px; margin: 10px 0 0; padding-left: 20px; color: var(--foreground); font-size: var(--font-size-label); line-height: 1.55; list-style: disc; }
+.agreement-scroll { max-height: 320px; overflow-y: auto; overscroll-behavior: contain; padding: 14px 18px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: color-mix(in srgb, var(--foreground) 88%, var(--muted-foreground)); font-size: var(--font-size-label); line-height: 1.65; }
+.agreement-scroll:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.agreement-scroll-intro { margin-bottom: 6px; }
+.agreement-scroll section { padding-top: 10px; }
+.agreement-scroll h4 { margin-bottom: 4px; color: var(--foreground); font-size: var(--font-size-label); font-weight: 700; }
+.agreement-scroll p { margin: 0 0 6px; }
+.agreement-scroll ul { display: grid; gap: 4px; margin: 0 0 6px; padding-left: 20px; list-style: disc; }
+.agreement-scroll-note { color: var(--muted-foreground); font-style: italic; }
+/* Page styles (for example the application form's paragraphs) must not change the agreement text. */
+.agreement-box .agreement-scroll :is(p, li), .agreement-box .agreement-never li { max-width: none; font-size: var(--font-size-label); line-height: 1.65; }
+.agreement-box .agreement-scroll p { margin: 0 0 6px; color: color-mix(in srgb, var(--foreground) 88%, var(--muted-foreground)); }
+.agreement-box .agreement-scroll .agreement-scroll-note { color: var(--muted-foreground); }
+
+/* Consent checkbox, with clear space between it and the agreement above */
+.agreement-box + .agreement-consent { margin-top: 20px; }
+.agreement-consent { padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border)); border-radius: 10px; background: color-mix(in srgb, var(--primary) 4%, var(--surface)); transition: border-color 160ms var(--ease-out-ui, ease), background-color 160ms var(--ease-out-ui, ease); }
+.agreement-consent[data-checked] { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, var(--surface)); }
+.agreement-consent-label { display: flex; align-items: flex-start; gap: 12px; color: var(--foreground); font-size: var(--font-size-label); font-weight: 500; line-height: 1.6; cursor: pointer; }
+.agreement-consent-label input { flex-shrink: 0; width: 18px; height: 18px; margin-top: 3px; accent-color: var(--primary); cursor: pointer; }
+.agreement-consent-label input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.agreement-hint { color: var(--muted-foreground); font-size: var(--font-size-caption); }
+/* Form label styles on the pages that use it must not make the statement bold or large. */
+label.agreement-consent-label.agreement-consent-label { display: flex; flex-direction: row; align-items: flex-start; gap: 12px; }
+label.agreement-consent-label.agreement-consent-label, label.agreement-consent-label.agreement-consent-label span { font-size: var(--font-size-label); font-weight: 500; line-height: 1.6; }
+
+/* Workspace prompt, shown until the current version is accepted */
+.agreement-prompt { display: flex; gap: 14px; margin: 0 0 20px; padding: 18px 20px; border: 1px solid color-mix(in srgb, #b45309 35%, var(--border)); border-radius: 12px; background: #fffaf0; }
+.agreement-prompt-icon { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px; background: color-mix(in srgb, #b45309 12%, var(--surface)); color: #8a4508; }
+.agreement-prompt-body { display: grid; flex: 1; gap: 12px; min-width: 0; }
+.agreement-prompt-body h2 { color: var(--foreground); font-size: 1.0625rem; font-weight: 650; line-height: 1.35; }
+.agreement-prompt-body > p { max-width: 80ch; color: color-mix(in srgb, var(--foreground) 85%, var(--muted-foreground)); font-size: var(--font-size-label); line-height: 1.65; }
+.agreement-prompt-body form { display: grid; gap: 12px; max-width: 860px; }
+.agreement-prompt .agreement-scroll { max-height: 260px; }
+.agreement-prompt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.agreement-error { color: var(--destructive); font-size: var(--font-size-label); font-weight: 500; }
+.agreement-done { display: flex; align-items: center; gap: 8px; margin: 0 0 20px; padding: 12px 16px; border-radius: 10px; background: color-mix(in srgb, var(--primary) 8%, var(--surface)); color: var(--primary); font-size: var(--font-size-label); font-weight: 600; }
+.agreement-done:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* Inside the publish confirmation dialog */
+.publish-guidelines { margin-top: 14px; }
+
+@media (max-width: 640px) {
+  .agreement-prompt { flex-direction: column; padding: 16px; }
+  .agreement-scroll, .agreement-prompt .agreement-scroll { max-height: 260px; padding: 12px 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .agreement-consent { transition: none; } }

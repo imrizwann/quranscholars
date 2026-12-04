@@ -164,8 +164,10 @@ export default function Register() {
           Create account
         </AsyncButton>
       </form>
+      {/* Creating an account by either method means accepting the Terms. */}
       <p className="auth-privacy-note">
-        Your account is free. Read how we protect your information in our{" "}
+        Your account is free. By creating an account or continuing with Google, you agree to our{" "}
+        <Link to="/terms">Terms and conditions</Link> and confirm you have read our{" "}
         <Link to="/privacy">Privacy policy</Link>.
       </p>
     </AuthPage>

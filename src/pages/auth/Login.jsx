@@ -162,6 +162,11 @@ export default function Login() {
           Sign in
         </AsyncButton>
       </form>
+      {/* Continuing with Google can create an account, so the Terms are stated here too. */}
+      <p className="auth-privacy-note">
+        By continuing, you agree to our <Link to="/terms">Terms and conditions</Link> and confirm you have read our{" "}
+        <Link to="/privacy">Privacy policy</Link>.
+      </p>
     </AuthPage>
   );
 }
