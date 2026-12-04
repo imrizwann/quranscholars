@@ -16,14 +16,14 @@ const sections = [
   { id: "information", title: "Information we collect", paragraphs: [
     "Depending on how you use DarsLearn, we collect:",
   ], items: [
-    "Account details: your name, email address, and password (stored only as a secure hash), or your Google account if you sign in with Google, plus a profile photo if you add one.",
+    "Account details: your name, email address, and password (stored only as a secure hash), or your Google account if you log in with Google, plus a profile photo if you add one.",
     "Profile details you choose to add, such as gender, city, state, country, and preferred language.",
     "Learning activity: your enrollments, the lessons you watch and your progress, quiz attempts and results, private notes, and course reviews.",
     "Certificates you create: the name you enter, the course and instructor, your completion date, and a certificate ID.",
     "Purchase records: the course, amount, payment status, and the payment reference from our payment provider. Card and bank details are entered with the payment provider, not stored by DarsLearn.",
     "Messages you send us through the contact form or by email.",
     "For instructors: application details (name, email, teaching background, languages) and documents submitted for review, course content, the social profile links you add, earnings and payout records, and which version of the Instructor Agreement you accepted and when.",
-    "Technical information such as device and browser type, IP address, sign-in sessions, and error logs.",
+    "Technical information such as device and browser type, IP address, login sessions, and error logs.",
   ] },
   { id: "use", title: "How we use your information", items: [
     "Create and secure your account, including email verification and password resets.",
@@ -50,7 +50,7 @@ const sections = [
     "Database hosting: MongoDB Atlas",
     "Background processing: Redis Cloud",
     "Email delivery: Resend",
-    "Sign-in with Google, if you choose it: Google",
+    "Login with Google, if you choose it: Google",
   ], note: "We do not sell personal information. We may disclose information when the law requires it, or when needed to protect learners, instructors, or the platform." },
   { id: "retention", title: "How long we keep information", paragraphs: [
     "We keep your account and learning information while your account is active. Purchase and payment records are kept for as long as accounting, tax, and other legal requirements need them, even after an account is deleted.",
@@ -76,7 +76,7 @@ const sections = [
     "Raise a concern about how your information is handled.",
   ], note: `To make a request, email ${EMAIL} from your registered email address so we can verify it is you.` },
   { id: "cookies", title: "Cookies and browser storage", paragraphs: [
-    "We use essential cookies and browser storage to keep you signed in, protect your account, and remember your preferences. We do not use advertising cookies. If you block them, signing in and some features will stop working.",
+    "We use essential cookies and browser storage to keep you logged in, protect your account, and remember your preferences. We do not use advertising cookies. If you block them, signing in and some features will stop working.",
   ] },
   { id: "changes", title: "Changes to this policy", paragraphs: [
     `We may update this policy as DarsLearn grows. The date at the top shows when it last changed. If a change is significant, we will let you know by email or on the website.`,

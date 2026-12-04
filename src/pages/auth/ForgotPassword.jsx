@@ -40,7 +40,7 @@ export default function ForgotPassword() {
           className="font-semibold text-primary hover:underline"
           to="/login"
         >
-          Back to sign in
+          Back to log in
         </Link>
       }
     >

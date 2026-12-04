@@ -88,7 +88,7 @@ export default function Register() {
             state={returnTo ? { from: returnTo } : undefined}
             className="font-semibold text-primary hover:underline"
           >
-            Sign in
+            Log in
           </Link>
         </>
       }

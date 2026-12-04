@@ -52,10 +52,10 @@ export default function WorkspaceAccountMenu({ type }) {
           <Menu.Separator className="workspace-account-divider" />
           <div className="workspace-account-links">
             <Menu.Item className="workspace-account-item workspace-account-signout" disabled={isSigningOut} closeOnClick={false} onClick={signOut}>
-              <LogOut size={17} aria-hidden="true" /><span>{isSigningOut ? "Signing out…" : "Log out"}</span>
+              <LogOut size={17} aria-hidden="true" /><span>{isSigningOut ? "Logging out…" : "Log out"}</span>
             </Menu.Item>
           </div>
-          <span className="sr-only" role="status">{isSigningOut ? "Signing out. Please wait." : ""}</span>
+          <span className="sr-only" role="status">{isSigningOut ? "Logging out. Please wait." : ""}</span>
         </Menu.Popup>
       </Menu.Positioner>
     </Menu.Portal>

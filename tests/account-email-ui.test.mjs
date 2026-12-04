@@ -60,7 +60,7 @@ test("forgot password gives a generic confirmation, guards duplicate clicks and 
   await submit(); await submit(); await settle(() => release);
   assert.equal(writes.length, 1); assert.deepEqual(writes[0], { email: "learner@example.com" }); assert(button("Requesting reset link").disabled);
   await act(async () => release()); await settle(() => document.body.textContent.includes("If an account matches"));
-  assert.equal(document.querySelector("input"), null); assert.equal(document.querySelector('a[href="/login"]').textContent, "Back to sign in");
+  assert.equal(document.querySelector("input"), null); assert.equal(document.querySelector('a[href="/login"]').textContent, "Back to log in");
   await click(button("Use a different email")); fail = true; await submit();
   await settle(() => document.querySelector('[role="alert"]'));
   assert.match(document.querySelector('[role="alert"]').textContent, /temporarily unavailable/); assert.equal(document.querySelector("input").value, "Learner@Example.COM");

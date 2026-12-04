@@ -71,7 +71,7 @@ test("API-backed catalog and detail render real DTO shapes, counts, errors and m
     assert.match(detail, /Instructor not listed/);
     assert.match(detail, /Lesson count not listed/);
     assert.match(detail, /The lesson outline is not available yet/);
-    assert.match(detail, /Sign in to enroll/);
+    assert.match(detail, /Log in to enroll/);
     assert.match(detail, /Included with enrollment/);
     assert.match(detail, /where your instructor provides them/);
     assert.match(detail, /Questions about access or refunds/);

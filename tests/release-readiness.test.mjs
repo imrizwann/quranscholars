@@ -64,7 +64,7 @@ test("shared policy, admin operations, course metadata and sharing handle loadin
     await settle(() => !document.body.textContent.includes("Unconfirmed checkout") && document.body.textContent.includes("Not checked"));
     assert.doesNotMatch(document.body.textContent, /Unavailable/);
     assert.match(document.body.textContent, /Administrator access could not be verified/);
-    assert.equal(document.querySelector('a[href="/login"]').textContent, "Sign in again");
+    assert.equal(document.querySelector('a[href="/login"]').textContent, "Log in again");
     assert.match(document.body.textContent, /Support reference: safe-support-reference/);
     operationsStatus = 404; await act(async () => store.dispatch(mod.adminApi.util.invalidateTags(["Revenue"])));
     await settle(() => document.body.textContent.includes("Update the API before using this page"));
@@ -77,7 +77,7 @@ test("shared policy, admin operations, course metadata and sharing handle loadin
     assert.equal(document.head.querySelector('link[rel="canonical"]').href, "https://darslearn.com/courses/recitation");
     assert.equal(document.querySelector("script"), null);
     await act(async () => document.querySelector('a[href="/login"]').click());
-    await settle(() => document.title === "Sign in | DarsLearn");
+    await settle(() => document.title === "Log in | DarsLearn");
     assert.equal(document.head.querySelector('meta[name="robots"]').content, "noindex, nofollow");
     assert.equal(document.head.querySelectorAll('meta[name="description"]').length, 1);
     await render(React.createElement(mod.Share, { course })); await click("Share course");

@@ -141,7 +141,7 @@ function EmailSetting({ user }) {
       pending.current = false;
     }
   }
-  return <SettingRow icon={Mail} title="Email address" description="Used to sign in and to receive receipts and course updates.">
+  return <SettingRow icon={Mail} title="Email address" description="Used to log in and to receive receipts and course updates.">
     <p className="setting-value">{user?.email || "Not provided"}</p>
     {user?.emailVerified
       ? <span className="profile-badge" data-tone="approved"><BadgeCheck size={14} aria-hidden="true" />Verified</span>
@@ -181,7 +181,7 @@ export function AccountSettingsPage() {
   const { signOut, isSigningOut } = useSignOut();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const deleteButton = useRef(null);
-  return <WorkspacePage eyebrow="Account" title="Settings" description="Manage how you sign in and keep your account secure.">
+  return <WorkspacePage eyebrow="Account" title="Settings" description="Manage how you log in and keep your account secure.">
     <ProfileDeleteModal returnFocus={deleteButton} open={deleteOpen} onClose={() => setDeleteOpen(false)} />
     <div className="account-page account-settings">
       <section className="studio-panel settings-group" aria-labelledby="settings-account-title">
@@ -197,10 +197,10 @@ export function AccountSettingsPage() {
       </section>
 
       <section className="studio-panel settings-group" aria-labelledby="settings-security-title">
-        <h2 id="settings-security-title">Sign-in and security</h2>
+        <h2 id="settings-security-title">Login and security</h2>
         <PasswordSetting email={user?.email} />
-        <SettingRow icon={LogOut} title="Sign out" description="Sign out of DarsLearn on this device. Your progress stays saved.">
-          <AsyncButton className="cw-button" loading={isSigningOut} loadingLabel="Signing out" onClick={signOut}><LogOut size={16} aria-hidden="true" />Sign out</AsyncButton>
+        <SettingRow icon={LogOut} title="Log out" description="Log out of DarsLearn on this device. Your progress stays saved.">
+          <AsyncButton className="cw-button" loading={isSigningOut} loadingLabel="Logging out" onClick={signOut}><LogOut size={16} aria-hidden="true" />Log out</AsyncButton>
         </SettingRow>
       </section>
 

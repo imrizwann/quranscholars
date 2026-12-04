@@ -54,7 +54,7 @@ export default function ResetPassword() {
       title={done ? "Password updated" : "Choose a new password"}
       description={
         done
-          ? "Your previous sessions have been signed out. Sign in with your new password to continue."
+          ? "Your previous sessions have been logged out. Log in with your new password to continue."
           : "Use a password you haven’t used for another account."
       }
       footer={
@@ -62,7 +62,7 @@ export default function ResetPassword() {
           to="/login"
           className="font-semibold text-primary hover:underline"
         >
-          Back to sign in
+          Back to log in
         </Link>
       }
     >
@@ -70,7 +70,7 @@ export default function ResetPassword() {
         <div role="status" className="space-y-4">
           <CheckCircle2 className="text-primary" size={28} aria-hidden="true" />
           <Link to="/login" className="cw-button cw-primary">
-            Sign in
+            Log in
           </Link>
         </div>
       ) : !valid ? (

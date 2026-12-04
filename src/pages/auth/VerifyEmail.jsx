@@ -87,7 +87,7 @@ export default function VerifyEmail() {
           className="font-semibold text-primary hover:underline"
           to={user ? profilePath(user.role) : "/login"}
         >
-          {user ? "Back to your profile" : "Back to sign in"}
+          {user ? "Back to your profile" : "Back to log in"}
         </Link>
       }
     >
@@ -98,7 +98,7 @@ export default function VerifyEmail() {
             to={user ? "/dashboard/learning" : "/login"}
             className="cw-button cw-primary mt-5"
           >
-            {user ? "Continue learning" : "Sign in"}
+            {user ? "Continue learning" : "Log in"}
           </Link>
         </div>
       ) : (
@@ -127,7 +127,7 @@ export default function VerifyEmail() {
             <p className="text-sm leading-6 text-muted-foreground">
               {user
                 ? `We’ll send a verification link to ${user.email}.`
-                : "Sign in to request a new verification email, or use the link in your inbox."}
+                : "Log in to request a new verification email, or use the link in your inbox."}
             </p>
           )}
           {!valid &&
@@ -156,7 +156,7 @@ export default function VerifyEmail() {
               state={{ from: "/verify-email" }}
               className="cw-button cw-primary"
             >
-              Sign in to continue
+              Log in to continue
             </Link>
           )}
           {message && (

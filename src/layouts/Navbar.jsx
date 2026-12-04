@@ -153,7 +153,7 @@ export default function Navbar() {
                 <div className="navbar-profile-summary"><span>{role}</span><strong>{name}</strong>{user.email && <p>{user.email}</p>}</div>
                 <MenuLinks links={links} />
                 <Menu.Separator className="navbar-divider" />
-                <Menu.Item className="navbar-menu-item navbar-signout" closeOnClick={false} disabled={isSigningOut} onClick={logout}><LogOut size={17} aria-hidden="true" /><span>{isSigningOut ? "Signing out..." : "Log out"}</span></Menu.Item>
+                <Menu.Item className="navbar-menu-item navbar-signout" closeOnClick={false} disabled={isSigningOut} onClick={logout}><LogOut size={17} aria-hidden="true" /><span>{isSigningOut ? "Logging out..." : "Log out"}</span></Menu.Item>
               </Menu.Popup></Menu.Positioner></Menu.Portal>
             </Menu.Root>
           </> : <div className="navbar-auth-links"><Link to="/login" className="navbar-login">Log in</Link><Link to="/get-started" className="cw-button cw-primary">Get started</Link></div>}
@@ -175,7 +175,7 @@ export default function Navbar() {
             {user ? <>
               <div className="navbar-mobile-identity"><ProfileAvatar src={photoUrl} name={user.name} size={40} /><div><strong>{name}</strong><span>{role}</span></div></div>
               {links.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} end={to === "/dashboard"} className="navbar-mobile-link" onClick={() => setMobileOpen(false)}><Icon size={18} aria-hidden="true" />{label}</NavLink>)}
-              <button type="button" className="navbar-mobile-link navbar-signout" disabled={isSigningOut} onClick={logout}><LogOut size={18} aria-hidden="true" />{isSigningOut ? "Signing out..." : "Log out"}</button>
+              <button type="button" className="navbar-mobile-link navbar-signout" disabled={isSigningOut} onClick={logout}><LogOut size={18} aria-hidden="true" />{isSigningOut ? "Logging out..." : "Log out"}</button>
             </> : <div className="navbar-mobile-auth"><Link to="/get-started" className="cw-button cw-primary" onClick={() => setMobileOpen(false)}>Get started<ArrowRight size={16} aria-hidden="true" /></Link><Link to="/login" className="cw-button" onClick={() => setMobileOpen(false)}>Log in</Link></div>}
           </div>
         </div>

@@ -111,7 +111,7 @@ function ApplicationPage({ user }) {
   }
 
   if (!user) return <main className="start-page apply-page">
-    <Hero title="Start your teaching journey." text="Sign in or create an account to share your teaching background and submit your qualifications for review." />
+    <Hero title="Start your teaching journey." text="Log in or create an account to share your teaching background and submit your qualifications for review." />
     <div className="start-shell apply-body">
       <section className="public-panel apply-signin" aria-labelledby="application-signin">
         <span className="public-icon"><Presentation size={22} aria-hidden="true" /></span>

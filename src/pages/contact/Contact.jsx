@@ -39,7 +39,7 @@ const quickAnswers = [
   {
     question: "I paid but cannot see my course",
     icon: CreditCard,
-    answer: "Open My learning while signed in to the account you paid with. If the course is still missing, contact us with your payment reference. Please do not pay again while we check.",
+    answer: "Open My learning while logged in to the account you paid with. If the course is still missing, contact us with your payment reference. Please do not pay again while we check.",
     link: { to: "/dashboard/learning", label: "Open My learning" },
   },
   {

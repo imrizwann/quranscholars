@@ -8,7 +8,7 @@ export function loadGoogleIdentity() {
     const script = document.createElement("script");
     script.src = "https://accounts.google.com/gsi/client";
     script.async = true;
-    const fail = () => { clearTimeout(timer); script.remove(); loading = undefined; reject(new Error("Google sign-in could not load")); };
+    const fail = () => { clearTimeout(timer); script.remove(); loading = undefined; reject(new Error("Google login could not load")); };
     const timer = setTimeout(fail, 15_000);
     script.onerror = fail;
     script.onload = () => {

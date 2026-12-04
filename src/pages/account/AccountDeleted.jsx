@@ -7,7 +7,7 @@ const AccountDeleted = () => {
         <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-[#edf4f1] text-primary"><UserRoundX className="size-6" /></span>
         <p className="mt-6 text-xs font-black uppercase tracking-[0.15em] text-primary">Account closed</p>
         <h1 id="deleted-title" className="mt-2 text-balance font-display text-3xl font-black tracking-[-0.04em]">Your account has been deleted.</h1>
-        <p className="mx-auto mt-4 max-w-md text-sm font-medium leading-7 text-[#687970]">You have been signed out and can return to the public platform at any time. If you believe this happened in error, contact learner support.</p>
+        <p className="mx-auto mt-4 max-w-md text-sm font-medium leading-7 text-[#687970]">You have been logged out and can return to the public platform at any time. If you believe this happened in error, contact learner support.</p>
         <div className="mt-7 flex flex-wrap justify-center gap-3"><Link to="/" className="group inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#0f766e] px-4 text-sm font-black text-white no-underline">Return home <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></Link><Link to="/contact" className="inline-flex min-h-11 items-center rounded-lg border border-[#d7e2dc] bg-white px-4 text-sm font-black text-[#385248] no-underline">Contact support</Link></div>
       </section>
     </main>);

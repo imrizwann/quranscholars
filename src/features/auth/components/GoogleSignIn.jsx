@@ -44,7 +44,7 @@ function GoogleSignInEnabled({ clientId, disabled, onBusyChange, returnTo }) {
       setLinkRequired(linking || retryPassword);
       setReady(false);
       setPassword("");
-      setError(linking ? "An account already uses this email. Enter its current password to connect Google and sign in." : userMessage(failure, "Google sign-in could not finish. Please try again."));
+      setError(linking ? "An account already uses this email. Enter its current password to connect Google and log in." : userMessage(failure, "Google sign-in could not finish. Please try again."));
     } finally {
       pending.current = false;
       if (alive.current) props.current.onBusyChange(false);
@@ -66,7 +66,7 @@ function GoogleSignInEnabled({ clientId, disabled, onBusyChange, returnTo }) {
       google.renderButton(container.current, { type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "rectangular", width: Math.max(200, Math.min(400, container.current.clientWidth || 300)), locale: "en" });
       setReady(true);
     }).catch(failure => {
-      if (current && !abort.signal.aborted) setError(userMessage(failure, "Google sign-in could not load. Try again, or use email and password below."));
+      if (current && !abort.signal.aborted) setError(userMessage(failure, "Google login could not load. Try again, or use email and password below."));
     });
     return () => { current = false; alive.current = false; abort.abort(); activeRequest.current?.abort(); };
     // Restarting creates a fresh browser-bound nonce and replaces the SDK callback.
@@ -75,11 +75,11 @@ function GoogleSignInEnabled({ clientId, disabled, onBusyChange, returnTo }) {
 
   return <div className="auth-google">
     <div ref={container} className="auth-google-button" hidden={Boolean(error) || linkRequired} inert={disabled || !ready ? true : undefined} aria-busy={disabled || !ready || undefined} />
-    {!ready && !error && <p className="auth-field-hint" role="status">Loading Google sign-in…</p>}
+    {!ready && !error && <p className="auth-field-hint" role="status">Loading Google login…</p>}
     {error && <p id={`${id}-message`} className="auth-google-message" role={linkRequired ? "status" : "alert"}>{error}</p>}
     {linkRequired ? <form aria-label="Connect Google account" onSubmit={event => { event.preventDefault(); void authenticate("google/link", { password }); }}>
       <AuthInput id={`${id}-password`} label="Current account password" type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} required maxLength={1024} disabled={disabled} aria-describedby={`${id}-message`} />
-      <button className="auth-submit" type="submit" disabled={disabled}>{disabled ? "Connecting…" : "Connect Google and sign in"}</button>
+      <button className="auth-submit" type="submit" disabled={disabled}>{disabled ? "Connecting…" : "Connect Google and log in"}</button>
       <Link to="/forgot-password" className="auth-google-recovery">Reset your password</Link>
       <button className="auth-google-retry" type="button" disabled={disabled} onClick={() => setAttempt(value => value + 1)}>Use a different Google account</button>
     </form> : error && <button type="button" className="auth-google-retry" disabled={disabled} onClick={() => setAttempt(value => value + 1)}>Try Google again</button>}

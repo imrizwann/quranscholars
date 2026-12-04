@@ -30,7 +30,7 @@ export default function Login() {
     event.preventDefault();
     if (pending.current || isLoading) return;
     if (!email.trim() || !password) {
-      setError("Enter your email and password to sign in.");
+      setError("Enter your email and password to log in.");
       return;
     }
     pending.current = true;
@@ -71,7 +71,7 @@ export default function Login() {
         description: "Pick up where you left off, one lesson at a time.",
         source: "https://www.vecteezy.com/vector-art/10595807-young-muslim-woman-in-hijab-working-on-laptop-while-writing-plan-vector-illustration-free-download",
       }}
-      title="Sign in"
+      title="Log in"
       description="Continue your courses or open your teaching workspace."
       footer={
         <>
@@ -92,7 +92,7 @@ export default function Login() {
           className="mb-5 flex items-start gap-2 rounded-lg border border-success/20 bg-success/10 px-4 py-3 text-sm font-medium text-success"
         >
           <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          Your account has been created. Sign in to continue.
+          Your account has been created. Log in to continue.
         </p>
       )}
       {location.state?.verificationEmailSent === true && (
@@ -117,7 +117,7 @@ export default function Login() {
       <GoogleSignIn disabled={isLoading} onBusyChange={setIsLoading} returnTo={returnTo} />
       <form
         onSubmit={submit}
-        aria-label="Sign in"
+        aria-label="Log in"
         aria-busy={isLoading || undefined}
         aria-describedby={error ? "login-error" : undefined}
       >
@@ -156,10 +156,10 @@ export default function Login() {
         <AsyncButton
           type="submit"
           loading={isLoading}
-          loadingLabel="Signing in…"
+          loadingLabel="Logging in…"
           className="auth-submit"
         >
-          Sign in
+          Log in
         </AsyncButton>
       </form>
       {/* Continuing with Google can create an account, so the Terms are stated here too. */}

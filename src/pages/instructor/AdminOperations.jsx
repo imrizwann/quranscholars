@@ -10,7 +10,7 @@ import { userMessage } from "@/lib/user-messages.js";
 import "./admin-operations.css";
 
 const checks = [
-  "A fresh learner can register, verify email, sign in, and reset a forgotten password.",
+  "A fresh learner can register, verify email, log in, and reset a forgotten password.",
   "A hosted test purchase confirms access and sends one confirmation email; an interrupted checkout recovers the same order.",
   "On a real phone, a learner can play and resume lessons, download resources, and complete an optional quiz.",
   "A different, unenrolled account receives 403 for private lessons and resources.",
@@ -82,7 +82,7 @@ export default function AdminOperations() {
   const accessDenied = status === 401 || status === 403;
   const queryError = query.error ? { ...query.error, userMessage: status === 404
     ? "The Operations API is not available on this deployment. Update the API before using this page."
-    : status === 403 ? "Administrator access could not be verified. Sign in with an administrator account. If other admin pages work, share the support reference with the team."
+    : status === 403 ? "Administrator access could not be verified. Log in with an administrator account. If other admin pages work, share the support reference with the team."
       : userMessage(query.error) } : undefined;
   async function act(action, id) {
     try {
@@ -127,7 +127,7 @@ export default function AdminOperations() {
     })}</div>
 
     <QueryMessage query={{ data, error: queryError, loading: !data && !query.isError, refresh: query.refetch }} label="Checking operations" />
-    {query.isError && <div className="public-actions mt-4">{accessDenied && <Link className="cw-button" to="/login" state={{ from: "/admin/operations" }}>Sign in again</Link>}{query.error?.data?.requestId && <p className="cw-muted">Support reference: {query.error.data.requestId}</p>}</div>}
+    {query.isError && <div className="public-actions mt-4">{accessDenied && <Link className="cw-button" to="/login" state={{ from: "/admin/operations" }}>Log in again</Link>}{query.error?.data?.requestId && <p className="cw-muted">Support reference: {query.error.data.requestId}</p>}</div>}
 
     {data && <>
       <nav className="ops-attention" aria-label="Items needing attention">{attention.map(item => <a key={item.label} href={`#${item.id}`} data-state={item.value === 0 ? "clear" : item.critical ? "critical" : "warning"}>
