@@ -36,7 +36,9 @@ function authLock(work) {
   return task;
 }
 
-export function renewSession(api, extraOptions) {
+// accountChecked: the caller's own /api/auth/me request was just refused, so asking again
+// would only repeat that refusal; renewal goes straight to the refresh request.
+export function renewSession(api, extraOptions, { accountChecked = false } = {}) {
   if (refreshPromise) return refreshPromise;
   const version = authChange;
   // One cancelled query must not cancel renewal shared by other requests.
@@ -44,7 +46,7 @@ export function renewSession(api, extraOptions) {
   refreshPromise = authLock(async () => {
     if (version !== authChange || authChanging) return { error: { status: 401, data: {} } };
     // Another tab may already have refreshed while this one waited for the lock.
-    let result = await accountQuery({ url: "/api/auth/me", timeout: 10_000 }, refreshApi, extraOptions);
+    let result = accountChecked ? { error: { status: 401, data: {} } } : await accountQuery({ url: "/api/auth/me", timeout: 10_000 }, refreshApi, extraOptions);
     if (result.error && result.error.status !== 401) return result;
     if (!result.data?.expires || result.data.expires <= Date.now() + 60_000) {
       result = await rawBaseQuery({ url: "/api/auth/refresh", method: "POST", timeout: 10_000 }, refreshApi, extraOptions);
@@ -83,7 +85,7 @@ export async function apiBaseQuery(args, api, extraOptions) {
   let result = await request(requestArgs, api, extraOptions);
   if (version !== authChange) return { error: { status: 401, data: {} } };
   if (result.error?.status !== 401 || api.signal.aborted || authChanging || version !== authChange || (path.startsWith("api/auth/") && path !== "api/auth/me")) return result;
-  const renewed = revision === refreshRevision ? await renewSession(api, extraOptions) : { data: true };
+  const renewed = revision === refreshRevision ? await renewSession(api, extraOptions, { accountChecked: checkAccount }) : { data: true };
   if (api.signal.aborted || version !== authChange) return result;
   if (renewed.error) return renewed;
   // Authentication middleware rejected the first request before its handler ran.

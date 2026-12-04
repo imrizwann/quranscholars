@@ -134,6 +134,16 @@ test("shared session renewal", async (t) => {
       assert.deepEqual(paths, ["/api/auth/me"]);
     });
 
+    await t.test("a logged-out visitor makes one account check and one refresh, then is logged out without retrying", async () => {
+      const { api, actions } = context(); const paths = [];
+      globalThis.fetch = async (request) => { paths.push(new URL(request.url).pathname); return Response.json({}, { status: 401 }); };
+      const result = await apiBaseQuery("/api/auth/me", api);
+      assert.equal(result.error.status, 401);
+      assert.deepEqual(paths, ["/api/auth/me", "/api/auth/refresh"]);
+      assert.deepEqual(actions, [{ type: "user/setUser", payload: null }]);
+      await new Promise(done => setTimeout(done, 50));
+      assert.equal(paths.length, 2, "no retry after the failed refresh");
+    });
     await t.test("a late account response cannot restore a session after another tab signs out", async () => {
       const { api, actions } = context(); let complete;
       globalThis.fetch = async () => new Promise((done) => { complete = () => done(Response.json(user)); });
