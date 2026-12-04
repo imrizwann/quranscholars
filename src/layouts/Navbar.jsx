@@ -74,7 +74,11 @@ export default function Navbar() {
 
   useEffect(() => {
     if (!searchOpen) return;
-    searchInput.current?.focus({ preventScroll: true });
+    // The input is still hidden until its opening transition starts, so focus is applied again
+    // once it is visible (a tap would otherwise leave focus on the close button).
+    const focusSearch = () => { if (document.activeElement !== searchInput.current) searchInput.current?.focus({ preventScroll: true }); };
+    focusSearch();
+    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(focusSearch); });
     const dismiss = event => {
       if (!searchForm.current?.contains(event.target)) {
         setOpenPopup(current => current === "search" ? null : current);
@@ -89,6 +93,7 @@ export default function Navbar() {
     document.addEventListener("pointerdown", dismiss);
     document.addEventListener("keydown", escape);
     return () => {
+      cancelAnimationFrame(frame);
       document.removeEventListener("pointerdown", dismiss);
       document.removeEventListener("keydown", escape);
     };
