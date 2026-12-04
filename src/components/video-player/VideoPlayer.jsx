@@ -11,6 +11,9 @@ const configureProvider = (provider) => {
   if (isHLSProvider(provider)) {
     // Ship the installed version with the app instead of loading a runtime CDN script.
     provider.library = () => import("hls.js");
+    // Auto quality starts at the lowest rendition (hls.js sorts levels by bitrate), rises as the
+    // connection allows, and never picks more pixels than the player shows.
+    provider.config = { ...provider.config, startLevel: 0, capLevelToPlayerSize: true };
   }
 };
 
