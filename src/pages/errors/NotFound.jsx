@@ -1,7 +1,16 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Compass, Home, Search } from "lucide-react";
 
-const NotFound = () => (
+const NotFound = () => {
+  // The host serves every unknown address with status 200, so search engines are told here
+  // not to index it. RouteMetadata sets the robots tag again for the next page.
+  useEffect(() => {
+    let robots = document.head.querySelector('meta[name="robots"]');
+    if (!robots) { robots = document.createElement("meta"); robots.setAttribute("name", "robots"); document.head.appendChild(robots); }
+    robots.setAttribute("content", "noindex, nofollow");
+  }, []);
+  return (
   <main className="grid min-h-[68vh] place-items-center bg-[#fbfcfa] px-4 py-16 text-[#172b24] sm:px-6">
     <section className="w-full max-w-3xl overflow-hidden rounded-2xl border border-[#dfe6e2] bg-white shadow-[0_22px_60px_rgba(21,54,44,.08)]" aria-labelledby="not-found-title">
       <div className="bg-[#082f2b] px-7 py-9 text-white sm:px-10 sm:py-11">
@@ -19,6 +28,7 @@ const NotFound = () => (
       </div>
     </section>
   </main>
-);
+  );
+};
 
 export default NotFound;
