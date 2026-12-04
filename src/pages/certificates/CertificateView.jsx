@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
+import usePageTitle from "@/lib/use-page-title.js";
 import { ArrowLeft, Check, Copy, Download, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { WorkspaceEmpty, WorkspacePage } from "@/components/lms/WorkspaceUI.jsx";
@@ -42,6 +43,7 @@ function Certificate({ code }) {
   const query = learnerApi.endpoints.getMyCertificate.useQuery(code, { refetchOnMountOrArgChange: true });
   const download = useCertificateDownload(code);
   const certificate = query.currentData;
+  usePageTitle(certificate?.courseTitle && `Certificate - ${certificate.courseTitle}`);
   const missing = [400, 404].includes(query.error?.status);
   return <WorkspacePage eyebrow="Certificate" title={certificate?.courseTitle || "Your certificate"} description={certificate ? `Certificate ID ${certificate.code}` : undefined}
     action={<Link className="cw-button" to="/dashboard/certificates"><ArrowLeft size={16} aria-hidden="true" />All certificates</Link>}>

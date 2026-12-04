@@ -1,4 +1,5 @@
 import { courseStatusLabel } from "@/lib/user-messages.js";
+import usePageTitle from "@/lib/use-page-title.js";
 import { useEffect, useId, useRef, useState } from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import SectionDetailsEditor from "@/features/instructor-courses/SectionDetailsEditor.jsx";
@@ -296,6 +297,7 @@ function Workspace({ courseId }) {
   }
 
   const data = course.data?.course;
+  usePageTitle(data?.title && `${data.title} - Course studio`);
   const liveContentLocked = Boolean(data?.published && ((data.status === "Published" && data.enrollmentOpen !== false) || data.protection?.canDelete === false));
   const refreshing = course.loading || sections.loading || lessons.loading;
   const sectionPath = selected ? `${base}/sections/${selected._id}` : null;

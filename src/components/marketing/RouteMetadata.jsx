@@ -2,7 +2,11 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useGetRecordedCourseBySlugQuery } from "@/features/recorded-courses/services/recordedCoursesRepository.js";
 
-const names = { "/": "Quran & Islamic learning", "/courses": "Recorded courses", "/about": "About", "/contact": "Contact", "/course-policy": "Refund & cancellation policy", "/privacy": "Privacy policy", "/get-started": "Get started", "/login": "Sign in", "/register": "Create your account", "/forgot-password": "Forgot password", "/reset-password": "Reset password" };
+const names = { "/": "Quran & Islamic learning", "/courses": "Recorded courses", "/about": "About", "/contact": "Contact", "/course-policy": "Refund & cancellation policy", "/privacy": "Privacy policy", "/get-started": "Get started", "/login": "Sign in", "/register": "Create your account", "/forgot-password": "Forgot password", "/reset-password": "Reset password", "/instructors": "Our teachers",
+  // Signed-in pages; a course or certificate page sets its own title once it loads.
+  "/dashboard": "Dashboard", "/dashboard/learning": "My learning", "/dashboard/purchases": "Purchases", "/dashboard/certificates": "Certificates",
+  "/instructor/dashboard": "Instructor dashboard", "/instructor/courses": "My courses", "/instructor/students": "Students", "/instructor/earnings": "Earnings",
+  "/instructor/analytics": "Analytics", "/instructor/profile": "Profile", "/instructor/settings": "Settings" };
 function siteOrigin(value = import.meta.env.VITE_PUBLIC_SITE_URL) {
   try { const url = new URL(value); if (url.protocol === "https:" && !url.username && !url.password && url.pathname === "/" && !url.search && !url.hash) return url.origin; } catch { /* Development uses the current origin; production builds validate this value. */ }
   return window.location.origin;
