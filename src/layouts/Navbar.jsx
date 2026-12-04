@@ -59,6 +59,14 @@ export default function Navbar() {
   const links = user ? accountLinks(user) : [];
   const moreActive = moreLinks.some(link => location.pathname === link.to || location.pathname.startsWith(`${link.to}/`));
   const searchOpen = openPopup === "search";
+  // Phones have room for a short placeholder only.
+  const [compactSearch, setCompactSearch] = useState(() => window.matchMedia("(max-width: 600px)").matches);
+  useEffect(() => {
+    const phone = window.matchMedia("(max-width: 600px)");
+    const update = () => setCompactSearch(phone.matches);
+    phone.addEventListener("change", update);
+    return () => phone.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     setOpenPopup(null);
@@ -134,7 +142,7 @@ export default function Navbar() {
             if (!event.currentTarget.contains(event.relatedTarget)) setOpenPopup(current => current === "search" ? null : current);
           }} role="search" aria-label="Course search">
             <label className="sr-only" htmlFor="navbar-course-search">Course title, subject, or keyword</label>
-            <input ref={searchInput} id="navbar-course-search" type="search" autoComplete="off" enterKeyHint="search" maxLength={100} value={search} onChange={event => setSearch(event.target.value)} placeholder="Search courses or subjects" disabled={!searchOpen} tabIndex={searchOpen ? 0 : -1} aria-hidden={!searchOpen} />
+            <input ref={searchInput} id="navbar-course-search" type="search" autoComplete="off" enterKeyHint="search" maxLength={100} value={search} onChange={event => setSearch(event.target.value)} placeholder={compactSearch ? "Search courses" : "Search courses or subjects"} disabled={!searchOpen} tabIndex={searchOpen ? 0 : -1} aria-hidden={!searchOpen} />
             <button ref={searchTrigger} type="button" className="navbar-icon-button" aria-label={searchOpen ? "Close course search" : "Search courses"} aria-expanded={searchOpen} aria-controls="navbar-course-search" onClick={() => { setOpenPopup(current => current === "search" ? null : "search"); setMobileOpen(false); }}>{searchOpen ? <X size={20} aria-hidden="true" /> : <Search size={20} aria-hidden="true" />}</button>
           </form>
           {user ? <>

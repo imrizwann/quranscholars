@@ -23,7 +23,8 @@ const upcomingSubjects = [
 
 const PAGE_SIZE = 8;
 const levelOptions = recordedCourseLevels.map((value) => ({ value, label: value === "All" ? "All levels" : value }));
-const languageOptions = recordedCourseLanguages.map((value) => ({ value, label: value === "All" ? "All languages" : value }));
+// The filter shows "Language: All", which fits on phones; values and filtering are unchanged.
+const languageOptions = recordedCourseLanguages.map((value) => ({ value, label: value === "All" ? "All" : value }));
 // Post-MVP: sorting. The API currently returns newest first only; offer sort options once it
 // supports more (planned for when the catalogue reaches 10+ courses).
 // const sortOptions = [{ value: "newest", label: "Newest" }];
