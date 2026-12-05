@@ -55,3 +55,5 @@
 .verify-facts dt { color: var(--muted-foreground); font-size: var(--font-size-label); }
 .verify-facts dd { margin: 3px 0 0; font-weight: 600; overflow-wrap: anywhere; }
 .verify-note { color: var(--muted-foreground); font-size: var(--font-size-label); line-height: 1.65; }
+/* The contact line below the result card keeps the same space as the card above it. */
+.verify-result + .verify-note { margin-top: 28px; }
