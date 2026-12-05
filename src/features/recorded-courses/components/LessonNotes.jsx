@@ -19,7 +19,9 @@ function NotesEditor({ userId, courseId, lesson, getTime, active = true }) {
   const confirm = action => { decisionRevision.current = notes.revision; setConfirmation(action); };
   const timestamp = () => {
     const start = input.current?.selectionStart ?? notes.content.length, end = input.current?.selectionEnd ?? start;
-    const stamp = `[${lessonTime(getTime?.())}] `;
+    // After text on the same line, the timestamp starts a new line instead of joining the text.
+    const lineBefore = notes.content.slice(0, start).split("\n").pop();
+    const stamp = `${lineBefore.trim() ? "\n" : ""}[${lessonTime(getTime?.())}] `;
     const content = notes.content.slice(0, start) + stamp + notes.content.slice(end);
     if (content.length > NOTE_LIMIT) return;
     notes.change(content);

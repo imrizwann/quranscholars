@@ -185,3 +185,9 @@ test("draft storage is scoped, rejects unsupported values, and clearing notes pr
   assert.equal(writeNoteDraft("a", "c", "l", { content: "x".repeat(10001), revision: 0 }), false);
   assert.equal(clearNoteDraft("a", "c", "l"), true); assert.equal(readNoteDraft("a", "c", "l"), null); assert.equal(readLessonStudy("a", "c", "l").position, 120);
 });
+
+test("a timestamp after text on the same line starts a new line", { timeout: 20_000 }, async () => fixture(async t => {
+  await t.mount(); await t.settle(() => !t.editor().disabled);
+  await t.input("QA"); await t.click("Add timestamp");
+  assert.equal(t.editor().value, "QA" + String.fromCharCode(10) + "[2:03] ");
+}));
