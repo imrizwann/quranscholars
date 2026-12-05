@@ -17,7 +17,8 @@ const TEMPLATE_URL = "/templates/darslearn-quiz-template.xlsx";
  * checked in the browser, then added to the editor; nothing is saved until the instructor
  * reviews them and saves the quiz.
  */
-export default function QuizImport({ existingCount, disabled, onAdd, onClose }) {
+// quranContent: the course is about the Quran, so the confirmation also mentions Quran text.
+export default function QuizImport({ existingCount, disabled, onAdd, onClose, quranContent = false }) {
   const [text, setText] = useState("");
   const [parsed, setParsed] = useState(null);
   const [excluded, setExcluded] = useState(() => new Set());
@@ -138,7 +139,7 @@ export default function QuizImport({ existingCount, disabled, onAdd, onClose }) 
           <label><input type="radio" name={ids.mode} checked={mode === "replace"} onChange={() => setMode("replace")} />Replace the existing questions</label>
         </fieldset>}
         {overCapacity && <p className="cw-error" role="alert">{capacity > 0 ? `Only ${capacity} more ${capacity === 1 ? "question fits" : "questions fit"} in this quiz (up to ${QUIZ_LIMITS.questions}). Untick some questions or replace the existing ones.` : `This quiz already has ${QUIZ_LIMITS.questions} questions. Replace the existing ones or remove some first.`}</p>}
-        {selected.length > 0 && <label className="qz-import-confirm"><input type="checkbox" checked={reviewed} onChange={event => setReviewed(event.target.checked)} />I have checked every question, correct answer and any Quran text.</label>}
+        {selected.length > 0 && <label className="qz-import-confirm"><input type="checkbox" checked={reviewed} onChange={event => setReviewed(event.target.checked)} />{quranContent ? "I have checked every question, correct answer and any Quran text." : "I have checked every question and correct answer."}</label>}
         <button ref={addRef} type="button" className="cw-button cw-primary" disabled={!canAdd} onClick={add}>
           {selected.length ? `${mode === "replace" && existingCount ? "Replace with" : "Add"} ${selected.length} ${selected.length === 1 ? "question" : "questions"}` : "No questions selected"}
         </button>

@@ -1,4 +1,5 @@
 import { courseStatusLabel } from "@/lib/user-messages.js";
+import { isQuranCourse } from "@/features/instructor-courses/quran-subject.js";
 import usePageTitle from "@/lib/use-page-title.js";
 import { useEffect, useId, useRef, useState } from "react";
 import { Tabs } from "@base-ui/react/tabs";
@@ -462,7 +463,7 @@ function Workspace({ courseId }) {
                 {lessons.data?.items.length === 0 && <div className="cw-empty"><Video size={28} aria-hidden="true" /><p>No lessons yet. Add a title below, then upload your video.</p></div>}
                 <Pagination pagination={lessons.data?.pagination} page={lessonPage} onPage={setLessonPage} disabled={busy || sectionEditing} loading={lessons.loading} />
                 <CurriculumItemForm key={`lesson-form:${selected._id}`} label="Lesson" loading={pendingAction === `create:${sectionPath}/lessons`} disabled={busy || sectionEditing || Boolean(lessons.error) || Boolean(course.error)} onCreate={fields => create("lesson", fields)} />
-                <SectionQuizEditor key={`quiz:${selected._id}`} open={quizOpen} onOpenChange={setQuizOpen} sectionTitle={selected.title} returnFocus={quizButton} courseId={courseId} sectionId={selected._id} disabled={busy || (sectionEditing && !quizEditing) || Boolean(course.error) || Boolean(sections.error)} onBusy={setBusy} onEditing={changeQuizEditing} />
+                <SectionQuizEditor key={`quiz:${selected._id}`} quranContent={isQuranCourse(data)} open={quizOpen} onOpenChange={setQuizOpen} sectionTitle={selected.title} returnFocus={quizButton} courseId={courseId} sectionId={selected._id} disabled={busy || (sectionEditing && !quizEditing) || Boolean(course.error) || Boolean(sections.error)} onBusy={setBusy} onEditing={changeQuizEditing} />
               </>}
             </CollapsiblePanel>
           </div>

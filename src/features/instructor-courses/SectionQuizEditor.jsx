@@ -25,7 +25,7 @@ const question = () => ({ prompt: "", options: ["", "", "", ""], correctOption: 
  * closes while a save is in progress. Tabs: Questions (the editor), Preview (the quiz as
  * learners take it, from the current questions) and Results (learner results for the saved quiz).
  */
-export default function SectionQuizEditor({ courseId, sectionId, sectionTitle, open, onOpenChange, disabled, onEditing, onBusy, returnFocus }) {
+export default function SectionQuizEditor({ courseId, sectionId, sectionTitle, open, onOpenChange, disabled, onEditing, onBusy, returnFocus, quranContent = false }) {
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -48,7 +48,7 @@ export default function SectionQuizEditor({ courseId, sectionId, sectionTitle, o
           </div>
           <button type="button" className="cw-button cw-icon-button qz-dialog-close" aria-label="Close quiz editor" title="Close" disabled={saving} onClick={requestClose}><X size={18} aria-hidden="true" /></button>
         </header>
-        <QuizEditor courseId={courseId} sectionId={sectionId} disabled={disabled} onBusy={value => { setSaving(value); onBusy(value); }} onEditing={value => { setDirty(value); onEditing(value); }} />
+        <QuizEditor courseId={courseId} sectionId={sectionId} disabled={disabled} quranContent={quranContent} onBusy={value => { setSaving(value); onBusy(value); }} onEditing={value => { setDirty(value); onEditing(value); }} />
       </Dialog.Popup>
     </Dialog.Portal>
     <ConfirmationModal open={confirming} danger title="Discard your quiz changes?"
@@ -57,14 +57,14 @@ export default function SectionQuizEditor({ courseId, sectionId, sectionTitle, o
   </Dialog.Root>;
 }
 
-function QuizEditor({ courseId, sectionId, disabled, onEditing, onBusy }) {
+function QuizEditor({ courseId, sectionId, disabled, onEditing, onBusy, quranContent }) {
   const query = api.endpoints.getSectionQuiz.useQuery({ courseId, sectionId }, { refetchOnMountOrArgChange: true });
   if (!query.currentData) return <div className="course-workspace qz-dialog-body"><QueryMessage query={{ error: query.error, loading: query.isFetching, refresh: query.refetch }} label="Loading section quiz" /></div>;
   // A background read failure must not unmount an instructor's unsaved questions.
-  return <QuizFields initial={query.currentData} courseId={courseId} sectionId={sectionId} disabled={disabled} onEditing={onEditing} onBusy={onBusy} readError={<QueryMessage query={{ error: query.error, refresh: query.refetch }} />} />;
+  return <QuizFields initial={query.currentData} courseId={courseId} sectionId={sectionId} disabled={disabled} quranContent={quranContent} onEditing={onEditing} onBusy={onBusy} readError={<QueryMessage query={{ error: query.error, refresh: query.refetch }} />} />;
 }
 
-function QuizFields({ initial, courseId, sectionId, disabled, onEditing, onBusy, readError }) {
+function QuizFields({ initial, courseId, sectionId, disabled, onEditing, onBusy, readError, quranContent }) {
   const [tab, setTab] = useState("edit");
   const initialDraft = value => ({ ...value, questions: value.questions?.length ? value.questions.map(item => ({ ...item, options: [...item.options], explanation: item.explanation || "" })) : [question()] });
   const [draft, setDraft] = useState(() => initialDraft(initial));
@@ -140,7 +140,7 @@ function QuizFields({ initial, courseId, sectionId, disabled, onEditing, onBusy,
     <button type="button" className="cw-button cw-button-compact" disabled={blocked || !filled.length} onClick={copyQuestions}><ClipboardCopy size={15} aria-hidden="true" />Copy questions</button>
   </div>
   {copied && <p className="cw-notice" role="status">{copied}</p>}
-  {importing && <QuizImport existingCount={filled.length} disabled={blocked} onAdd={addImported} onClose={() => setImporting(false)} />}
+  {importing && <QuizImport existingCount={filled.length} disabled={blocked} quranContent={quranContent} onAdd={addImported} onClose={() => setImporting(false)} />}
   <form id={formId} className="cw-quiz-form qz-form" onSubmit={submit} noValidate>
     <div className="qz-summary">
       <span className="qz-badge" data-state={live ? "published" : "draft"}>{live ? "Published" : "Draft"}</span>
