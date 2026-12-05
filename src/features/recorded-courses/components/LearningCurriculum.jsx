@@ -43,7 +43,7 @@ export default function LearningCurriculum({ course, sections, lesson, lessons, 
         <span className="learning-progress-percent">{percent}%</span>
         <div><strong>{learningState.completedLessons} of {learningState.totalLessons} lessons complete</strong><progress value={learningState.completedLessons} max={Math.max(1, learningState.totalLessons)} aria-label="Course lesson completion" aria-valuetext={`${learningState.completedLessons} of ${learningState.totalLessons} lessons complete`} /></div>
       </div>
-      <p>{learningState.completed ? "Course complete. Revisit any lesson or try the optional quizzes." : COURSE_COMPLETION_DESCRIPTION}</p>
+      <p>{learningState.completed ? `Course complete. Revisit any lesson${learningState.sections?.some(item => item.quiz) ? " or try the optional quizzes" : ""}.` : COURSE_COMPLETION_DESCRIPTION}</p>
     </> : <p role="status">{progressLoading ? "Loading your progress…" : "Progress is currently unavailable."}</p>}</div>
     <div className="learning-curriculum-tools">
       <div className="learning-search"><Search size={16} aria-hidden="true" /><label className="sr-only" htmlFor={`${id}-search`}>Search course lessons</label><input id={`${id}-search`} type="search" placeholder="Find a lesson" value={search} onChange={event => setSearch(event.target.value)} maxLength={100} />{search && <button type="button" aria-label="Clear lesson search" onClick={() => setSearch("")}><X size={15} /></button>}</div>
