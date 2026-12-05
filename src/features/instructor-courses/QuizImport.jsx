@@ -102,7 +102,7 @@ export default function QuizImport({ existingCount, disabled, onAdd, onClose }) 
       <p ref={summaryRef} tabIndex={-1} role="status" className="qz-import-summary">
         {!items.length ? "No questions found. Check the format and try again."
           : tooMany ? `Found ${items.length} questions. A quiz holds up to ${QUIZ_LIMITS.questions}, so paste fewer at a time.`
-            : `${ready.length} of ${items.length} ${items.length === 1 ? "question is" : "questions are"} ready${items.length > ready.length ? `, ${items.length - ready.length} need changes` : ""}.`}
+            : `${ready.length} of ${items.length} ${items.length === 1 ? "question is" : "questions are"} ready${items.length > ready.length ? `, ${items.length - ready.length} ${items.length - ready.length === 1 ? "needs" : "need"} changes` : ""}.`}
       </p>
       {items.length > ready.length && !tooMany && <p className="cw-field-hint">Fix these in the text above and check again, or they will be skipped.</p>}
       {parsed.ignored.length > 0 && <div className="qz-import-ignored">
