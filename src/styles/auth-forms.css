@@ -131,6 +131,8 @@
 .auth-password-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
 .auth-password-toggle:disabled { cursor: not-allowed; opacity: .5; }
 .auth-field-hint { margin-top: 8px; font-size: 13px; line-height: 1.6; color: var(--muted-foreground); }
+/* A field's own error, under it; the field border turns red through aria-invalid above. */
+.auth-field-error { margin-top: 8px; font-size: 13px; font-weight: 500; line-height: 1.6; color: var(--destructive); }
 .auth-page .auth-submit { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 24px; padding: 12px 18px; border-radius: 7px; background: var(--primary); color: var(--primary-foreground); font-size: 15px; font-weight: 600; line-height: 24px; transition: background-color 150ms ease; }
 .auth-page .auth-submit:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 90%, var(--foreground)); }
 .auth-page .auth-submit:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }

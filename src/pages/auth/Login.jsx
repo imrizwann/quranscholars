@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { firstInvalidField, loginFieldErrors } from "@/features/auth/auth-form-validation.js";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
@@ -17,6 +18,9 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+  // Typing in a field clears its own error.
+  const edit = (key, setValue) => (event) => { setValue(event.target.value); setFieldErrors((previous) => (previous[key] ? { ...previous, [key]: "" } : previous)); };
   const [isLoading, setIsLoading] = useState(false);
   const pending = useRef(false);
   const [login] = useLoginMutation();
@@ -29,10 +33,11 @@ export default function Login() {
   async function submit(event) {
     event.preventDefault();
     if (pending.current || isLoading) return;
-    if (!email.trim() || !password) {
-      setError("Enter your email and password to log in.");
-      return;
-    }
+    // The same rules as before, shown under each field instead of the browser's bubble.
+    const problems = loginFieldErrors({ email, password });
+    const first = firstInvalidField(problems, ["email", "password"]);
+    setFieldErrors(problems);
+    if (first) { setError(""); document.getElementById(`login-${first}`)?.focus(); return; }
     pending.current = true;
     setIsLoading(true);
     setError("");
@@ -117,6 +122,7 @@ export default function Login() {
       <GoogleSignIn disabled={isLoading} onBusyChange={setIsLoading} returnTo={returnTo} />
       <form
         onSubmit={submit}
+        noValidate
         aria-label="Log in"
         aria-busy={isLoading || undefined}
         aria-describedby={error ? "login-error" : undefined}
@@ -135,7 +141,8 @@ export default function Login() {
             maxLength={254}
             required
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            error={fieldErrors.email}
+            onChange={edit("email", setEmail)}
             disabled={isLoading}
           />
           <AuthInput
@@ -149,7 +156,8 @@ export default function Login() {
             maxLength={1024}
             required
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            error={fieldErrors.password}
+            onChange={edit("password", setPassword)}
             disabled={isLoading}
           />
         </div>

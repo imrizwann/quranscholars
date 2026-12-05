@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { firstInvalidField, registerFieldErrors } from "@/features/auth/auth-form-validation.js";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AlertCircle } from "lucide-react";
 import { useRegisterMutation } from "@/services/api/user/userAuthApis.js";
@@ -13,6 +14,9 @@ export default function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+  // Typing in a field clears its own error.
+  const edit = (key, setValue) => (event) => { setValue(event.target.value); setFieldErrors((previous) => (previous[key] ? { ...previous, [key]: "" } : previous)); };
   const [isLoading, setIsLoading] = useState(false);
   const pending = useRef(false);
   const [register] = useRegisterMutation();
@@ -24,18 +28,11 @@ export default function Register() {
   async function submit(event) {
     event.preventDefault();
     if (pending.current || isLoading) return;
-    if (!name.trim() || !email.trim() || !password) {
-      setError("Enter your name, email and password to create an account.");
-      return;
-    }
-    if (password.length < 8) {
-      setError("Use at least 8 characters for your password.");
-      return;
-    }
-    if (new TextEncoder().encode(password).length > 72) {
-      setError("Your password is too long. Please use fewer characters.");
-      return;
-    }
+    // The same rules as before, shown under each field instead of the browser's bubble.
+    const problems = registerFieldErrors({ name, email, password });
+    const first = firstInvalidField(problems, ["name", "email", "password"]);
+    setFieldErrors(problems);
+    if (first) { setError(""); document.getElementById(`register-${first}`)?.focus(); return; }
     pending.current = true;
     setIsLoading(true);
     setError("");
@@ -106,6 +103,7 @@ export default function Register() {
       <GoogleSignIn disabled={isLoading} onBusyChange={setIsLoading} returnTo={returnTo} />
       <form
         onSubmit={submit}
+        noValidate
         aria-label="Create account"
         aria-busy={isLoading || undefined}
         aria-describedby={error ? "register-error" : undefined}
@@ -121,7 +119,8 @@ export default function Register() {
             maxLength={120}
             required
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            error={fieldErrors.name}
+            onChange={edit("name", setName)}
             disabled={isLoading}
           />
           <AuthInput
@@ -137,7 +136,8 @@ export default function Register() {
             maxLength={254}
             required
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            error={fieldErrors.email}
+            onChange={edit("email", setEmail)}
             disabled={isLoading}
           />
           <AuthInput
@@ -151,7 +151,8 @@ export default function Register() {
             hint="Use at least 8 characters."
             required
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            error={fieldErrors.password}
+            onChange={edit("password", setPassword)}
             disabled={isLoading}
           />
         </div>
