@@ -15,7 +15,9 @@ const learningPlayerApi = learnerApi.injectEndpoints({
       query: ({ slug, lessonId }) => ({ url: `/api/learner/courses/by-slug/${encodeURIComponent(slug)}/player`, params: lessonId ? { lessonId } : undefined, timeout: 15_000 }),
       transformResponse: response => {
         if (response?.success !== true || !response.data?.course) throw new Error("Invalid learning page response");
-        return response.data;
+        // Normalized here, so a malformed course fails this request and the page falls
+        // back to its own queries, instead of throwing later where nothing catches it.
+        return { ...response.data, course: learningCourseResponse({ success: true, data: response.data.course }) };
       },
       async onQueryStarted({ slug }, { dispatch, queryFulfilled }) {
         let data;
@@ -27,7 +29,7 @@ const learningPlayerApi = learnerApi.injectEndpoints({
           const hold = dispatch(api.endpoints[endpoint].initiate(arg));
           setTimeout(() => hold.unsubscribe(), HOLD_MS);
         };
-        const course = learningCourseResponse({ success: true, data: data.course });
+        const { course } = data;
         fill(learnerApi, "getLearningCourse", slug, course);
         if (data.access) fill(paymentApi, "getCourseAccess", course.id, data.access);
         if (data.progress) fill(learnerApi, "getCourseProgress", course.id, data.progress);

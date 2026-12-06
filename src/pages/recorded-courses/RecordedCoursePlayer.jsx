@@ -52,10 +52,10 @@ function CourseAbout({ course }) {
   </div>;
 }
 
-function LearningWorkspace({ course, userId, lessonId, contentOpen }) {
-  const progress = useGetCourseProgressQuery(course.id, { refetchOnMountOrArgChange: 30, refetchOnFocus: true, refetchOnReconnect: true });
-  // Progress that arrived with the page's opening request moments ago is already fresh.
-  const [seeded] = useState(() => progress.currentData && Date.now() - (progress.fulfilledTimeStamp || 0) < 30_000
+function LearningWorkspace({ course, userId, lessonId, contentOpen, progressOpened = false }) {
+  const progress = useGetCourseProgressQuery(course.id, { refetchOnMountOrArgChange: progressOpened ? 30 : true, refetchOnFocus: true, refetchOnReconnect: true });
+  // Progress that arrived with this visit's opening request moments ago is already fresh.
+  const [seeded] = useState(() => progressOpened && progress.currentData && Date.now() - (progress.fulfilledTimeStamp || 0) < 30_000
     ? { data: progress.currentData, fulfilledTimeStamp: progress.fulfilledTimeStamp } : null);
   const [restored, setRestored] = useState(seeded);
   const refresh = progress.refetch;
@@ -206,9 +206,11 @@ export default function RecordedCoursePlayer() {
   const [openingLesson] = useState(lessonId);
   const opening = useGetLearningPlayerQuery({ slug: courseSlug, lessonId: openingLesson });
   const openingDone = !opening.isUninitialized && !opening.isFetching;
-  const query = learnerApi.endpoints.getLearningCourse.useQuery(courseSlug, { skip: !openingDone, refetchOnMountOrArgChange: 30, refetchOnFocus: true, refetchOnReconnect: true });
+  // Only data this visit's opening request delivered skips the usual refresh on mount.
+  const opened = opening.currentData;
+  const query = learnerApi.endpoints.getLearningCourse.useQuery(courseSlug, { skip: !openingDone, refetchOnMountOrArgChange: opened?.course ? 30 : true, refetchOnFocus: true, refetchOnReconnect: true });
   const course = query.currentData;
-  const access = useGetCourseAccessQuery(course?.id, { skip: !course?.id, refetchOnMountOrArgChange: 30, refetchOnFocus: true, refetchOnReconnect: true, pollingInterval: 60_000, skipPollingIfUnfocused: true });
+  const access = useGetCourseAccessQuery(course?.id, { skip: !course?.id, refetchOnMountOrArgChange: opened?.access ? 30 : true, refetchOnFocus: true, refetchOnReconnect: true, pollingInterval: 60_000, skipPollingIfUnfocused: true });
   const owner = course?.canManage === true;
   const allowed = !access.error && (access.currentData?.canAccessCourse === true || owner);
   const pending = (!query.error && !course) || (course && !access.currentData && !access.error);
@@ -233,7 +235,7 @@ export default function RecordedCoursePlayer() {
       </div>
     </header>
     <main id="learning-main" className="learning-main" tabIndex={-1}>
-      {pending ? <ClassroomSkeleton label={course ? "Checking course access" : "Loading your classroom"} /> : query.error ? <div className="learning-page-state"><QueryMessage query={{ error: query.error, refresh: query.refetch }} /><Link className="cw-button" to="/dashboard/learning">Return to My learning</Link></div> : access.error ? <div className="learning-page-state"><QueryMessage query={{ error: access.error, refresh: access.refetch }} /><Link className="cw-button" to="/dashboard/learning">Return to My learning</Link></div> : course && !allowed ? <WorkspaceEmpty icon={LockKeyhole} title="Course access required" description="Enroll in this course to watch its lessons. You can review the course outline and watch the trailer before joining." to={`/courses/${encodeURIComponent(course.slug)}`} action="View course details" /> : course && allowed ? <LearningWorkspace key={`${user?._id}/${course.id}`} course={course} userId={user?._id} lessonId={lessonId} contentOpen={contentOpen} /> : <WorkspaceEmpty title="Course not found" description="This course may have moved or is no longer available." to="/dashboard/learning" action="My learning" />}
+      {pending ? <ClassroomSkeleton label={course ? "Checking course access" : "Loading your classroom"} /> : query.error ? <div className="learning-page-state"><QueryMessage query={{ error: query.error, refresh: query.refetch }} /><Link className="cw-button" to="/dashboard/learning">Return to My learning</Link></div> : access.error ? <div className="learning-page-state"><QueryMessage query={{ error: access.error, refresh: access.refetch }} /><Link className="cw-button" to="/dashboard/learning">Return to My learning</Link></div> : course && !allowed ? <WorkspaceEmpty icon={LockKeyhole} title="Course access required" description="Enroll in this course to watch its lessons. You can review the course outline and watch the trailer before joining." to={`/courses/${encodeURIComponent(course.slug)}`} action="View course details" /> : course && allowed ? <LearningWorkspace key={`${user?._id}/${course.id}`} course={course} userId={user?._id} lessonId={lessonId} contentOpen={contentOpen} progressOpened={Boolean(opened?.progress)} /> : <WorkspaceEmpty title="Course not found" description="This course may have moved or is no longer available." to="/dashboard/learning" action="My learning" />}
     </main>
   </div>;
 }
