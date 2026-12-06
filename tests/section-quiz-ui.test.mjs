@@ -354,7 +354,7 @@ test("pasted questions are checked, shown as plain text, added after review and 
   ].join("\n"));
   await click(button("Check questions"));
   await settle(() => document.querySelector(".qz-import-summary"));
-  assert.match(document.querySelector(".qz-import-summary").textContent, /2 of 3 questions are ready, 1 need changes/);
+  assert.match(document.querySelector(".qz-import-summary").textContent, /2 of 3 questions are ready, 1 needs changes/);
   assert.equal(document.querySelector(".qz-import img"), null, "pasted markup is shown as text, never as HTML");
   assert.match(document.querySelector(".qz-import-list").textContent, /<img src=x/);
   assert.equal(globalThis.quizInjected, undefined);
