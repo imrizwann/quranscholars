@@ -56,7 +56,7 @@ export function TrailerPlayer({ course, autoStart = false, label = "Watch the co
 
   return (
     <div className="home-trailer">
-      {course?.thumbnail && <img src={course.thumbnail} alt="" loading="eager" decoding="async" />}
+      {course?.thumbnail && <img src={course.thumbnail} alt={course.title || ""} loading="eager" decoding="async" />}
       {source ? (
         <button type="button" className="home-trailer-play" onClick={() => setPlaying(true)}>
           <span className="home-trailer-play-icon"><Play size={26} fill="currentColor" aria-hidden="true" /></span>

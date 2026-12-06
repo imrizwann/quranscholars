@@ -13,7 +13,7 @@ export default function HeroEditorial({ course, loading, error, retry }) {
   return (
     <section id="main" className="home-hero home-hero--editorial" aria-labelledby="home-hero-title">
       <div className="home-editorial-media" aria-hidden="true">
-        {course?.thumbnail && <img src={course.thumbnail} alt="" decoding="async" />}
+        {course?.thumbnail && <img src={course.thumbnail} alt={course.title || ""} decoding="async" />}
         <span className="home-editorial-shade" />
         <span className="home-hero-pattern" />
       </div>

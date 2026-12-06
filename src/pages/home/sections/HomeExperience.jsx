@@ -45,7 +45,7 @@ function PlayerPreview({ course }) {
       </div>
 
       <div className="home-player-video">
-        {course?.thumbnail && <img src={course.thumbnail} alt="" loading="lazy" decoding="async" />}
+        {course?.thumbnail && <img src={course.thumbnail} alt={course.title || ""} loading="lazy" decoding="async" />}
         <span className="home-player-play"><Play size={22} fill="currentColor" /></span>
         <div className="home-player-controls">
           <span className="home-player-track"><span style={{ width: `${PLAYED * 100}%` }} /></span>

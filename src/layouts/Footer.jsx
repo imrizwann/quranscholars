@@ -95,7 +95,7 @@ export default function Footer() {
 
         <div className="site-footer-main">
           <div className="site-footer-brand">
-            <Link to="/" aria-label="DarsLearn home" className="site-footer-logo"><Brand tone="dark" /></Link>
+            <Link to="/" aria-label="DarsLearn home" className="site-footer-logo"><Brand tone="dark" loading="lazy" /></Link>
             <p>Structured online courses with clear lessons, qualified teachers and progress that follows you on every device.</p>
             <ul className="site-footer-contact" aria-label="Contact details">
               <li><Mail size={16} aria-hidden="true" /><a href={`mailto:${contactDetails.email}`}>{contactDetails.email}</a></li>
