@@ -24,7 +24,7 @@ export default function CurriculumLesson({ lesson, index, target, path, disabled
       { label: "Delete lesson", icon: Trash2, danger: true, disabled: protectedPublished, onClick: () => onRemove(path, "lesson", target) },
     ]} />}>
     <LessonTitleEditor key={editing ? "editing" : "view"} lesson={lesson} editing={editing} target={target} disabled={disabled} onBusy={onBusy} onEditing={changeEditing} />
-    <VideoUploadPanel path={`${path}/video`} target={target} video={lesson.video} deleting={removingVideo} disabled={disabled || editing || protectedPublished} onBusy={onBusy} onChanged={onRefresh} onDelete={onRemove} showRemoveAction={false} onActivityChange={setActivity} />
+    <VideoUploadPanel path={`${path}/video`} target={target} previewActive={open} video={lesson.video} deleting={removingVideo} disabled={disabled || editing || protectedPublished} onBusy={onBusy} onChanged={onRefresh} onDelete={onRemove} showRemoveAction={false} onActivityChange={setActivity} />
     <LessonResources key={lesson._id} target={target} manage active={open} disabled={disabled || editing} onBusy={onBusy} />
   </CollapsiblePanel>;
 }

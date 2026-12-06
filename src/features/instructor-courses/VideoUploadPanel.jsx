@@ -34,6 +34,9 @@ export default function VideoUploadPanel({
   onDelete,
   showRemoveAction = true,
   onActivityChange,
+  // A collapsed curriculum lesson passes false, so its preview player (and its playback
+  // request) mounts only when the lesson is opened. Uploads keep running either way.
+  previewActive = true,
 }) {
   const [prepareUpload, { reset: resetUpload }] =
     usePrepareVideoUploadMutation();
@@ -305,7 +308,7 @@ export default function VideoUploadPanel({
             </div>
           )}
         </div>
-        {showPreview && (lessonPlayer ? <section className="cw-video-preview" aria-label="Lesson preview"><div className="cw-preview-heading"><h3>Lesson preview</h3></div><ProtectedLessonVideo key={`${target.lessonId}/${video?.uploadId}`} target={target} title={video?.originalFileName || "Lesson preview"} /><p className="cw-field-hint cw-preview-caption">Only you and learners with course access can play this lesson.</p></section> : <VideoPreview
+        {showPreview && (lessonPlayer ? <section className="cw-video-preview" aria-label="Lesson preview"><div className="cw-preview-heading"><h3>Lesson preview</h3></div>{previewActive && <ProtectedLessonVideo key={`${target.lessonId}/${video?.uploadId}`} target={target} title={video?.originalFileName || "Lesson preview"} />}<p className="cw-field-hint cw-preview-caption">Only you and learners with course access can play this lesson.</p></section> : <VideoPreview
           file={previewFile}
           hasUploadedVideo={status !== "NOT_UPLOADED"}
           status={status}
