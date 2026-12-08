@@ -18,6 +18,7 @@ import HomeSubjects from "./sections/HomeSubjects.jsx";
 import HomeSteps from "./sections/HomeSteps.jsx";
 import HomeCourseOutline from "./sections/HomeCourseOutline.jsx";
 import HomeExperience from "./sections/HomeExperience.jsx";
+import HomeCertificate from "./sections/HomeCertificate.jsx";
 import HomeInstructor from "./sections/HomeInstructor.jsx";
 import HomeFaq from "./sections/HomeFaq.jsx";
 import HomeCta from "./sections/HomeCta.jsx";
@@ -67,6 +68,7 @@ export default function Home() {
       <HomeSteps />
       {isFeaturedCatalogue && <HomeCourseOutline course={featuredCourse} />}
       <HomeExperience course={featuredCourse} />
+      <HomeCertificate course={featuredCourse} />
       <HomeInstructor course={featuredCourse} />
 
       {(!isFeaturedCatalogue || otherCourses.length > 0) && (

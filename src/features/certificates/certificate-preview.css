@@ -192,3 +192,21 @@
   font-size: calc(11.5 * var(--u));
   line-height: 1.3;
 }
+
+/* Promotional sample: a faint diagonal mark across the sheet, above the content. */
+.certificate-watermark {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  color: rgba(185, 143, 47, 0.16);
+  font-size: calc(190 * var(--u));
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  text-transform: uppercase;
+  transform: rotate(-16deg);
+  pointer-events: none;
+  user-select: none;
+}

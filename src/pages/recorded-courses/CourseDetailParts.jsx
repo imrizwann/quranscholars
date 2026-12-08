@@ -27,6 +27,11 @@ import CourseVideo from "@/features/recorded-courses/components/CourseVideo.jsx"
 import ProfileAvatar from "@/features/profile/components/ProfileAvatar.jsx";
 import { instructorProfileUrl } from "@/features/profile/instructor-link.js";
 import SocialLinks from "@/features/profile/components/SocialLinks.jsx";
+import {
+  CertificateBenefits,
+  CertificateNote,
+  CertificateSampleStage,
+} from "@/features/certificates/CertificateShowcase.jsx";
 import { useGetCourseAccessQuery } from "@/services/api/user/paymentApi.js";
 import {
   courseFaqs,
@@ -182,6 +187,7 @@ export function EnrollCard({ course, trailerSource }) {
     course.totalDurationSeconds > 0 ? `${course.durationLabel} of video` : null,
     "Learn at your own pace, on any device",
     "Saved progress across your devices",
+    "Certificate of completion",
   ].filter(Boolean);
   const compact = useCompactCard();
 
@@ -457,6 +463,32 @@ export function Readiness({ course }) {
           </ul>
         </div>
       ))}
+    </section>
+  );
+}
+
+/* ---------- Certificate ---------- */
+
+export function CourseCertificateSection() {
+  return (
+    <section
+      id="course-certificate"
+      className="cd-section cd-certificate"
+      aria-labelledby="certificate-heading"
+    >
+      <p className="cd-eyebrow">Certificate of completion</p>
+      <h2 id="certificate-heading">Earn a certificate when you finish</h2>
+      <div className="cd-certificate-body">
+        <div className="cd-certificate-copy">
+          <p className="cd-description">
+            Complete every lesson in this course to create your certificate,
+            with your name, the course title and your instructor.
+          </p>
+          <CertificateBenefits compact />
+        </div>
+        <CertificateSampleStage compact />
+      </div>
+      <CertificateNote />
     </section>
   );
 }

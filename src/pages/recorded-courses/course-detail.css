@@ -1335,3 +1335,26 @@
   font-size: 0.9375rem;
   line-height: 1.7;
 }
+
+/* Certificate of completion: side by side once the course column is wide enough. */
+.cd-certificate {
+  container-type: inline-size;
+}
+.cd-certificate-body {
+  display: grid;
+  gap: 28px;
+  margin-top: 4px;
+}
+.cd-certificate-copy {
+  min-width: 0;
+}
+.cd-certificate .cert-note {
+  margin-top: 20px;
+}
+@container (min-width: 620px) {
+  .cd-certificate-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: 32px;
+  }
+}

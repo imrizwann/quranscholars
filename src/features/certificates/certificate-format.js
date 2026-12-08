@@ -32,7 +32,8 @@ export function certificateVerifyUrl(
   code,
   site = import.meta.env?.VITE_PUBLIC_SITE_URL,
 ) {
-  let origin = window.location.origin;
+  // No window when pages are rendered outside a browser (tests): use a relative link.
+  let origin = typeof window === "undefined" ? "" : window.location.origin;
   try {
     const url = new URL(site);
     if (url.protocol === "https:") origin = url.origin;

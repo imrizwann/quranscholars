@@ -1,0 +1,238 @@
+/* ==========================================================================
+   Certificate promotion (home page and course pages)
+   Sized by its own width (container queries), so it works in any column.
+   ========================================================================== */
+
+.cert-stage {
+  --cert-ink: #10221d;
+  --cert-text: #4c5d57;
+  --cert-line: #e2e8e4;
+  --cert-teal: #0f766e;
+  --cert-gold: #c9a24a;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  min-width: 0;
+}
+
+/* Soft brand light behind the certificate. */
+.cert-stage-glow {
+  position: absolute;
+  inset: 8% -2% -2% 10%;
+  z-index: -2;
+  border-radius: 32px;
+  background:
+    radial-gradient(
+      120% 90% at 100% 0%,
+      rgba(244, 201, 93, 0.26),
+      rgba(244, 201, 93, 0) 60%
+    ),
+    linear-gradient(135deg, rgba(15, 118, 110, 0.16), rgba(15, 118, 110, 0.04));
+}
+.cert-stage--compact .cert-stage-glow {
+  inset: 10% -1% -1% 8%;
+  border-radius: 24px;
+}
+
+.cert-stage-frame {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(14px, 3.2cqw, 28px);
+}
+
+/* A second sheet peeking out behind, for depth. */
+.cert-stage-sheet {
+  position: absolute;
+  inset: clamp(14px, 3.2cqw, 28px);
+  z-index: -1;
+  border: 1px solid rgba(201, 162, 74, 0.45);
+  background: #f7f1e1;
+  transform: rotate(2.2deg) translate(1.5%, 2%);
+  transform-origin: 30% 70%;
+}
+
+.cert-stage .certificate-page {
+  box-shadow:
+    0 1px 2px rgba(6, 41, 37, 0.12),
+    0 24px 48px -28px rgba(6, 41, 37, 0.5);
+}
+
+.cert-stage-tag {
+  position: absolute;
+  top: clamp(4px, 1.2cqw, 12px);
+  left: clamp(4px, 1.2cqw, 12px);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #f4c95d;
+  color: #102f2a;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 16px -8px rgba(160, 120, 20, 0.7);
+}
+
+/* Feature badges: a row under the certificate, floating over its corners when wide. */
+/* Narrow: a tidy row of equal badges under the certificate. */
+.cert-stage-badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 10px;
+  margin: 6px 0 0;
+  padding: 0 clamp(14px, 3.2cqw, 28px);
+  list-style: none;
+}
+.cert-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid var(--cert-line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 14px 30px -20px rgba(6, 41, 37, 0.45);
+}
+.cert-badge strong {
+  display: block;
+  color: var(--cert-ink);
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.cert-badge small {
+  display: block;
+  color: var(--cert-text);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.cert-badge-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #e8f3f0;
+  color: var(--cert-teal);
+}
+.cert-badge-icon--gold {
+  background: #fbf3dc;
+  color: #9a7425;
+}
+
+@container (min-width: 560px) {
+  .cert-stage:not(.cert-stage--compact) .cert-stage-badges {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    margin: 0;
+    padding: 0;
+    pointer-events: none;
+  }
+  .cert-stage:not(.cert-stage--compact) .cert-badge {
+    position: absolute;
+    z-index: 3;
+  }
+  .cert-stage:not(.cert-stage--compact) .cert-badge--pdf {
+    bottom: -4%;
+    left: -2%;
+  }
+  .cert-stage:not(.cert-stage--compact) .cert-badge--verify {
+    top: -1%;
+    right: -3%;
+  }
+}
+
+/* ---------- Benefits ---------- */
+
+.cert-benefits {
+  display: grid;
+  gap: 22px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cert-benefits li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 16px;
+}
+.cert-benefit-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #e2e8e4;
+  border-radius: 12px;
+  background: #fff;
+  color: #0f766e;
+}
+.cert-benefits h3 {
+  margin: 0;
+  color: #10221d;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.cert-benefits p {
+  margin: 4px 0 0;
+  color: #4c5d57;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.cert-benefits--compact {
+  gap: 16px;
+  margin-top: 20px;
+}
+.cert-benefits--compact li {
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 12px;
+}
+.cert-benefits--compact .cert-benefit-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.cert-benefits--compact h3 {
+  font-size: 15px;
+}
+.cert-benefits--compact p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.cert-note {
+  max-width: 40rem;
+  margin: 24px 0 0;
+  color: #6b7a74;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.cert-note a {
+  color: #0f766e;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cert-note a:hover {
+  color: #115e59;
+}
+.cert-note a:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cert-stage-frame .certificate-page {
+    transition: transform 400ms var(--ease-out-ui);
+  }
+  .cert-stage:hover .cert-stage-frame .certificate-page {
+    transform: translateY(-3px);
+  }
+}

@@ -12,6 +12,7 @@ import {
   useGetRecordedCoursesQuery,
 } from "@/features/recorded-courses/services/recordedCoursesRepository.js";
 import {
+  CourseCertificateSection,
   CourseFaq,
   CourseHero,
   EnrollCard,
@@ -93,6 +94,7 @@ function CourseDetailsContent({
             )}
           </section>
           <PublicCourseCurriculum course={course} />
+          <CourseCertificateSection />
           <Readiness course={course} />
           <InstructorSection instructor={course.instructor} />
           <section

@@ -1898,3 +1898,38 @@
     transform: none;
   }
 }
+
+/* ==========================================================================
+   Certificate of completion
+   ========================================================================== */
+
+.home-certificate {
+  /* Warm ivory, echoing the certificate paper, between two white sections. */
+  background: linear-gradient(180deg, #fffdf7 0%, #faf6ea 100%);
+  border-block: 1px solid #f0e9d6;
+}
+.home-certificate-grid {
+  display: grid;
+  align-items: center;
+  gap: 48px;
+}
+.home-certificate-copy {
+  min-width: 0;
+}
+.home-certificate-visual {
+  min-width: 0;
+}
+.home-certificate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 32px;
+}
+
+@media (min-width: 1024px) {
+  .home-certificate-grid {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: 72px;
+  }
+}

@@ -25,17 +25,28 @@ function Star() {
   );
 }
 
-export default function CertificatePreview({ certificate }) {
+// sample: marks a promotional example (watermark, no real ID), so it can never pass as
+// a genuine certificate.
+export default function CertificatePreview({ certificate, sample = false }) {
   const { learnerName, courseTitle, instructorName, code, completedAt } =
     certificate;
   const other = usesOtherScript(learnerName);
   return (
     <figure
-      className="certificate"
-      aria-label={`Certificate of completion for ${learnerName}`}
+      className={`certificate${sample ? " certificate--sample" : ""}`}
+      aria-label={
+        sample
+          ? "Sample certificate of completion"
+          : `Certificate of completion for ${learnerName}`
+      }
     >
       <div className="certificate-page">
         <div className="certificate-pattern" aria-hidden="true" />
+        {sample && (
+          <span className="certificate-watermark" aria-hidden="true">
+            Sample
+          </span>
+        )}
         <div className="certificate-sheet">
           <span className="certificate-lines" aria-hidden="true" />
           {["tl", "tr", "bl", "br"].map((corner) => (
@@ -99,7 +110,11 @@ export default function CertificatePreview({ certificate }) {
               </div>
             </dl>
             <p className="certificate-verify">
-              Verify at {certificateVerifyUrl(code).replace(/^https?:\/\//, "")}
+              Verify at{" "}
+              {(sample
+                ? certificateVerifyUrl("").replace(/\/$/, "")
+                : certificateVerifyUrl(code)
+              ).replace(/^https?:\/\//, "")}
             </p>
           </div>
         </div>
