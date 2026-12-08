@@ -15,9 +15,8 @@ function Teachers() {
               initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
               whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               viewport={{ once: true, amount: 0.5 }}
-              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}>
-
-              
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            >
               Meet the teachers who light your path.
             </motion.h2>
             <p>
@@ -28,54 +27,40 @@ function Teachers() {
           <div>
             <div>
               <p>24</p>
-              <p>
-                Instructors
-              </p>
+              <p>Instructors</p>
             </div>
             <div>
               <p>12</p>
-              <p>
-                Countries
-              </p>
+              <p>Countries</p>
             </div>
           </div>
         </div>
 
         <div>
-          {teachers.map((teacher, idx) =>
-          <motion.div
-            key={idx}
-            initial={{ opacity: 0, y: 22 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{
-              duration: 0.45,
-              ease: [0.22, 1, 0.36, 1],
-              delay: idx * 0.04
-            }}>
-
-            
+          {teachers.map((teacher, idx) => (
+            <motion.div
+              key={idx}
+              initial={{ opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{
+                duration: 0.45,
+                ease: [0.22, 1, 0.36, 1],
+                delay: idx * 0.04,
+              }}
+            >
               <div />
               <div>
                 <div>
-                  <img
-                  src={teacher.image}
-                  alt={teacher.name} />
+                  <img src={teacher.image} alt={teacher.name} />
 
-                
                   <div>
-                    <p>
-                      {teacher.name}
-                    </p>
-                    <p>
-                      {teacher.focus}
-                    </p>
+                    <p>{teacher.name}</p>
+                    <p>{teacher.focus}</p>
                   </div>
                 </div>
 
-                <p>
-                  {teacher.bio}
-                </p>
+                <p>{teacher.bio}</p>
 
                 <div>
                   <div>
@@ -84,9 +69,7 @@ function Teachers() {
                   </div>
                   <div>
                     <span>Live, 1:1, Cohort</span>
-                    <span>
-                      Sat-Thu (07 AM - 10 PM)
-                    </span>
+                    <span>Sat-Thu (07 AM - 10 PM)</span>
                   </div>
                 </div>
                 <button>
@@ -95,11 +78,11 @@ function Teachers() {
                 </button>
               </div>
             </motion.div>
-          )}
+          ))}
         </div>
       </div>
-    </section>);
-
+    </section>
+  );
 }
 
 export default Teachers;

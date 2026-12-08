@@ -19,18 +19,40 @@ import "./about.css";
 
 // Facts shown in the hero. Keep these accurate: they are what visitors use to judge us.
 const glance = [
-  { label: "What we are", value: "An online platform for structured, recorded video courses" },
+  {
+    label: "What we are",
+    value: "An online platform for structured, recorded video courses",
+  },
   { label: "First subject", value: "Quran recitation (Tajweed) for beginners" },
-  { label: "Coming next", value: "Computer science, English, mathematics and science" },
+  {
+    label: "Coming next",
+    value: "Computer science, English, mathematics and science",
+  },
   { label: "Based in", value: contactDetails.location },
   { label: "Learn from", value: "Anywhere, on your phone, tablet or computer" },
 ];
 
 const features = [
-  { icon: ListChecks, title: "Structured video courses", text: "Every course is divided into sections of short lessons that build on each other, so you always know what comes next." },
-  { icon: CirclePlay, title: "Preview before you enroll", text: "See the full lesson outline, your teacher and the price, and watch the introduction video where one is available." },
-  { icon: RotateCcw, title: "Progress that follows you", text: "Your last lesson and video position are saved to your account and ready on any device." },
-  { icon: NotebookPen, title: "Notes and lesson resources", text: "Write private notes while you watch and download the materials your teacher provides." },
+  {
+    icon: ListChecks,
+    title: "Structured video courses",
+    text: "Every course is divided into sections of short lessons that build on each other, so you always know what comes next.",
+  },
+  {
+    icon: CirclePlay,
+    title: "Preview before you enroll",
+    text: "See the full lesson outline, your teacher and the price, and watch the introduction video where one is available.",
+  },
+  {
+    icon: RotateCcw,
+    title: "Progress that follows you",
+    text: "Your last lesson and video position are saved to your account and ready on any device.",
+  },
+  {
+    icon: NotebookPen,
+    title: "Notes and lesson resources",
+    text: "Write private notes while you watch and download the materials your teacher provides.",
+  },
 ];
 
 const standards = [
@@ -61,9 +83,18 @@ const standards = [
 ];
 
 const teacherBenefits = [
-  { icon: Presentation, text: "Build your course with sections, video lessons, resources and quizzes" },
-  { icon: ReceiptText, text: "Set your price and follow your enrollments and earnings" },
-  { icon: LayoutDashboard, text: "See how your learners are progressing from your instructor dashboard" },
+  {
+    icon: Presentation,
+    text: "Build your course with sections, video lessons, resources and quizzes",
+  },
+  {
+    icon: ReceiptText,
+    text: "Set your price and follow your enrollments and earnings",
+  },
+  {
+    icon: LayoutDashboard,
+    text: "See how your learners are progressing from your instructor dashboard",
+  },
 ];
 
 export default function About() {
@@ -75,16 +106,28 @@ export default function About() {
         <div className="about-shell about-hero-grid">
           <div className="about-hero-copy">
             <nav className="about-breadcrumb" aria-label="Breadcrumb">
-              <Link to="/">Home</Link><ChevronRight size={14} aria-hidden="true" /><span aria-current="page">About</span>
+              <Link to="/">Home</Link>
+              <ChevronRight size={14} aria-hidden="true" />
+              <span aria-current="page">About</span>
             </nav>
             <p className="about-hero-eyebrow">About DarsLearn</p>
-            <h1 id="about-title">Clear, structured learning, <span>one lesson at a time.</span></h1>
+            <h1 id="about-title">
+              Clear, structured learning, <span>one lesson at a time.</span>
+            </h1>
             <p className="about-hero-lead">
-              DarsLearn is an online learning platform for recorded video courses. Every course is organised into short lessons, taught by a reviewed teacher, and saved to your account so you can learn at your own pace.
+              DarsLearn is an online learning platform for recorded video
+              courses. Every course is organised into short lessons, taught by a
+              reviewed teacher, and saved to your account so you can learn at
+              your own pace.
             </p>
             <div className="about-hero-actions">
-              <Link to="/courses" className="about-btn about-btn--gold">Explore courses<ArrowRight size={16} aria-hidden="true" /></Link>
-              <Link to="/mission" className="about-btn about-btn--ghost">Read our mission</Link>
+              <Link to="/courses" className="about-btn about-btn--gold">
+                Explore courses
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <Link to="/mission" className="about-btn about-btn--ghost">
+                Read our mission
+              </Link>
             </div>
           </div>
 
@@ -92,7 +135,10 @@ export default function About() {
             <h2 id="about-glance-title">At a glance</h2>
             <dl>
               {glance.map(({ label, value }) => (
-                <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
               ))}
             </dl>
           </aside>
@@ -100,10 +146,15 @@ export default function About() {
       </section>
 
       {/* Story */}
-      <section className="about-section about-story" aria-labelledby="about-story-title">
+      <section
+        className="about-section about-story"
+        aria-labelledby="about-story-title"
+      >
         <div className="about-shell about-story-grid">
           <div className="about-word" aria-hidden="true">
-            <span className="about-word-arabic" lang="ar">درس</span>
+            <span className="about-word-arabic" lang="ar">
+              درس
+            </span>
             <span className="about-word-latin">dars</span>
             <span className="about-word-meaning">noun · a lesson</span>
           </div>
@@ -111,30 +162,49 @@ export default function About() {
             <p className="about-eyebrow">Our story</p>
             <h2 id="about-story-title">Dars means lesson.</h2>
             <p>
-              In Arabic, Urdu and Persian, <em>dars</em> (<span lang="ar">درس</span>) means a lesson. It describes a teacher explaining one topic clearly, step by step, until students understand it. DarsLearn brings that idea online.
+              In Arabic, Urdu and Persian, <em>dars</em> (
+              <span lang="ar">درس</span>) means a lesson. It describes a teacher
+              explaining one topic clearly, step by step, until students
+              understand it. DarsLearn brings that idea online.
             </p>
             <p>
-              Many people want to learn but struggle to find courses they can trust, that start at the right level, and that fit around work, study and family. We built DarsLearn to make that easier: carefully structured courses, honest information before you enroll, and progress that waits for you whenever you return.
+              Many people want to learn but struggle to find courses they can
+              trust, that start at the right level, and that fit around work,
+              study and family. We built DarsLearn to make that easier:
+              carefully structured courses, honest information before you
+              enroll, and progress that waits for you whenever you return.
             </p>
             <p>
-              We are starting with a single course in Quran recitation so that we can get every detail right. New subjects will follow one at a time, each held to the same standard.
+              We are starting with a single course in Quran recitation so that
+              we can get every detail right. New subjects will follow one at a
+              time, each held to the same standard.
             </p>
           </div>
         </div>
       </section>
 
       {/* How learning works */}
-      <section className="about-section about-features" aria-labelledby="about-features-title">
+      <section
+        className="about-section about-features"
+        aria-labelledby="about-features-title"
+      >
         <div className="about-shell">
           <div className="about-intro">
             <p className="about-eyebrow">How learning works</p>
-            <h2 id="about-features-title">Everything you need to learn well, and nothing in the way.</h2>
-            <p>DarsLearn is built around recorded courses you can follow at your own pace. Here is what every learner gets.</p>
+            <h2 id="about-features-title">
+              Everything you need to learn well, and nothing in the way.
+            </h2>
+            <p>
+              DarsLearn is built around recorded courses you can follow at your
+              own pace. Here is what every learner gets.
+            </p>
           </div>
           <ul className="about-feature-grid">
             {features.map(({ icon: Icon, title, text }) => (
               <li key={title}>
-                <span className="about-icon"><Icon size={21} aria-hidden="true" /></span>
+                <span className="about-icon">
+                  <Icon size={21} aria-hidden="true" />
+                </span>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </li>
@@ -144,21 +214,34 @@ export default function About() {
       </section>
 
       {/* Standards */}
-      <section className="about-section about-standards" aria-labelledby="about-standards-title">
+      <section
+        className="about-section about-standards"
+        aria-labelledby="about-standards-title"
+      >
         <span className="about-standards-pattern" aria-hidden="true" />
         <div className="about-shell">
           <div className="about-intro about-intro--dark">
             <p className="about-eyebrow">Our standards</p>
-            <h2 id="about-standards-title">Promises we keep to every learner.</h2>
-            <p>Trust is earned through clear rules. These are the standards behind every course on DarsLearn.</p>
+            <h2 id="about-standards-title">
+              Promises we keep to every learner.
+            </h2>
+            <p>
+              Trust is earned through clear rules. These are the standards
+              behind every course on DarsLearn.
+            </p>
           </div>
           <ul className="about-standard-grid">
             {standards.map(({ icon: Icon, title, text, link }) => (
               <li key={title}>
-                <span className="about-icon about-icon--gold"><Icon size={21} aria-hidden="true" /></span>
+                <span className="about-icon about-icon--gold">
+                  <Icon size={21} aria-hidden="true" />
+                </span>
                 <h3>{title}</h3>
                 <p>{text}</p>
-                <Link to={link.to} className="about-link about-link--light">{link.label}<ArrowRight size={15} aria-hidden="true" /></Link>
+                <Link to={link.to} className="about-link about-link--light">
+                  {link.label}
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
               </li>
             ))}
           </ul>
@@ -166,25 +249,45 @@ export default function About() {
       </section>
 
       {/* Teachers */}
-      <section className="about-section about-teach" aria-labelledby="about-teach-title">
+      <section
+        className="about-section about-teach"
+        aria-labelledby="about-teach-title"
+      >
         <div className="about-shell about-teach-card">
           <div>
             <p className="about-eyebrow">For teachers</p>
             <h2 id="about-teach-title">Share your knowledge on DarsLearn.</h2>
-            <p>Are you a qualified teacher? Apply to publish recorded courses. Once your application is approved, you can create your course and reach learners wherever they are.</p>
+            <p>
+              Are you a qualified teacher? Apply to publish recorded courses.
+              Once your application is approved, you can create your course and
+              reach learners wherever they are.
+            </p>
             <div className="about-teach-actions">
-              <Link to="/instructor/application" className="about-btn about-btn--primary">Apply to teach<ArrowRight size={16} aria-hidden="true" /></Link>
-              <Link to="/get-started/instructor" className="about-link">How teaching works<ArrowRight size={15} aria-hidden="true" /></Link>
+              <Link
+                to="/instructor/application"
+                className="about-btn about-btn--primary"
+              >
+                Apply to teach
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <Link to="/get-started/instructor" className="about-link">
+                How teaching works
+                <ArrowRight size={15} aria-hidden="true" />
+              </Link>
             </div>
           </div>
           <ul className="about-teach-list">
             {teacherBenefits.map(({ icon: Icon, text }) => (
-              <li key={text}><span className="about-icon"><Icon size={19} aria-hidden="true" /></span>{text}</li>
+              <li key={text}>
+                <span className="about-icon">
+                  <Icon size={19} aria-hidden="true" />
+                </span>
+                {text}
+              </li>
             ))}
           </ul>
         </div>
       </section>
-
     </main>
   );
 }

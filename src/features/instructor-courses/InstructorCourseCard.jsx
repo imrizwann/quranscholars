@@ -1,12 +1,29 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, BookOpen, Clock3, ExternalLink, Layers, PlayCircle, Star, Tag, Users } from "lucide-react";
-import { resolveCourseImage, formatDuration } from "@/features/recorded-courses/model/recordedCourseAdapter.js";
+import {
+  ArrowUpRight,
+  BookOpen,
+  Clock3,
+  ExternalLink,
+  Layers,
+  PlayCircle,
+  Star,
+  Tag,
+  Users,
+} from "lucide-react";
+import {
+  resolveCourseImage,
+  formatDuration,
+} from "@/features/recorded-courses/model/recordedCourseAdapter.js";
 import { courseStatusLabel } from "@/lib/user-messages.js";
 import { VideoStatus } from "./WorkspaceParts.jsx";
 
 const count = new Intl.NumberFormat("en-IN");
-const updatedFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" });
+const updatedFormat = new Intl.DateTimeFormat("en", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
 
 // Course prices are stored in major units ({ original, sale, currency }).
 function priceLabel(price) {
@@ -16,7 +33,11 @@ function priceLabel(price) {
   if (!Number.isFinite(amount)) return "Not set";
   if (amount === 0) return "Free";
   try {
-    return new Intl.NumberFormat("en-IN", { style: "currency", currency: price.currency || "INR", maximumFractionDigits: 2 }).format(amount);
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: price.currency || "INR",
+      maximumFractionDigits: 2,
+    }).format(amount);
   } catch {
     return `${price.currency || ""} ${amount}`.trim();
   }
@@ -24,7 +45,9 @@ function priceLabel(price) {
 
 function updatedLabel(value) {
   const date = new Date(value);
-  return Number.isFinite(date.getTime()) ? `Updated ${updatedFormat.format(date)}` : null;
+  return Number.isFinite(date.getTime())
+    ? `Updated ${updatedFormat.format(date)}`
+    : null;
 }
 
 // enrollments: confirmed enrollments from useCourseEnrollments; undefined while unknown.
@@ -76,7 +99,11 @@ export default function InstructorCourseCard({ course, enrollments }) {
           <h2>
             <Link to={to}>{course.title}</Link>
           </h2>
-          {course.shortDescription && <p className="studio-course-description">{course.shortDescription}</p>}
+          {course.shortDescription && (
+            <p className="studio-course-description">
+              {course.shortDescription}
+            </p>
+          )}
           <div className="studio-course-meta">
             <span>
               <Layers size={15} aria-hidden="true" />
@@ -88,33 +115,68 @@ export default function InstructorCourseCard({ course, enrollments }) {
             </span>
             <span>
               <Clock3 size={15} aria-hidden="true" />
-              {course.totalDuration > 0 ? formatDuration(course.totalDuration) : "Duration not listed"}
+              {course.totalDuration > 0
+                ? formatDuration(course.totalDuration)
+                : "Duration not listed"}
             </span>
           </div>
           <dl className="studio-course-stats">
             <div>
-              <dt><Users size={14} aria-hidden="true" />Enrollments</dt>
-              <dd title={enrollments === undefined ? "See Analytics for enrollment numbers" : undefined}>{enrollments === undefined ? "-" : count.format(enrollments)}</dd>
+              <dt>
+                <Users size={14} aria-hidden="true" />
+                Enrollments
+              </dt>
+              <dd
+                title={
+                  enrollments === undefined
+                    ? "See Analytics for enrollment numbers"
+                    : undefined
+                }
+              >
+                {enrollments === undefined ? "-" : count.format(enrollments)}
+              </dd>
             </div>
             <div>
-              <dt><Star size={14} aria-hidden="true" />Rating</dt>
-              <dd>{reviews > 0 ? <>{rating.toFixed(1)}<small> ({count.format(reviews)})</small></> : <small>No reviews</small>}</dd>
+              <dt>
+                <Star size={14} aria-hidden="true" />
+                Rating
+              </dt>
+              <dd>
+                {reviews > 0 ? (
+                  <>
+                    {rating.toFixed(1)}
+                    <small> ({count.format(reviews)})</small>
+                  </>
+                ) : (
+                  <small>No reviews</small>
+                )}
+              </dd>
             </div>
             <div>
-              <dt><Tag size={14} aria-hidden="true" />Price</dt>
+              <dt>
+                <Tag size={14} aria-hidden="true" />
+                Price
+              </dt>
               <dd>{priceLabel(course.price)}</dd>
             </div>
           </dl>
           {updated && <p className="studio-course-updated">{updated}</p>}
         </div>
         <div className="studio-course-footer">
-          {course.status === "Published" && course.enrollmentOpen === false && <span className="cw-status">Enrollment paused</span>}
+          {course.status === "Published" && course.enrollmentOpen === false && (
+            <span className="cw-status">Enrollment paused</span>
+          )}
           <span className="studio-course-trailer">
             Trailer <VideoStatus video={course.trailerVideo} />
           </span>
           <div className="studio-course-actions">
             {live && course.slug && (
-              <Link to={`/courses/${encodeURIComponent(course.slug)}`} className="studio-course-live" aria-label={`View ${course.title} as learners see it`} title="View course page">
+              <Link
+                to={`/courses/${encodeURIComponent(course.slug)}`}
+                className="studio-course-live"
+                aria-label={`View ${course.title} as learners see it`}
+                title="View course page"
+              >
                 <ExternalLink size={16} aria-hidden="true" />
               </Link>
             )}

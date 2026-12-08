@@ -11,26 +11,17 @@ const Service = ({ service }) => {
           <Icon />
         </div>
         <div>
-          <h3>
-            {service.title}
-          </h3>
-          <p>
-            {service.description}
-          </p>
+          <h3>{service.title}</h3>
+          <p>{service.description}</p>
         </div>
         <div />
-        <Link
-          to={service.link}>
-
-          
+        <Link to={service.link}>
           Learn More
-          <span>
-            -&gt;
-          </span>
+          <span>-&gt;</span>
         </Link>
       </div>
-    </div>);
-
+    </div>
+  );
 };
 
 export default Service;

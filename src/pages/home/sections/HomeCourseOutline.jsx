@@ -30,30 +30,67 @@ function useScrollEnd(content) {
 // The featured course's outcomes and its complete curriculum (every section and lesson).
 // Hidden while loading or when the course has no published lessons.
 export default function HomeCourseOutline({ course }) {
-  const { data: details } = useGetRecordedCourseBySlugQuery(course?.slug, { skip: !course?.slug });
-  const sections = details?.sections?.filter(section => section.lessons.length) || [];
+  const { data: details } = useGetRecordedCourseBySlugQuery(course?.slug, {
+    skip: !course?.slug,
+  });
+  const sections =
+    details?.sections?.filter((section) => section.lessons.length) || [];
   const scroll = useScrollEnd(details);
   if (!details || !sections.length) return null;
 
   const outcomes = splitOutcomes(details.outcomes).items.slice(0, MAX_OUTCOMES);
-  const totalLessons = sections.reduce((sum, section) => sum + section.lessons.length, 0);
-  const previewCount = sections.reduce((sum, section) => sum + section.lessons.filter(lesson => lesson.previewable).length, 0);
+  const totalLessons = sections.reduce(
+    (sum, section) => sum + section.lessons.length,
+    0,
+  );
+  const previewCount = sections.reduce(
+    (sum, section) =>
+      sum + section.lessons.filter((lesson) => lesson.previewable).length,
+    0,
+  );
   const courseLink = `/courses/${details.slug}`;
-  const summary = [plural(sections.length, "section"), plural(totalLessons, "lesson"), details.totalDurationSeconds > 0 && `${details.durationLabel} total`].filter(Boolean).join(" · ");
+  const summary = [
+    plural(sections.length, "section"),
+    plural(totalLessons, "lesson"),
+    details.totalDurationSeconds > 0 && `${details.durationLabel} total`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
-    <section className="home-section home-outline" aria-labelledby="home-outline-title">
+    <section
+      className="home-section home-outline"
+      aria-labelledby="home-outline-title"
+    >
       <div className="home-shell home-outline-grid">
         <Reveal className="home-outline-copy">
           <p className="home-eyebrow">Course outline</p>
-          <h2 id="home-outline-title">{outcomes.length ? "What you will learn" : "What the course covers"}</h2>
+          <h2 id="home-outline-title">
+            {outcomes.length ? "What you will learn" : "What the course covers"}
+          </h2>
           <p className="home-outline-course">{details.title}</p>
           {outcomes.length > 0 ? (
             <ul className="home-outcomes">
-              {outcomes.map(outcome => <li key={outcome}><span aria-hidden="true"><Check size={13} strokeWidth={3} /></span>{outcome}</li>)}
+              {outcomes.map((outcome) => (
+                <li key={outcome}>
+                  <span aria-hidden="true">
+                    <Check size={13} strokeWidth={3} />
+                  </span>
+                  {outcome}
+                </li>
+              ))}
             </ul>
-          ) : details.shortDescription && <p className="home-outline-description">{details.shortDescription}</p>}
-          <Link to={courseLink} className="home-btn home-btn--primary">See the full course<ArrowRight size={16} aria-hidden="true" /></Link>
+          ) : (
+            details.shortDescription && (
+              <p className="home-outline-description">
+                {details.shortDescription}
+              </p>
+            )
+          )}
+          <Link to={courseLink} className="home-btn home-btn--primary">
+            See the full course
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </Reveal>
 
         <Reveal delay={0.08} className="home-outline-side">
@@ -76,19 +113,42 @@ export default function HomeCourseOutline({ course }) {
                 {sections.map((section, sectionIndex) => (
                   <li key={section.id}>
                     <div className="home-curriculum-section">
-                      <span className="home-curriculum-index" aria-hidden="true">{sectionIndex + 1}</span>
+                      <span
+                        className="home-curriculum-index"
+                        aria-hidden="true"
+                      >
+                        {sectionIndex + 1}
+                      </span>
                       <div>
                         <h4>{section.title}</h4>
                         <p>{plural(section.lessons.length, "lesson")}</p>
                       </div>
                     </div>
                     <ul className="home-curriculum-lessons">
-                      {section.lessons.map(lesson => (
+                      {section.lessons.map((lesson) => (
                         <li key={lesson.id}>
-                          {lesson.previewable ? <CirclePlay size={16} aria-hidden="true" className="is-preview" /> : <Lock size={14} aria-hidden="true" />}
-                          <span className="home-curriculum-lesson-title">{lesson.title}</span>
-                          {lesson.previewable && <span className="home-curriculum-badge">Free preview</span>}
-                          {lesson.durationSeconds && <span className="home-curriculum-duration">{lesson.durationLabel}</span>}
+                          {lesson.previewable ? (
+                            <CirclePlay
+                              size={16}
+                              aria-hidden="true"
+                              className="is-preview"
+                            />
+                          ) : (
+                            <Lock size={14} aria-hidden="true" />
+                          )}
+                          <span className="home-curriculum-lesson-title">
+                            {lesson.title}
+                          </span>
+                          {lesson.previewable && (
+                            <span className="home-curriculum-badge">
+                              Free preview
+                            </span>
+                          )}
+                          {lesson.durationSeconds && (
+                            <span className="home-curriculum-duration">
+                              {lesson.durationLabel}
+                            </span>
+                          )}
                         </li>
                       ))}
                     </ul>
@@ -98,8 +158,15 @@ export default function HomeCourseOutline({ course }) {
             </div>
 
             <div className="home-curriculum-foot">
-              <p>{previewCount > 0 ? `${plural(previewCount, "free preview lesson")} available` : "Enroll to unlock every lesson"}</p>
-              <Link to={courseLink} className="home-text-link">Open course page<ArrowRight size={16} aria-hidden="true" /></Link>
+              <p>
+                {previewCount > 0
+                  ? `${plural(previewCount, "free preview lesson")} available`
+                  : "Enroll to unlock every lesson"}
+              </p>
+              <Link to={courseLink} className="home-text-link">
+                Open course page
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </Reveal>

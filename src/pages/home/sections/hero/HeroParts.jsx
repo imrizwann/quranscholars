@@ -7,7 +7,9 @@ import InstructorByline from "@/features/profile/components/InstructorByline.jsx
 import { courseFacts } from "../homeUtils.js";
 
 // The video player is loaded only when someone presses play, keeping the home page light.
-const VideoPlayer = lazy(() => import("@/components/video-player/VideoPlayer.jsx"));
+const VideoPlayer = lazy(
+  () => import("@/components/video-player/VideoPlayer.jsx"),
+);
 
 export function HeroBackdrop() {
   return (
@@ -24,7 +26,9 @@ export function HeroErrorState({ retry }) {
     <div className="home-featured-state" role="alert">
       <h3>We couldn’t load the course just now</h3>
       <p>Please check your connection and try again.</p>
-      <button type="button" className="cw-button" onClick={retry}>Try again</button>
+      <button type="button" className="cw-button" onClick={retry}>
+        Try again
+      </button>
     </div>
   );
 }
@@ -33,22 +37,48 @@ export function HeroEmptyState() {
   return (
     <div className="home-featured-state">
       <h3>Our first course is almost ready</h3>
-      <p>Send us a message and we will let you know as soon as enrollment opens.</p>
-      <Link to="/contact" className="cw-button">Contact us<ArrowRight size={16} aria-hidden="true" /></Link>
+      <p>
+        Send us a message and we will let you know as soon as enrollment opens.
+      </p>
+      <Link to="/contact" className="cw-button">
+        Contact us
+        <ArrowRight size={16} aria-hidden="true" />
+      </Link>
     </div>
   );
 }
 
 // Poster with a play button that turns into the real trailer player on click.
-export function TrailerPlayer({ course, autoStart = false, label = "Watch the course trailer" }) {
+export function TrailerPlayer({
+  course,
+  autoStart = false,
+  label = "Watch the course trailer",
+}) {
   const [playing, setPlaying] = useState(autoStart);
-  const source = useMemo(() => (course?.trailerVideo ? { src: course.trailerVideo, type: "application/x-mpegurl" } : null), [course?.trailerVideo]);
+  const source = useMemo(
+    () =>
+      course?.trailerVideo
+        ? { src: course.trailerVideo, type: "application/x-mpegurl" }
+        : null,
+    [course?.trailerVideo],
+  );
 
   if (playing && source) {
     return (
       <div className="home-trailer home-trailer--playing">
-        <Suspense fallback={<div className="home-trailer-loading" role="status"><span className="sr-only">Loading trailer</span></div>}>
-          <VideoPlayer src={source} poster={course.thumbnail} title={`${course.title} - course trailer`} autoPlay />
+        <Suspense
+          fallback={
+            <div className="home-trailer-loading" role="status">
+              <span className="sr-only">Loading trailer</span>
+            </div>
+          }
+        >
+          <VideoPlayer
+            src={source}
+            poster={course.thumbnail}
+            title={`${course.title} - course trailer`}
+            autoPlay
+          />
         </Suspense>
       </div>
     );
@@ -56,15 +86,30 @@ export function TrailerPlayer({ course, autoStart = false, label = "Watch the co
 
   return (
     <div className="home-trailer">
-      {course?.thumbnail && <img src={course.thumbnail} alt={course.title || ""} loading="eager" decoding="async" />}
+      {course?.thumbnail && (
+        <img
+          src={course.thumbnail}
+          alt={course.title || ""}
+          loading="eager"
+          decoding="async"
+        />
+      )}
       {source ? (
-        <button type="button" className="home-trailer-play" onClick={() => setPlaying(true)}>
-          <span className="home-trailer-play-icon"><Play size={26} fill="currentColor" aria-hidden="true" /></span>
+        <button
+          type="button"
+          className="home-trailer-play"
+          onClick={() => setPlaying(true)}
+        >
+          <span className="home-trailer-play-icon">
+            <Play size={26} fill="currentColor" aria-hidden="true" />
+          </span>
           <span className="home-trailer-play-label">{label}</span>
         </button>
       ) : (
         <Link to={`/courses/${course.slug}`} className="home-trailer-play">
-          <span className="home-trailer-play-icon"><BookOpen size={24} aria-hidden="true" /></span>
+          <span className="home-trailer-play-icon">
+            <BookOpen size={24} aria-hidden="true" />
+          </span>
           <span className="home-trailer-play-label">Explore the course</span>
         </Link>
       )}
@@ -82,31 +127,62 @@ export function TrailerDialog({ course, open, onClose }) {
     if (!open && node.open) node.close();
   }, [open]);
   return (
-    <dialog ref={dialog} className="home-trailer-dialog" aria-label={`${course.title} - course trailer`} onClose={onClose} onClick={event => { if (event.target === dialog.current) onClose(); }}>
-      <button type="button" className="home-trailer-dialog-close" onClick={onClose} aria-label="Close trailer"><X size={20} aria-hidden="true" /></button>
+    <dialog
+      ref={dialog}
+      className="home-trailer-dialog"
+      aria-label={`${course.title} - course trailer`}
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === dialog.current) onClose();
+      }}
+    >
+      <button
+        type="button"
+        className="home-trailer-dialog-close"
+        onClick={onClose}
+        aria-label="Close trailer"
+      >
+        <X size={20} aria-hidden="true" />
+      </button>
       {open && <TrailerPlayer course={course} autoStart />}
     </dialog>
   );
 }
 
 // Course title, teacher, facts, price and the main action in one horizontal bar.
-export function CourseInfoBar({ course, tone = "light", label = "Featured course" }) {
+export function CourseInfoBar({
+  course,
+  tone = "light",
+  label = "Featured course",
+}) {
   const facts = courseFacts(course);
   return (
     <div className={`home-infobar home-infobar--${tone}`}>
       <div className="home-infobar-course">
         <p className="home-infobar-label">{label}</p>
-        <h2 className="home-infobar-title"><Link to={`/courses/${course.slug}`}>{course.title}</Link></h2>
-        <div className="home-infobar-byline"><InstructorByline instructor={course.instructor} /></div>
+        <h2 className="home-infobar-title">
+          <Link to={`/courses/${course.slug}`}>{course.title}</Link>
+        </h2>
+        <div className="home-infobar-byline">
+          <InstructorByline instructor={course.instructor} />
+        </div>
       </div>
       {facts.length > 0 && (
         <ul className="home-infobar-facts" aria-label="Course details">
-          {facts.map(({ icon: Icon, label: fact }) => <li key={fact}><Icon size={16} aria-hidden="true" />{fact}</li>)}
+          {facts.map(({ icon: Icon, label: fact }) => (
+            <li key={fact}>
+              <Icon size={16} aria-hidden="true" />
+              {fact}
+            </li>
+          ))}
         </ul>
       )}
       <div className="home-infobar-action">
         <CoursePrice price={course.price} light={tone === "dark"} />
-        <CourseLearningLink course={course} className={`home-btn ${tone === "dark" ? "home-btn--gold" : "home-btn--primary"}`} />
+        <CourseLearningLink
+          course={course}
+          className={`home-btn ${tone === "dark" ? "home-btn--gold" : "home-btn--primary"}`}
+        />
       </div>
     </div>
   );

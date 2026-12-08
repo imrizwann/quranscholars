@@ -7,23 +7,53 @@ const userAuthApi = createApi({
 
   endpoints: (builder) => ({
     forgotPassword: builder.mutation({
-      query: email => ({ url: "api/auth/forgot-password", method: "POST", body: { email }, timeout: 15_000 }),
+      query: (email) => ({
+        url: "api/auth/forgot-password",
+        method: "POST",
+        body: { email },
+        timeout: 15_000,
+      }),
     }),
     resetPassword: builder.mutation({
-      query: ({ token, password }) => ({ url: "api/auth/reset-password", method: "POST", body: { token, password }, timeout: 15_000 }),
+      query: ({ token, password }) => ({
+        url: "api/auth/reset-password",
+        method: "POST",
+        body: { token, password },
+        timeout: 15_000,
+      }),
     }),
     requestEmailVerification: builder.mutation({
-      query: () => ({ url: "api/auth/email-verification/request", method: "POST", body: {}, timeout: 15_000 }),
+      query: () => ({
+        url: "api/auth/email-verification/request",
+        method: "POST",
+        body: {},
+        timeout: 15_000,
+      }),
     }),
     verifyEmail: builder.mutation({
-      query: token => ({ url: "api/auth/email-verification/confirm", method: "POST", body: { token }, timeout: 15_000 }),
+      query: (token) => ({
+        url: "api/auth/email-verification/confirm",
+        method: "POST",
+        body: { token },
+        timeout: 15_000,
+      }),
     }),
     getAccountDeletionStatus: builder.query({
       query: () => ({ url: "api/auth/account-deletion", method: "GET" }),
       keepUnusedDataFor: 0,
-      transformResponse: response => {
+      transformResponse: (response) => {
         const data = response?.data;
-        if (response?.success !== true || typeof data?.canDelete !== "boolean" || !Array.isArray(data.blockers) || data.blockers.some(item => typeof item.code !== "string" || typeof item.message !== "string") || data.canDelete !== (data.blockers.length === 0)) throw new Error("Invalid account deletion response");
+        if (
+          response?.success !== true ||
+          typeof data?.canDelete !== "boolean" ||
+          !Array.isArray(data.blockers) ||
+          data.blockers.some(
+            (item) =>
+              typeof item.code !== "string" || typeof item.message !== "string",
+          ) ||
+          data.canDelete !== (data.blockers.length === 0)
+        )
+          throw new Error("Invalid account deletion response");
         return data;
       },
     }),
@@ -36,7 +66,9 @@ const userAuthApi = createApi({
         try {
           const { data } = await queryFulfilled;
           dispatch({ type: "user/setUser", payload: data });
-        } catch { /* Renewal handles a definitively expired session. */ }
+        } catch {
+          /* Renewal handles a definitively expired session. */
+        }
       },
     }),
     refreshSession: builder.mutation({
@@ -65,10 +97,10 @@ const userAuthApi = createApi({
     deleteProfile: builder.mutation({
       query: (body) => ({
         url: "api/auth/delete_profile",
-        method: 'POST',
-        body: body
-      })
-    })
+        method: "POST",
+        body: body,
+      }),
+    }),
   }),
 });
 
@@ -80,7 +112,10 @@ export const {
   useLogoutMutation,
   useDeleteProfileMutation,
   useGetAccountDeletionStatusQuery,
-  useForgotPasswordMutation, useResetPasswordMutation, useRequestEmailVerificationMutation, useVerifyEmailMutation,
+  useForgotPasswordMutation,
+  useResetPasswordMutation,
+  useRequestEmailVerificationMutation,
+  useVerifyEmailMutation,
 } = userAuthApi;
 
 export default userAuthApi;

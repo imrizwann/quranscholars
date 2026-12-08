@@ -12,9 +12,9 @@ const admissionApis = createApi({
       providesTags: (result) =>
         result
           ? [
-            { type: "Admission", id: result._id },
-            { type: "Admission", id: "LIST" },
-          ]
+              { type: "Admission", id: result._id },
+              { type: "Admission", id: "LIST" },
+            ]
           : [{ type: "Admission", id: "LIST" }],
     }),
     join: builder.mutation({
@@ -34,9 +34,9 @@ const admissionApis = createApi({
       invalidatesTags: (result) =>
         result?.admission?._id
           ? [
-            { type: "Admission", id: result.admission._id },
-            { type: "Admission", id: "LIST" },
-          ]
+              { type: "Admission", id: result.admission._id },
+              { type: "Admission", id: "LIST" },
+            ]
           : [{ type: "Admission", id: "LIST" }],
     }),
   }),

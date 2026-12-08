@@ -20,7 +20,9 @@ export default function useSignOut() {
       navigate("/", { replace: true });
       return true;
     } catch (error) {
-      toast.error(userMessage(error, "We could not sign you out. Please try again."));
+      toast.error(
+        userMessage(error, "We could not sign you out. Please try again."),
+      );
       return false;
     } finally {
       pending.current = false;

@@ -12,7 +12,18 @@ test("birth dates round-trip as local calendar dates", () => {
 });
 
 test("invalid dates cannot roll into a different month", () => {
-  for (const value of ["1900-02-29", "2023-02-29", "2024-02-30", "2024-13-01", "2024-00-01", "2024-01-00", "2024-1-1", "invalid", "", null]) {
+  for (const value of [
+    "1900-02-29",
+    "2023-02-29",
+    "2024-02-30",
+    "2024-13-01",
+    "2024-00-01",
+    "2024-01-00",
+    "2024-1-1",
+    "invalid",
+    "",
+    null,
+  ]) {
     assert.equal(parseDateOnly(value), undefined);
   }
 });

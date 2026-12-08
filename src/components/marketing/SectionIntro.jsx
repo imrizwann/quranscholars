@@ -1,7 +1,13 @@
 const SectionIntro = ({ eyebrow, title, description, align = "left", id }) => (
-  <div className={align === "center" ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}>
+  <div
+    className={
+      align === "center" ? "mx-auto max-w-3xl text-center" : "max-w-3xl"
+    }
+  >
     {eyebrow && (
-      <p className={`public-eyebrow${align === "center" ? " justify-center" : ""}`}>
+      <p
+        className={`public-eyebrow${align === "center" ? " justify-center" : ""}`}
+      >
         {eyebrow}
       </p>
     )}

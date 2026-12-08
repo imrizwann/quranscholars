@@ -8,16 +8,12 @@ const TestimonialCard = ({ testimonial, index }) => {
         <div>
           <img
             src={`https://i.pravatar.cc/150?img=${index + 10}`}
-            alt={`${testimonial.name} avatar`} />
+            alt={`${testimonial.name} avatar`}
+          />
 
-          
           <div>
-            <p>
-              {testimonial.name}
-            </p>
-            <p>
-              {testimonial.role}
-            </p>
+            <p>{testimonial.name}</p>
+            <p>{testimonial.role}</p>
           </div>
         </div>
 
@@ -25,16 +21,14 @@ const TestimonialCard = ({ testimonial, index }) => {
           <FaQuoteLeft size={24} />
         </div>
 
-        <p>
-          {testimonial.quote}
-        </p>
+        <p>{testimonial.quote}</p>
 
         <div>
           <FaQuoteRight size={24} />
         </div>
       </div>
-    </div>);
-
+    </div>
+  );
 };
 
 export default TestimonialCard;

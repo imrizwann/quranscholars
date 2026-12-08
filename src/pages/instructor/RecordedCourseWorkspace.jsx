@@ -12,8 +12,17 @@ import CoursePublishing from "@/features/instructor-courses/CoursePublishing.jsx
 import CourseAvailability from "@/features/instructor-courses/CourseAvailability.jsx";
 import CurriculumLesson from "@/features/instructor-courses/CurriculumLesson.jsx";
 import CurriculumActions from "@/features/instructor-courses/CurriculumActions.jsx";
-import { curriculumOrder, studioTabs } from "@/features/instructor-courses/studio-layout.js";
-import { Link, useBlocker, useLocation, useNavigate, useParams } from "react-router-dom";
+import {
+  curriculumOrder,
+  studioTabs,
+} from "@/features/instructor-courses/studio-layout.js";
+import {
+  Link,
+  useBlocker,
+  useLocation,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
 import {
   useCreateSectionMutation,
   useCreateLessonMutation,
@@ -62,7 +71,13 @@ import "@/features/instructor-courses/course-workspace.css";
 import "@/components/lms/workspace-ui.css";
 import "@/features/instructor-courses/studio.css";
 
-const tabIcons = { details: FileText, curriculum: Layers, media: ImageIcon, pricing: Tag, publish: Rocket };
+const tabIcons = {
+  details: FileText,
+  curriculum: Layers,
+  media: ImageIcon,
+  pricing: Tag,
+  publish: Rocket,
+};
 
 function CurriculumItemForm({ label, disabled, loading, onCreate }) {
   const id = useId();
@@ -76,7 +91,12 @@ function CurriculumItemForm({ label, disabled, loading, onCreate }) {
       onSubmit={async (event) => {
         event.preventDefault();
         if (disabled || loading) return;
-        if (await onCreate({ title: title.trim(), description: description.trim() })) {
+        if (
+          await onCreate({
+            title: title.trim(),
+            description: description.trim(),
+          })
+        ) {
           setTitle("");
           setDescription("");
           if (descriptionPanel.current) descriptionPanel.current.open = false;
@@ -85,7 +105,9 @@ function CurriculumItemForm({ label, disabled, loading, onCreate }) {
     >
       <label htmlFor={`${id}-title`}>
         {label} title
-        <input id={`${id}-title`} name="title"
+        <input
+          id={`${id}-title`}
+          name="title"
           required
           minLength={3}
           maxLength={150}
@@ -100,13 +122,39 @@ function CurriculumItemForm({ label, disabled, loading, onCreate }) {
         />
       </label>
       <details ref={descriptionPanel} className="cw-add-description">
-        <summary tabIndex={disabled || loading ? -1 : 0} aria-disabled={disabled || loading || undefined} onClick={event => { if (disabled || loading) event.preventDefault(); }}>
-          Description (optional)<ChevronDown size={14} aria-hidden="true" />
+        <summary
+          tabIndex={disabled || loading ? -1 : 0}
+          aria-disabled={disabled || loading || undefined}
+          onClick={(event) => {
+            if (disabled || loading) event.preventDefault();
+          }}
+        >
+          Description (optional)
+          <ChevronDown size={14} aria-hidden="true" />
         </summary>
-        <label className="cw-add-description-field" htmlFor={`${id}-description`}>
+        <label
+          className="cw-add-description-field"
+          htmlFor={`${id}-description`}
+        >
           <span className="sr-only">{label} description</span>
-          <textarea id={`${id}-description`} name="description" value={description} onChange={event => setDescription(event.target.value)} maxLength={300} rows={2} disabled={disabled || loading} placeholder={label === "Section" ? "Introduce what this section covers." : "Explain what learners will practise in this lesson."} aria-describedby={`${id}-description-help`} />
-          <span id={`${id}-description-help`} className="cw-field-hint">Up to 300 characters. You can edit this later.</span>
+          <textarea
+            id={`${id}-description`}
+            name="description"
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            maxLength={300}
+            rows={2}
+            disabled={disabled || loading}
+            placeholder={
+              label === "Section"
+                ? "Introduce what this section covers."
+                : "Explain what learners will practise in this lesson."
+            }
+            aria-describedby={`${id}-description-help`}
+          />
+          <span id={`${id}-description-help`} className="cw-field-hint">
+            Up to 300 characters. You can edit this later.
+          </span>
         </label>
       </details>
       <AsyncButton
@@ -146,28 +194,48 @@ function Workspace({ courseId }) {
   const [sectionPage, setSectionPage] = useState(1);
   const [lessonPage, setLessonPage] = useState(1);
   const [selected, setSelected] = useState(null);
-  const [activeTab, setActiveTab] = useState(() => location.state?.startWithCurriculum === true ? "curriculum" : "details");
+  const [activeTab, setActiveTab] = useState(() =>
+    location.state?.startWithCurriculum === true ? "curriculum" : "details",
+  );
   const [trailerActivity, setTrailerActivity] = useState(null);
   const studio = useRef(null);
   const editingRef = useRef(false);
   const metadataEditingRef = useRef(false);
   const pricingEditingRef = useRef(false);
   const [pricingEditing, setPricingEditing] = useState(false);
-  function changePricingEditing(value) { pricingEditingRef.current = value; setPricingEditing(value); }
+  function changePricingEditing(value) {
+    pricingEditingRef.current = value;
+    setPricingEditing(value);
+  }
   const [metadataEditing, setMetadataEditing] = useState(false);
-  function changeMetadataEditing(value) { metadataEditingRef.current = value; setMetadataEditing(value); }
+  function changeMetadataEditing(value) {
+    metadataEditingRef.current = value;
+    setMetadataEditing(value);
+  }
   const [sectionEditing, setSectionEditing] = useState(false);
   const [quizEditing, setQuizEditing] = useState(false);
   const [sectionDetailsEditing, setSectionDetailsEditing] = useState(false);
   const [sectionOpen, setSectionOpen] = useState(true);
   const [quizOpen, setQuizOpen] = useState(false);
   const quizButton = useRef(null);
-  useEffect(() => { setSectionOpen(true); setQuizOpen(false); setSectionDetailsEditing(false); }, [selected?._id]);
+  useEffect(() => {
+    setSectionOpen(true);
+    setQuizOpen(false);
+    setSectionDetailsEditing(false);
+  }, [selected?._id]);
   const [editingLessonId, setEditingLessonId] = useState(null);
-  function changeSectionEditing(value) { editingRef.current = value; setSectionEditing(value); }
-  function changeQuizEditing(value) { setQuizEditing(value); changeSectionEditing(value); }
+  function changeSectionEditing(value) {
+    editingRef.current = value;
+    setSectionEditing(value);
+  }
+  function changeQuizEditing(value) {
+    setQuizEditing(value);
+    changeSectionEditing(value);
+  }
   function changeTab(value) {
-    studio.current?.querySelectorAll("video, audio").forEach((media) => media.pause());
+    studio.current
+      ?.querySelectorAll("video, audio")
+      .forEach((media) => media.pause());
     setActiveTab(value);
   }
   const sections = useCourseQuery(
@@ -187,7 +255,10 @@ function Workspace({ courseId }) {
   const lessonItems = curriculumOrder(lessons.data?.items);
   useEffect(() => {
     if (!sections.data || sections.loading || editingRef.current) return;
-    const next = sections.data.items.find((section) => section._id === selected?._id) || curriculumOrder(sections.data.items)[0] || null;
+    const next =
+      sections.data.items.find((section) => section._id === selected?._id) ||
+      curriculumOrder(sections.data.items)[0] ||
+      null;
     if (next !== selected) setSelected(next);
   }, [sections.data, sections.loading, selected, sectionEditing]);
   const busyRef = useRef(false);
@@ -200,7 +271,13 @@ function Workspace({ courseId }) {
   const [deletions, setDeletions] = useState([]);
   const [deletion, setDeletion] = useState(null);
   const saving = useRef(false);
-  const blocker = useBlocker(() => busyRef.current || editingRef.current || metadataEditingRef.current || pricingEditingRef.current);
+  const blocker = useBlocker(
+    () =>
+      busyRef.current ||
+      editingRef.current ||
+      metadataEditingRef.current ||
+      pricingEditingRef.current,
+  );
   useEffect(() => {
     if (!busy && !sectionEditing && !metadataEditing && !pricingEditing) return;
     const warn = (event) => {
@@ -244,13 +321,26 @@ function Workspace({ courseId }) {
   }
   async function saveSection(fields) {
     if (saving.current || busyRef.current) return false;
-    saving.current = true; setBusy(true); setPendingAction("update:section"); setError("");
+    saving.current = true;
+    setBusy(true);
+    setPendingAction("update:section");
+    setError("");
     try {
-      await updateSection({ courseId, sectionId: selected._id, ...fields }).unwrap();
+      await updateSection({
+        courseId,
+        sectionId: selected._id,
+        ...fields,
+      }).unwrap();
       setSelected((previous) => ({ ...previous, ...fields }));
       return true;
-    } catch (failure) { setError(readableError(failure)); return false; }
-    finally { saving.current = false; setBusy(false); setPendingAction(""); }
+    } catch (failure) {
+      setError(readableError(failure));
+      return false;
+    } finally {
+      saving.current = false;
+      setBusy(false);
+      setPendingAction("");
+    }
   }
   function remove(path, label, target = { courseId }) {
     if (saving.current || busyRef.current) return;
@@ -261,7 +351,12 @@ function Workspace({ courseId }) {
   async function confirmDeletion() {
     if (!deletion || saving.current || busyRef.current) return;
     const { path, label, target } = deletion;
-    if (label === "course" && (!course.data?.course?.title || confirmationTitle.trim() !== course.data.course.title.trim())) return;
+    if (
+      label === "course" &&
+      (!course.data?.course?.title ||
+        confirmationTitle.trim() !== course.data.course.title.trim())
+    )
+      return;
     saving.current = true;
     setBusy(true);
     setPendingAction(`delete:${path}`);
@@ -273,7 +368,12 @@ function Workspace({ courseId }) {
         lesson: deleteLesson,
         video: deleteVideo,
       };
-      const result = await mutations[label]({ ...target, ...(label === "course" && { confirmationTitle: confirmationTitle.trim() }) }).unwrap();
+      const result = await mutations[label]({
+        ...target,
+        ...(label === "course" && {
+          confirmationTitle: confirmationTitle.trim(),
+        }),
+      }).unwrap();
       setDeletion(null);
       if (label === "course") {
         // Finish the local operation before navigating through the upload guard.
@@ -299,10 +399,18 @@ function Workspace({ courseId }) {
 
   const data = course.data?.course;
   usePageTitle(data?.title && `${data.title} - Course studio`);
-  const liveContentLocked = Boolean(data?.published && ((data.status === "Published" && data.enrollmentOpen !== false) || data.protection?.canDelete === false));
+  const liveContentLocked = Boolean(
+    data?.published &&
+    ((data.status === "Published" && data.enrollmentOpen !== false) ||
+      data.protection?.canDelete === false),
+  );
   const refreshing = course.loading || sections.loading || lessons.loading;
   const sectionPath = selected ? `${base}/sections/${selected._id}` : null;
-  const unfinishedTab = [["details", metadataEditing], ["pricing", pricingEditing], ["curriculum", sectionEditing]].find(([tab, editing]) => editing && tab !== activeTab)?.[0];
+  const unfinishedTab = [
+    ["details", metadataEditing],
+    ["pricing", pricingEditing],
+    ["curriculum", sectionEditing],
+  ].find(([tab, editing]) => editing && tab !== activeTab)?.[0];
   return (
     <main ref={studio} className="course-workspace cw-studio">
       <Link className="cw-back" to="/instructor/courses">
@@ -330,9 +438,17 @@ function Workspace({ courseId }) {
       </header>
       {data && (
         <div className="cw-course-meta">
-          <span className="cw-status cw-publication-status" data-status={data.status}>{data.status === "Draft" && <Pencil size={13} aria-hidden="true" />}{courseStatusLabel(data.status)}</span>
+          <span
+            className="cw-status cw-publication-status"
+            data-status={data.status}
+          >
+            {data.status === "Draft" && <Pencil size={13} aria-hidden="true" />}
+            {courseStatusLabel(data.status)}
+          </span>
           <span>
-            {data.published ? "Your course is available in the catalogue." : "Your course stays private until you publish it."}
+            {data.published
+              ? "Your course is available in the catalogue."
+              : "Your course stays private until you publish it."}
           </span>
         </div>
       )}
@@ -363,170 +479,460 @@ function Workspace({ courseId }) {
       {data && (
         <>
           <Tabs.Root value={activeTab} onValueChange={changeTab}>
-            <Tabs.List className="studio-tabs cw-studio-tabs" aria-label="Course studio">
-              {studioTabs.map(([value, label]) => { const Icon = tabIcons[value]; return <Tabs.Tab key={value} value={value}>{Icon && <Icon size={16} aria-hidden="true" />}{label}</Tabs.Tab>; })}
+            <Tabs.List
+              className="studio-tabs cw-studio-tabs"
+              aria-label="Course studio"
+            >
+              {studioTabs.map(([value, label]) => {
+                const Icon = tabIcons[value];
+                return (
+                  <Tabs.Tab key={value} value={value}>
+                    {Icon && <Icon size={16} aria-hidden="true" />}
+                    {label}
+                  </Tabs.Tab>
+                );
+              })}
             </Tabs.List>
-            {unfinishedTab && <p className="cw-notice" role="status">You have unfinished edits in {studioTabs.find(([tab]) => tab === unfinishedTab)?.[1]}. <button type="button" className="cw-text-link" onClick={() => changeTab(unfinishedTab)}>Return to save or cancel</button></p>}
-            <Tabs.Panel value="details" keepMounted className="cw-studio-panel"><CourseDetailsPanel course={data} disabled={busy || Boolean(course.error)} onBusy={setBusy} onEditing={changeMetadataEditing} /></Tabs.Panel>
-            <Tabs.Panel value="curriculum" keepMounted className="cw-studio-panel">
-              {liveContentLocked && <p className="cw-notice">{data.protection?.canDelete === false ? "Published lessons and videos are protected to preserve learner access. You can edit titles and descriptions or add new draft lessons." : "Pause new enrollments in the Publish tab before removing or replacing published content."}</p>}
-          <div className="cw-curriculum-heading">
-            <div>
-              <p className="cw-eyebrow">Build your curriculum</p>
-              <h2>Sections & lessons</h2>
-            </div>
-            <p className="cw-muted">
-              Organize your course into manageable steps.
-            </p>
-          </div>
-          <div className="cw-grid">
-            <section className="cw-card cw-sections">
-              <div className="cw-card-heading">
-                <span className="cw-heading-icon">
-                  <Layers size={20} aria-hidden="true" />
-                </span>
-                <div>
-                  <h2>Sections</h2>
-                  <p className="cw-muted">Choose a section to manage.</p>
-                </div>
-              </div>
-              <QueryMessage query={sections} label="Loading sections" />
-              <div className="cw-stack cw-section-list">
-                {sectionItems.map((section, index) => (
-                  <button
-                    className="cw-button cw-section"
-                    key={section._id}
-                    aria-pressed={selected?._id === section._id}
-                    aria-busy={
-                      (selected?._id === section._id && lessons.loading) ||
-                      undefined
-                    }
-                    disabled={busy || sectionEditing}
-                    onClick={() => {
-                      setSelected(section);
-                      setLessonPage(1);
-                    }}
-                  >
-                    <span className="cw-section-number">{index + 1}</span>
-                    <span className="cw-section-text">{section.title}<small data-published={section.published || undefined}>{section.published ? "Published" : "Draft"}</small></span>
-                    {selected?._id === section._id && lessons.loading ? (
-                      <Spinner size={16} decorative />
-                    ) : (
-                      <ChevronRight size={16} aria-hidden="true" />
-                    )}
-                  </button>
-                ))}
-              </div>
-              {sections.data?.items.length === 0 && (
-                <div className="cw-empty">
-                  <Layers size={26} aria-hidden="true" />
-                  <p>Add your first section to start organizing your course.</p>
-                </div>
+            {unfinishedTab && (
+              <p className="cw-notice" role="status">
+                You have unfinished edits in{" "}
+                {studioTabs.find(([tab]) => tab === unfinishedTab)?.[1]}.{" "}
+                <button
+                  type="button"
+                  className="cw-text-link"
+                  onClick={() => changeTab(unfinishedTab)}
+                >
+                  Return to save or cancel
+                </button>
+              </p>
+            )}
+            <Tabs.Panel value="details" keepMounted className="cw-studio-panel">
+              <CourseDetailsPanel
+                course={data}
+                disabled={busy || Boolean(course.error)}
+                onBusy={setBusy}
+                onEditing={changeMetadataEditing}
+              />
+            </Tabs.Panel>
+            <Tabs.Panel
+              value="curriculum"
+              keepMounted
+              className="cw-studio-panel"
+            >
+              {liveContentLocked && (
+                <p className="cw-notice">
+                  {data.protection?.canDelete === false
+                    ? "Published lessons and videos are protected to preserve learner access. You can edit titles and descriptions or add new draft lessons."
+                    : "Pause new enrollments in the Publish tab before removing or replacing published content."}
+                </p>
               )}
-              <Pagination
-                pagination={sections.data?.pagination}
-                page={sectionPage}
-                disabled={busy || sectionEditing}
-                loading={sections.loading}
-                onPage={(page) => {
-                  setSectionPage(page);
-                  setSelected(null);
-                }}
-              />
-              <CurriculumItemForm
-                label="Section"
-                loading={pendingAction === `create:${base}/sections`}
-                disabled={
-                  busy || Boolean(course.error) || Boolean(sections.error)
-                }
-                onCreate={(fields) => create("section", fields)}
-              />
-            </section>
-            <CollapsiblePanel as="section" key={selected?._id || "no-section"} className="cw-card cw-lessons" label={selected ? 'section: ' + selected.title : 'lesson workspace'} open={sectionOpen} onOpenChange={setSectionOpen}
-              heading={<div><p className="cw-eyebrow">{selected ? "Selected section" : "Lesson workspace"}</p><h2>{selected?.title || "Your lessons"}</h2></div>}
-              actions={selected && <SectionQuizButton ref={quizButton} courseId={courseId} sectionId={selected._id} disabled={busy || sectionEditing || Boolean(course.error)} onOpen={() => setQuizOpen(true)} />}
-              endActions={selected && <CurriculumActions label={`Section actions: ${selected.title}`} disabled={busy || sectionEditing || Boolean(lessons.error) || Boolean(course.error)} loading={pendingAction === `delete:${sectionPath}`} items={[
-                { label: "Edit section", icon: Pencil, onClick: () => { setSectionOpen(true); setSectionDetailsEditing(true); changeSectionEditing(true); } },
-                { label: "Manage quiz", icon: ClipboardCheck, onClick: () => setQuizOpen(true) },
-                { label: "Delete section", icon: Trash2, danger: true, disabled: liveContentLocked && (selected.published || lessonItems.some(lesson => lesson.published)), onClick: () => remove(sectionPath, "section", { courseId, sectionId: selected._id }) },
-              ]} />}>
-              {!selected ? <div className="cw-empty"><FolderOpen size={34} strokeWidth={1.5} aria-hidden="true" /><h3>A place for every lesson</h3><p>Select a section to add lessons and upload their videos.</p></div> : <>
-                <SectionDetailsEditor key={`section-editor:${selected._id}:${sectionDetailsEditing}`} section={selected} editing={sectionDetailsEditing} disabled={busy || quizEditing || Boolean(editingLessonId) || Boolean(course.error) || Boolean(sections.error)} saving={pendingAction === "update:section"} onSave={saveSection} onEditing={value => { setSectionDetailsEditing(value); changeSectionEditing(value); }} />
-                {sectionEditing && <p className="cw-field-hint">Save or cancel your edits before choosing another section.</p>}
-                <QueryMessage query={lessons} label="Loading lessons" compact />
-                {lessonItems.map((lesson, index) => <CurriculumLesson key={lesson._id} lesson={lesson} index={index}
-                  protectedPublished={liveContentLocked && lesson.published}
-                  target={{ courseId, sectionId: selected._id, lessonId: lesson._id }} path={`${sectionPath}/lessons/${lesson._id}`}
-                  disabled={busy || sectionDetailsEditing || quizEditing || Boolean(editingLessonId && editingLessonId !== lesson._id) || Boolean(lessons.error) || Boolean(course.error)}
-                  deleting={pendingAction === `delete:${sectionPath}/lessons/${lesson._id}`} removingVideo={pendingAction === `delete:${sectionPath}/lessons/${lesson._id}/video`}
-                  onBusy={setBusy} onEditing={value => { setEditingLessonId(value ? lesson._id : null); changeSectionEditing(value); }} onRefresh={lessons.refresh} onRemove={remove} />)}
-                {lessons.data?.items.length === 0 && <div className="cw-empty"><Video size={28} aria-hidden="true" /><p>No lessons yet. Add a title below, then upload your video.</p></div>}
-                <Pagination pagination={lessons.data?.pagination} page={lessonPage} onPage={setLessonPage} disabled={busy || sectionEditing} loading={lessons.loading} />
-                <CurriculumItemForm key={`lesson-form:${selected._id}`} label="Lesson" loading={pendingAction === `create:${sectionPath}/lessons`} disabled={busy || sectionEditing || Boolean(lessons.error) || Boolean(course.error)} onCreate={fields => create("lesson", fields)} />
-                <SectionQuizEditor key={`quiz:${selected._id}`} quranContent={isQuranCourse(data)} open={quizOpen} onOpenChange={setQuizOpen} sectionTitle={selected.title} returnFocus={quizButton} courseId={courseId} sectionId={selected._id} disabled={busy || (sectionEditing && !quizEditing) || Boolean(course.error) || Boolean(sections.error)} onBusy={setBusy} onEditing={changeQuizEditing} />
-              </>}
-            </CollapsiblePanel>
-          </div>
+              <div className="cw-curriculum-heading">
+                <div>
+                  <p className="cw-eyebrow">Build your curriculum</p>
+                  <h2>Sections & lessons</h2>
+                </div>
+                <p className="cw-muted">
+                  Organize your course into manageable steps.
+                </p>
+              </div>
+              <div className="cw-grid">
+                <section className="cw-card cw-sections">
+                  <div className="cw-card-heading">
+                    <span className="cw-heading-icon">
+                      <Layers size={20} aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h2>Sections</h2>
+                      <p className="cw-muted">Choose a section to manage.</p>
+                    </div>
+                  </div>
+                  <QueryMessage query={sections} label="Loading sections" />
+                  <div className="cw-stack cw-section-list">
+                    {sectionItems.map((section, index) => (
+                      <button
+                        className="cw-button cw-section"
+                        key={section._id}
+                        aria-pressed={selected?._id === section._id}
+                        aria-busy={
+                          (selected?._id === section._id && lessons.loading) ||
+                          undefined
+                        }
+                        disabled={busy || sectionEditing}
+                        onClick={() => {
+                          setSelected(section);
+                          setLessonPage(1);
+                        }}
+                      >
+                        <span className="cw-section-number">{index + 1}</span>
+                        <span className="cw-section-text">
+                          {section.title}
+                          <small
+                            data-published={section.published || undefined}
+                          >
+                            {section.published ? "Published" : "Draft"}
+                          </small>
+                        </span>
+                        {selected?._id === section._id && lessons.loading ? (
+                          <Spinner size={16} decorative />
+                        ) : (
+                          <ChevronRight size={16} aria-hidden="true" />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                  {sections.data?.items.length === 0 && (
+                    <div className="cw-empty">
+                      <Layers size={26} aria-hidden="true" />
+                      <p>
+                        Add your first section to start organizing your course.
+                      </p>
+                    </div>
+                  )}
+                  <Pagination
+                    pagination={sections.data?.pagination}
+                    page={sectionPage}
+                    disabled={busy || sectionEditing}
+                    loading={sections.loading}
+                    onPage={(page) => {
+                      setSectionPage(page);
+                      setSelected(null);
+                    }}
+                  />
+                  <CurriculumItemForm
+                    label="Section"
+                    loading={pendingAction === `create:${base}/sections`}
+                    disabled={
+                      busy || Boolean(course.error) || Boolean(sections.error)
+                    }
+                    onCreate={(fields) => create("section", fields)}
+                  />
+                </section>
+                <CollapsiblePanel
+                  as="section"
+                  key={selected?._id || "no-section"}
+                  className="cw-card cw-lessons"
+                  label={
+                    selected ? "section: " + selected.title : "lesson workspace"
+                  }
+                  open={sectionOpen}
+                  onOpenChange={setSectionOpen}
+                  heading={
+                    <div>
+                      <p className="cw-eyebrow">
+                        {selected ? "Selected section" : "Lesson workspace"}
+                      </p>
+                      <h2>{selected?.title || "Your lessons"}</h2>
+                    </div>
+                  }
+                  actions={
+                    selected && (
+                      <SectionQuizButton
+                        ref={quizButton}
+                        courseId={courseId}
+                        sectionId={selected._id}
+                        disabled={
+                          busy || sectionEditing || Boolean(course.error)
+                        }
+                        onOpen={() => setQuizOpen(true)}
+                      />
+                    )
+                  }
+                  endActions={
+                    selected && (
+                      <CurriculumActions
+                        label={`Section actions: ${selected.title}`}
+                        disabled={
+                          busy ||
+                          sectionEditing ||
+                          Boolean(lessons.error) ||
+                          Boolean(course.error)
+                        }
+                        loading={pendingAction === `delete:${sectionPath}`}
+                        items={[
+                          {
+                            label: "Edit section",
+                            icon: Pencil,
+                            onClick: () => {
+                              setSectionOpen(true);
+                              setSectionDetailsEditing(true);
+                              changeSectionEditing(true);
+                            },
+                          },
+                          {
+                            label: "Manage quiz",
+                            icon: ClipboardCheck,
+                            onClick: () => setQuizOpen(true),
+                          },
+                          {
+                            label: "Delete section",
+                            icon: Trash2,
+                            danger: true,
+                            disabled:
+                              liveContentLocked &&
+                              (selected.published ||
+                                lessonItems.some((lesson) => lesson.published)),
+                            onClick: () =>
+                              remove(sectionPath, "section", {
+                                courseId,
+                                sectionId: selected._id,
+                              }),
+                          },
+                        ]}
+                      />
+                    )
+                  }
+                >
+                  {!selected ? (
+                    <div className="cw-empty">
+                      <FolderOpen
+                        size={34}
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                      />
+                      <h3>A place for every lesson</h3>
+                      <p>
+                        Select a section to add lessons and upload their videos.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <SectionDetailsEditor
+                        key={`section-editor:${selected._id}:${sectionDetailsEditing}`}
+                        section={selected}
+                        editing={sectionDetailsEditing}
+                        disabled={
+                          busy ||
+                          quizEditing ||
+                          Boolean(editingLessonId) ||
+                          Boolean(course.error) ||
+                          Boolean(sections.error)
+                        }
+                        saving={pendingAction === "update:section"}
+                        onSave={saveSection}
+                        onEditing={(value) => {
+                          setSectionDetailsEditing(value);
+                          changeSectionEditing(value);
+                        }}
+                      />
+                      {sectionEditing && (
+                        <p className="cw-field-hint">
+                          Save or cancel your edits before choosing another
+                          section.
+                        </p>
+                      )}
+                      <QueryMessage
+                        query={lessons}
+                        label="Loading lessons"
+                        compact
+                      />
+                      {lessonItems.map((lesson, index) => (
+                        <CurriculumLesson
+                          key={lesson._id}
+                          lesson={lesson}
+                          index={index}
+                          protectedPublished={
+                            liveContentLocked && lesson.published
+                          }
+                          target={{
+                            courseId,
+                            sectionId: selected._id,
+                            lessonId: lesson._id,
+                          }}
+                          path={`${sectionPath}/lessons/${lesson._id}`}
+                          disabled={
+                            busy ||
+                            sectionDetailsEditing ||
+                            quizEditing ||
+                            Boolean(
+                              editingLessonId && editingLessonId !== lesson._id,
+                            ) ||
+                            Boolean(lessons.error) ||
+                            Boolean(course.error)
+                          }
+                          deleting={
+                            pendingAction ===
+                            `delete:${sectionPath}/lessons/${lesson._id}`
+                          }
+                          removingVideo={
+                            pendingAction ===
+                            `delete:${sectionPath}/lessons/${lesson._id}/video`
+                          }
+                          onBusy={setBusy}
+                          onEditing={(value) => {
+                            setEditingLessonId(value ? lesson._id : null);
+                            changeSectionEditing(value);
+                          }}
+                          onRefresh={lessons.refresh}
+                          onRemove={remove}
+                        />
+                      ))}
+                      {lessons.data?.items.length === 0 && (
+                        <div className="cw-empty">
+                          <Video size={28} aria-hidden="true" />
+                          <p>
+                            No lessons yet. Add a title below, then upload your
+                            video.
+                          </p>
+                        </div>
+                      )}
+                      <Pagination
+                        pagination={lessons.data?.pagination}
+                        page={lessonPage}
+                        onPage={setLessonPage}
+                        disabled={busy || sectionEditing}
+                        loading={lessons.loading}
+                      />
+                      <CurriculumItemForm
+                        key={`lesson-form:${selected._id}`}
+                        label="Lesson"
+                        loading={
+                          pendingAction === `create:${sectionPath}/lessons`
+                        }
+                        disabled={
+                          busy ||
+                          sectionEditing ||
+                          Boolean(lessons.error) ||
+                          Boolean(course.error)
+                        }
+                        onCreate={(fields) => create("lesson", fields)}
+                      />
+                      <SectionQuizEditor
+                        key={`quiz:${selected._id}`}
+                        quranContent={isQuranCourse(data)}
+                        open={quizOpen}
+                        onOpenChange={setQuizOpen}
+                        sectionTitle={selected.title}
+                        returnFocus={quizButton}
+                        courseId={courseId}
+                        sectionId={selected._id}
+                        disabled={
+                          busy ||
+                          (sectionEditing && !quizEditing) ||
+                          Boolean(course.error) ||
+                          Boolean(sections.error)
+                        }
+                        onBusy={setBusy}
+                        onEditing={changeQuizEditing}
+                      />
+                    </>
+                  )}
+                </CollapsiblePanel>
+              </div>
             </Tabs.Panel>
             <Tabs.Panel value="media" keepMounted className="cw-studio-panel">
-          <CourseThumbnailEditor key={data._id} course={data} disabled={busy || Boolean(course.error)} onBusy={setBusy} />
-          <CollapsiblePanel
-            className="cw-card cw-trailer"
-            label="course trailer"
-            actions={<VideoStatus video={data.trailerVideo} activity={trailerActivity} />}
-            heading={
-              <div className="cw-card-heading">
-                <span className="cw-heading-icon">
-                  <Video size={21} aria-hidden="true" />
-                </span>
+              <CourseThumbnailEditor
+                key={data._id}
+                course={data}
+                disabled={busy || Boolean(course.error)}
+                onBusy={setBusy}
+              />
+              <CollapsiblePanel
+                className="cw-card cw-trailer"
+                label="course trailer"
+                actions={
+                  <VideoStatus
+                    video={data.trailerVideo}
+                    activity={trailerActivity}
+                  />
+                }
+                heading={
+                  <div className="cw-card-heading">
+                    <span className="cw-heading-icon">
+                      <Video size={21} aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h2>Course trailer</h2>
+                      <p className="cw-muted">
+                        Give learners a short introduction to your course.
+                      </p>
+                    </div>
+                  </div>
+                }
+              >
+                <VideoUploadPanel
+                  path={`${base}/trailer`}
+                  target={{ courseId }}
+                  onActivityChange={setTrailerActivity}
+                  video={data.trailerVideo}
+                  playbackSource={trailerPlaybackSource(
+                    data,
+                    course.data?.trailerPlaybackUrl,
+                  )}
+                  disabled={busy || Boolean(course.error)}
+                  deleting={pendingAction === `delete:${base}/trailer`}
+                  onBusy={setBusy}
+                  onChanged={course.refresh}
+                  onDelete={remove}
+                />
+              </CollapsiblePanel>
+            </Tabs.Panel>
+            <Tabs.Panel value="pricing" keepMounted className="cw-studio-panel">
+              <CoursePricingEditor
+                course={data}
+                disabled={busy || Boolean(course.error)}
+                onBusy={setBusy}
+                onEditing={changePricingEditing}
+              />
+            </Tabs.Panel>
+            <Tabs.Panel value="publish" keepMounted className="cw-studio-panel">
+              <CourseAvailability
+                course={data}
+                disabled={
+                  busy ||
+                  metadataEditing ||
+                  pricingEditing ||
+                  sectionEditing ||
+                  Boolean(course.error)
+                }
+                onBusy={setBusy}
+              />
+              <CoursePublishing
+                course={data}
+                active={activeTab === "publish"}
+                disabled={
+                  busy ||
+                  metadataEditing ||
+                  pricingEditing ||
+                  sectionEditing ||
+                  Boolean(course.error)
+                }
+                onBusy={setBusy}
+                onReview={(tab) => {
+                  changeTab(tab);
+                  requestAnimationFrame(() =>
+                    studio.current
+                      ?.querySelector('[role="tab"][aria-selected="true"]')
+                      ?.focus(),
+                  );
+                }}
+              />
+              <section className="cw-card cw-danger-zone cw-row cw-between">
                 <div>
-                  <h2>Course trailer</h2>
+                  <h2>Delete course</h2>
                   <p className="cw-muted">
-                    Give learners a short introduction to your course.
+                    {data.protection?.canDelete === false
+                      ? "Deletion is unavailable because this course has learner or payment history. Archive it to preserve existing learners' access."
+                      : "Permanently remove this course, its sections, lessons and videos. Courses with learner history or unresolved payments cannot be deleted."}
                   </p>
                 </div>
-              </div>
-            }
-          >
-            <VideoUploadPanel
-              path={`${base}/trailer`}
-              target={{ courseId }}
-              onActivityChange={setTrailerActivity}
-              video={data.trailerVideo}
-              playbackSource={trailerPlaybackSource(data, course.data?.trailerPlaybackUrl)}
-              disabled={busy || Boolean(course.error)}
-              deleting={pendingAction === `delete:${base}/trailer`}
-              onBusy={setBusy}
-              onChanged={course.refresh}
-              onDelete={remove}
-            />
-          </CollapsiblePanel>
-            </Tabs.Panel>
-            <Tabs.Panel value="pricing" keepMounted className="cw-studio-panel"><CoursePricingEditor course={data} disabled={busy || Boolean(course.error)} onBusy={setBusy} onEditing={changePricingEditing} /></Tabs.Panel>
-            <Tabs.Panel value="publish" keepMounted className="cw-studio-panel">
-              <CourseAvailability course={data} disabled={busy || metadataEditing || pricingEditing || sectionEditing || Boolean(course.error)} onBusy={setBusy} />
-              <CoursePublishing course={data} active={activeTab === "publish"} disabled={busy || metadataEditing || pricingEditing || sectionEditing || Boolean(course.error)} onBusy={setBusy} onReview={(tab) => {
-                changeTab(tab);
-                requestAnimationFrame(() => studio.current?.querySelector('[role="tab"][aria-selected="true"]')?.focus());
-              }} />
-          <section className="cw-card cw-danger-zone cw-row cw-between">
-            <div>
-              <h2>Delete course</h2>
-              <p className="cw-muted">
-                {data.protection?.canDelete === false ? "Deletion is unavailable because this course has learner or payment history. Archive it to preserve existing learners' access." : "Permanently remove this course, its sections, lessons and videos. Courses with learner history or unresolved payments cannot be deleted."}
-              </p>
-            </div>
-            <AsyncButton
-              className="cw-button cw-danger cw-button-compact"
-              loading={pendingAction === `delete:${base}`}
-              loadingLabel="Deleting"
-              disabled={busy || sectionEditing || metadataEditing || pricingEditing || Boolean(course.error) || data.protection?.canDelete === false}
-              onClick={() => remove(base, "course")}
-            >
-              <Trash2 size={16} aria-hidden="true" />
-              Delete course
-            </AsyncButton>
-          </section>
+                <AsyncButton
+                  className="cw-button cw-danger cw-button-compact"
+                  loading={pendingAction === `delete:${base}`}
+                  loadingLabel="Deleting"
+                  disabled={
+                    busy ||
+                    sectionEditing ||
+                    metadataEditing ||
+                    pricingEditing ||
+                    Boolean(course.error) ||
+                    data.protection?.canDelete === false
+                  }
+                  onClick={() => remove(base, "course")}
+                >
+                  <Trash2 size={16} aria-hidden="true" />
+                  Delete course
+                </AsyncButton>
+              </section>
             </Tabs.Panel>
           </Tabs.Root>
         </>
@@ -536,20 +942,42 @@ function Workspace({ courseId }) {
         title={`Delete this ${deletion?.label || "item"}?`}
         description={`${deletion?.label === "course" ? "The course, its sections, lessons and videos will be removed. " : deletion?.label === "section" ? "This section and all its lessons and videos will be removed. " : deletion?.label === "lesson" ? "This lesson and its video will be removed. " : "This video will be removed. "}This cannot be undone.`}
         confirmLabel={`Delete ${deletion?.label || "item"}`}
-        confirmDisabled={deletion?.label === "course" && (!data?.title || confirmationTitle.trim() !== data.title.trim())}
+        confirmDisabled={
+          deletion?.label === "course" &&
+          (!data?.title || confirmationTitle.trim() !== data.title.trim())
+        }
         busy={busy && pendingAction.startsWith("delete:")}
         busyLabel={`Deleting ${deletion?.label || "item"}`}
         danger
         onCancel={() => setDeletion(null)}
         onConfirm={confirmDeletion}
       >
-        {deletion?.label === "course" && <div className="qs-confirm-field">
-          <p id={`${confirmationId}-help`}>To confirm, type the course title exactly as shown:</p>
-          <p className="qs-confirm-course-title">{data?.title}</p>
-          <label htmlFor={confirmationId}>Course title</label>
-          <input id={confirmationId} name="confirmationTitle" value={confirmationTitle} onChange={event => setConfirmationTitle(event.target.value)} disabled={busy} autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={150} aria-describedby={`${confirmationId}-help`} />
-        </div>}
-        {error && <p className="qs-confirm-error" role="alert">{error}</p>}
+        {deletion?.label === "course" && (
+          <div className="qs-confirm-field">
+            <p id={`${confirmationId}-help`}>
+              To confirm, type the course title exactly as shown:
+            </p>
+            <p className="qs-confirm-course-title">{data?.title}</p>
+            <label htmlFor={confirmationId}>Course title</label>
+            <input
+              id={confirmationId}
+              name="confirmationTitle"
+              value={confirmationTitle}
+              onChange={(event) => setConfirmationTitle(event.target.value)}
+              disabled={busy}
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              maxLength={150}
+              aria-describedby={`${confirmationId}-help`}
+            />
+          </div>
+        )}
+        {error && (
+          <p className="qs-confirm-error" role="alert">
+            {error}
+          </p>
+        )}
       </ConfirmationModal>
       <ConfirmationModal
         open={blocker.state === "blocked"}

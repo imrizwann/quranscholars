@@ -118,8 +118,22 @@ export function LearnerAnalytics({ detailed = false, emptyHint = true }) {
           <section className="studio-panel analytics-learning-progress">
             <div className="analytics-ring">
               <svg viewBox="0 0 120 120" aria-hidden="true">
-                <circle className="analytics-ring-track" cx="60" cy="60" r="52" />
-                {completion > 0 && <circle className="analytics-ring-bar" cx="60" cy="60" r="52" pathLength="100" strokeDasharray={`${completion} 100`} />}
+                <circle
+                  className="analytics-ring-track"
+                  cx="60"
+                  cy="60"
+                  r="52"
+                />
+                {completion > 0 && (
+                  <circle
+                    className="analytics-ring-bar"
+                    cx="60"
+                    cy="60"
+                    r="52"
+                    pathLength="100"
+                    strokeDasharray={`${completion} 100`}
+                  />
+                )}
               </svg>
               <span className="analytics-progress-value">{completion}%</span>
             </div>
@@ -143,7 +157,8 @@ export function LearnerAnalytics({ detailed = false, emptyHint = true }) {
         ) : (
           <AnalyticsSkeleton label="Updating lesson progress" />
         ))}
-      {emptyHint && !query.isError &&
+      {emptyHint &&
+        !query.isError &&
         query.currentData?.summary.totalEnrolledCourses === 0 && (
           <p className="analytics-empty">
             Your learning journey starts with your first course.{" "}
@@ -171,7 +186,10 @@ export function InstructorAnalytics({ view = "overview" }) {
   );
   const data = query.isError ? undefined : query.currentData;
   // Bars compare each course with the most-enrolled course on this page.
-  const maxEnrollments = Math.max(0, ...(data?.courses || []).map((course) => Number(course.enrollments) || 0));
+  const maxEnrollments = Math.max(
+    0,
+    ...(data?.courses || []).map((course) => Number(course.enrollments) || 0),
+  );
   const items =
     view === "earnings"
       ? [
@@ -255,8 +273,12 @@ export function InstructorAnalytics({ view = "overview" }) {
                   </p>
                 </div>
                 {view === "overview" && (
-                  <Link className="analytics-panel-link" to="/instructor/analytics">
-                    Course analytics<ArrowRight size={15} aria-hidden="true" />
+                  <Link
+                    className="analytics-panel-link"
+                    to="/instructor/analytics"
+                  >
+                    Course analytics
+                    <ArrowRight size={15} aria-hidden="true" />
                   </Link>
                 )}
               </div>
@@ -264,57 +286,61 @@ export function InstructorAnalytics({ view = "overview" }) {
                 <AnalyticsSkeleton label="Loading course statistics" />
               ) : data.courses.length ? (
                 <>
-                  <TableScroll label="Course enrollment totals"><table className="analytics-table">
-                    <caption className="sr-only">
-                      Enrollment totals for your courses
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Course</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Enrollments</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.courses.map((course) => (
-                        <tr key={course._id}>
-                          <th scope="row">
-                            <Link
-                              className="cw-text-link"
-                              to={`/instructor/courses/${course._id}`}
-                            >
-                              {course.title}
-                            </Link>
-                          </th>
-                          <td data-label="Status">
-                            <span
-                              className="cw-status cw-publication-status"
-                              data-status={courseStatus(course)}
-                            >
-                              {courseStatus(course)}
-                            </span>
-                          </td>
-                          <td
-                            data-label="Enrollments"
-                            className="analytics-count"
-                          >
-                            <span
-                              className="analytics-share"
-                              aria-hidden="true"
-                              style={{ "--share": `${maxEnrollments ? Math.round((course.enrollments / maxEnrollments) * 100) : 0}%` }}
-                            />
-                            <Link
-                              className="cw-text-link"
-                              aria-label={`View ${count(course.enrollments)} enrollments for ${course.title}`}
-                              to={`/instructor/students?courseId=${course._id}`}
-                            >
-                              {count(course.enrollments)}
-                            </Link>
-                          </td>
+                  <TableScroll label="Course enrollment totals">
+                    <table className="analytics-table">
+                      <caption className="sr-only">
+                        Enrollment totals for your courses
+                      </caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Course</th>
+                          <th scope="col">Status</th>
+                          <th scope="col">Enrollments</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table></TableScroll>
+                      </thead>
+                      <tbody>
+                        {data.courses.map((course) => (
+                          <tr key={course._id}>
+                            <th scope="row">
+                              <Link
+                                className="cw-text-link"
+                                to={`/instructor/courses/${course._id}`}
+                              >
+                                {course.title}
+                              </Link>
+                            </th>
+                            <td data-label="Status">
+                              <span
+                                className="cw-status cw-publication-status"
+                                data-status={courseStatus(course)}
+                              >
+                                {courseStatus(course)}
+                              </span>
+                            </td>
+                            <td
+                              data-label="Enrollments"
+                              className="analytics-count"
+                            >
+                              <span
+                                className="analytics-share"
+                                aria-hidden="true"
+                                style={{
+                                  "--share": `${maxEnrollments ? Math.round((course.enrollments / maxEnrollments) * 100) : 0}%`,
+                                }}
+                              />
+                              <Link
+                                className="cw-text-link"
+                                aria-label={`View ${count(course.enrollments)} enrollments for ${course.title}`}
+                                to={`/instructor/students?courseId=${course._id}`}
+                              >
+                                {count(course.enrollments)}
+                              </Link>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </TableScroll>
                   <Pagination
                     pagination={data.pagination}
                     page={page}
@@ -341,8 +367,12 @@ export function InstructorAnalytics({ view = "overview" }) {
               <div className="analytics-heading">
                 <h2>Verified course sales</h2>
                 {view === "overview" && (
-                  <Link className="analytics-panel-link" to="/instructor/earnings">
-                    Earnings<ArrowRight size={15} aria-hidden="true" />
+                  <Link
+                    className="analytics-panel-link"
+                    to="/instructor/earnings"
+                  >
+                    Earnings
+                    <ArrowRight size={15} aria-hidden="true" />
                   </Link>
                 )}
               </div>

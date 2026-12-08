@@ -5,7 +5,9 @@ const NotLoggedIn = ({ children }) => {
   const { user } = useSelector((state) => state.user);
   const location = useLocation();
   if (user) {
-    return <Navigate to={loginDestination(user, location.state?.from)} replace />;
+    return (
+      <Navigate to={loginDestination(user, location.state?.from)} replace />
+    );
   }
   return children;
 };

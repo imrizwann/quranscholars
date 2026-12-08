@@ -1,8 +1,8 @@
 :root {
   /* Shared readable sizes for captions, labels, and everyday UI text. */
-  --font-size-caption: .8125rem;
-  --font-size-label: .875rem;
-  --font-size-body: .9375rem;
+  --font-size-caption: 0.8125rem;
+  --font-size-label: 0.875rem;
+  --font-size-body: 0.9375rem;
   --background: #fcfcfa;
   --surface: #ffffff;
   --surface-alt: var(--muted);

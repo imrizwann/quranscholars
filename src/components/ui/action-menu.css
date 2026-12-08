@@ -67,4 +67,10 @@
   background: var(--border);
 }
 
-@media (pointer: coarse) { .cw-actions-trigger { width: 44px; height: 44px; flex-basis: 44px; } }
+@media (pointer: coarse) {
+  .cw-actions-trigger {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+  }
+}

@@ -107,27 +107,133 @@
    badges and the teaching card. Form inputs keep their styles above.
    ========================================================================== */
 
-.profile-photo-edit { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 36px; height: 36px; border: 3px solid #fff; border-radius: 50%; background: var(--primary); color: var(--primary-foreground); cursor: pointer; transition: background-color 200ms var(--ease-out-ui); }
-.profile-photo-edit:hover:not(:disabled) { background: var(--primary-hover); }
-.profile-photo-edit:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.profile-photo-edit:disabled { opacity: .6; cursor: not-allowed; }
+.profile-photo-edit {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  cursor: pointer;
+  transition: background-color 200ms var(--ease-out-ui);
+}
+.profile-photo-edit:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+.profile-photo-edit:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.profile-photo-edit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 
-.profile-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.profile-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; background: var(--surface); color: var(--muted-foreground); font-size: 12.5px; font-weight: 600; text-decoration: none; box-shadow: inset 0 0 0 1px var(--border); }
-.profile-badge[data-tone="role"] { background: #e8f4f0; color: var(--primary-hover); box-shadow: none; }
-.profile-badge[data-tone="approved"] { background: #dff1ea; color: var(--primary-hover); box-shadow: none; }
-.profile-badge[data-tone="pending"] { background: #fdf3d8; color: #8a6510; box-shadow: none; }
-.profile-badge[data-tone="rejected"] { background: #fbe3e0; color: #a3372c; box-shadow: none; }
-a.profile-badge:hover { text-decoration: underline; text-underline-offset: 3px; }
-a.profile-badge:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.profile-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.profile-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted-foreground);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.profile-badge[data-tone="role"] {
+  background: #e8f4f0;
+  color: var(--primary-hover);
+  box-shadow: none;
+}
+.profile-badge[data-tone="approved"] {
+  background: #dff1ea;
+  color: var(--primary-hover);
+  box-shadow: none;
+}
+.profile-badge[data-tone="pending"] {
+  background: #fdf3d8;
+  color: #8a6510;
+  box-shadow: none;
+}
+.profile-badge[data-tone="rejected"] {
+  background: #fbe3e0;
+  color: #a3372c;
+  box-shadow: none;
+}
+a.profile-badge:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+a.profile-badge:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
 
 /* Teaching card: gold accent so it stands apart from account settings. */
-.profile-teach { position: relative; overflow: hidden; border-color: #f0e2b8; background: linear-gradient(180deg, #fffaf0 0%, var(--surface) 70%); }
-.profile-teach::before { content: ""; position: absolute; top: 0; right: 0; left: 0; height: 3px; background: #d9a21b; }
-.profile-teach-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.profile-teach-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #fdf3d8; color: #9a7418; }
-.profile-text-link { display: inline-flex; align-items: center; min-height: 36px; color: var(--primary); font-size: var(--font-size-label); font-weight: 600; text-decoration: none; }
-.profile-text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-.profile-text-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 4px; }
+.profile-teach {
+  position: relative;
+  overflow: hidden;
+  border-color: #f0e2b8;
+  background: linear-gradient(180deg, #fffaf0 0%, var(--surface) 70%);
+}
+.profile-teach::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: #d9a21b;
+}
+.profile-teach-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.profile-teach-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #fdf3d8;
+  color: #9a7418;
+}
+.profile-text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--primary);
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  text-decoration: none;
+}
+.profile-text-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.profile-text-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
 
-@media (prefers-reduced-motion: reduce) { .profile-photo-edit { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .profile-photo-edit {
+    transition: none;
+  }
+}

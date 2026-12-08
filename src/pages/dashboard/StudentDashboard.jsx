@@ -11,13 +11,24 @@ export default function StudentDashboard() {
   const user = useSelector((state) => state.user.user);
   const firstName = user?.name?.trim().split(/\s+/)[0];
   // The same summary the analytics cards load; RTK shares the request.
-  const summary = learnerApi.endpoints.getLearnerAnalytics.useQuery().currentData?.summary;
-  const allComplete = summary?.totalEnrolledCourses > 0 && summary.completedCourses >= summary.totalEnrolledCourses;
+  const summary =
+    learnerApi.endpoints.getLearnerAnalytics.useQuery().currentData?.summary;
+  const allComplete =
+    summary?.totalEnrolledCourses > 0 &&
+    summary.completedCourses >= summary.totalEnrolledCourses;
   return (
     <WorkspacePage
       eyebrow="Overview"
-      title={firstName ? `Welcome back, ${firstName}.` : "Welcome to your learning space."}
-      description={allComplete ? "You’ve completed all your courses. Explore something new." : "Pick up where you left off. A short lesson today keeps your progress moving."}
+      title={
+        firstName
+          ? `Welcome back, ${firstName}.`
+          : "Welcome to your learning space."
+      }
+      description={
+        allComplete
+          ? "You’ve completed all your courses. Explore something new."
+          : "Pick up where you left off. A short lesson today keeps your progress moving."
+      }
       action={
         <Link to="/courses" className="cw-button">
           <Compass size={16} aria-hidden="true" />

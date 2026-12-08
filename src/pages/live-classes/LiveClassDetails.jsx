@@ -52,10 +52,7 @@ export default function LiveClassDetails() {
             </p>
             <p className="mt-6 text-sm font-bold text-white/70">
               Instructor details will be confirmed before enrollment.{" "}
-              <Link
-                to="/instructors"
-                className="text-white"
-              >
+              <Link to="/instructors" className="text-white">
                 Meet our instructors
               </Link>{" "}
             </p>
@@ -108,9 +105,7 @@ export default function LiveClassDetails() {
             </ul>
           </section>
           <section>
-            <h2 className="font-display text-2xl font-black">
-              Topics covered
-            </h2>
+            <h2 className="font-display text-2xl font-black">Topics covered</h2>
             <div className="mt-5 grid gap-3">
               {item.outline.map((week) => (
                 <article

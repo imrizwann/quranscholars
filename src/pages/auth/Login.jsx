@@ -1,5 +1,8 @@
 import { useRef, useState } from "react";
-import { firstInvalidField, loginFieldErrors } from "@/features/auth/auth-form-validation.js";
+import {
+  firstInvalidField,
+  loginFieldErrors,
+} from "@/features/auth/auth-form-validation.js";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
@@ -20,7 +23,12 @@ export default function Login() {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
   // Typing in a field clears its own error.
-  const edit = (key, setValue) => (event) => { setValue(event.target.value); setFieldErrors((previous) => (previous[key] ? { ...previous, [key]: "" } : previous)); };
+  const edit = (key, setValue) => (event) => {
+    setValue(event.target.value);
+    setFieldErrors((previous) =>
+      previous[key] ? { ...previous, [key]: "" } : previous,
+    );
+  };
   const [isLoading, setIsLoading] = useState(false);
   const pending = useRef(false);
   const [login] = useLoginMutation();
@@ -37,7 +45,11 @@ export default function Login() {
     const problems = loginFieldErrors({ email, password });
     const first = firstInvalidField(problems, ["email", "password"]);
     setFieldErrors(problems);
-    if (first) { setError(""); document.getElementById(`login-${first}`)?.focus(); return; }
+    if (first) {
+      setError("");
+      document.getElementById(`login-${first}`)?.focus();
+      return;
+    }
     pending.current = true;
     setIsLoading(true);
     setError("");
@@ -74,7 +86,8 @@ export default function Login() {
         plain: true,
         title: "Make time for learning.",
         description: "Pick up where you left off, one lesson at a time.",
-        source: "https://www.vecteezy.com/vector-art/10595807-young-muslim-woman-in-hijab-working-on-laptop-while-writing-plan-vector-illustration-free-download",
+        source:
+          "https://www.vecteezy.com/vector-art/10595807-young-muslim-woman-in-hijab-working-on-laptop-while-writing-plan-vector-illustration-free-download",
       }}
       title="Log in"
       description="Continue your courses or open your teaching workspace."
@@ -119,7 +132,11 @@ export default function Login() {
           {error}
         </p>
       )}
-      <GoogleSignIn disabled={isLoading} onBusyChange={setIsLoading} returnTo={returnTo} />
+      <GoogleSignIn
+        disabled={isLoading}
+        onBusyChange={setIsLoading}
+        returnTo={returnTo}
+      />
       <form
         onSubmit={submit}
         noValidate
@@ -172,8 +189,9 @@ export default function Login() {
       </form>
       {/* Continuing with Google can create an account, so the Terms are stated here too. */}
       <p className="auth-privacy-note">
-        By continuing, you agree to our <Link to="/terms">Terms and conditions</Link> and confirm you have read our{" "}
-        <Link to="/privacy">Privacy policy</Link>.
+        By continuing, you agree to our{" "}
+        <Link to="/terms">Terms and conditions</Link> and confirm you have read
+        our <Link to="/privacy">Privacy policy</Link>.
       </p>
     </AuthPage>
   );

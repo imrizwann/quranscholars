@@ -7,10 +7,20 @@ import instructorApi from "@/services/api/instructor/recordedCoursesApi.js";
 const ENROLLMENT_ARGS = { page: 1, limit: 50 };
 
 export default function useCourseEnrollments() {
-  const query = instructorApi.endpoints.getAnalytics.useQuery(ENROLLMENT_ARGS, { refetchOnMountOrArgChange: true });
+  const query = instructorApi.endpoints.getAnalytics.useQuery(ENROLLMENT_ARGS, {
+    refetchOnMountOrArgChange: true,
+  });
   const data = query.isError ? null : query.currentData;
   const counts = useMemo(
-    () => (data ? new Map(data.courses.map((course) => [String(course._id), Number(course.enrollments) || 0])) : null),
+    () =>
+      data
+        ? new Map(
+            data.courses.map((course) => [
+              String(course._id),
+              Number(course.enrollments) || 0,
+            ]),
+          )
+        : null,
     [data],
   );
   return { counts, summary: data?.summary };

@@ -11,7 +11,11 @@ const remember = (key, value) => {
   if (positions.size > 50) positions.delete(positions.keys().next().value);
 };
 const persist = () => {
-  try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify([...positions])); } catch { /* Memory still works when storage is blocked. */ }
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify([...positions]));
+  } catch {
+    /* Memory still works when storage is blocked. */
+  }
 };
 
 export default function RouteScrollManager() {
@@ -36,22 +40,34 @@ export default function RouteScrollManager() {
       try {
         const stored = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "[]");
         for (const [key, value] of stored.slice(-50)) {
-          if (typeof key === "string" && typeof value?.url === "string" && Number.isFinite(value.x) && Number.isFinite(value.y) && value.y >= 0) remember(key, value);
+          if (
+            typeof key === "string" &&
+            typeof value?.url === "string" &&
+            Number.isFinite(value.x) &&
+            Number.isFinite(value.y) &&
+            value.y >= 0
+          )
+            remember(key, value);
         }
-      } catch { /* Ignore unavailable or stale session storage. */ }
+      } catch {
+        /* Ignore unavailable or stale session storage. */
+      }
     }
     const url = locationUrl(location);
     const saved = positions.get(location.key);
     const requested = positions.get(location.state?.restoreScrollKey);
     const instruction = getScrollInstruction({
-      previous: previous.current, location, navigationType,
+      previous: previous.current,
+      location,
+      navigationType,
       saved: saved?.url === url ? saved : null,
       requested: requested?.url === url ? requested : null,
     });
     previous.current = location;
     persist();
     const cancel = restoreScroll(instruction);
-    const record = () => remember(location.key, { url, x: window.scrollX, y: window.scrollY });
+    const record = () =>
+      remember(location.key, { url, x: window.scrollX, y: window.scrollY });
     // Do not overwrite a deferred history restoration with a short loading screen.
     if (instruction.type === "preserve") record();
     window.addEventListener("scroll", record, { passive: true });

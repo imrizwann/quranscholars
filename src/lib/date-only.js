@@ -4,7 +4,11 @@ export function parseDateOnly(value) {
   if (!match) return undefined;
   const [, year, month, day] = match.map(Number);
   const date = new Date(year, month - 1, day);
-  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : undefined;
+  return date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
+    ? date
+    : undefined;
 }
 
 export function formatDateOnly(date) {

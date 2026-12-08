@@ -3,7 +3,8 @@ import { safeSocialLinks } from "../../profile/public-social-links.js";
 
 const formatDuration = (totalSeconds = 0) => {
   const seconds = Math.max(0, Number(totalSeconds) || 0);
-  if (seconds > 0 && seconds < 60) return `${Math.max(1, Math.round(seconds))} sec`;
+  if (seconds > 0 && seconds < 60)
+    return `${Math.max(1, Math.round(seconds))} sec`;
   const totalMinutes = seconds > 0 ? Math.max(1, Math.round(seconds / 60)) : 0;
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
@@ -16,8 +17,12 @@ const normalizeLesson = (lesson, sectionId, index) => ({
   id: lesson?._id || lesson?.id || `${sectionId}-lesson-${index + 1}`,
   title: lesson?.title || `Lesson ${index + 1}`,
   description: lesson?.description || "",
-  durationSeconds: Number(lesson?.durationSeconds) > 0 ? Number(lesson.durationSeconds) : null,
-  durationLabel: Number(lesson?.durationSeconds) > 0 ? formatDuration(Number(lesson.durationSeconds)) : "Duration not listed",
+  durationSeconds:
+    Number(lesson?.durationSeconds) > 0 ? Number(lesson.durationSeconds) : null,
+  durationLabel:
+    Number(lesson?.durationSeconds) > 0
+      ? formatDuration(Number(lesson.durationSeconds))
+      : "Duration not listed",
   order: Number(lesson?.order || index + 1),
   previewable: Boolean(lesson?.previewable),
   videoUrl: playbackUrl(lesson?.playbackUrl || lesson?.videoUrl),
@@ -81,7 +86,10 @@ const adaptRecordedCourse = (record = {}) => {
       name: record?.instructor?.name || "Instructor not listed",
       title: record?.instructor?.title || "Instructor",
       bio: record?.instructor?.bio || "",
-      avatar: typeof record?.instructor?.avatar === "string" ? playbackUrl(record.instructor.avatar) : null,
+      avatar:
+        typeof record?.instructor?.avatar === "string"
+          ? playbackUrl(record.instructor.avatar)
+          : null,
       profileUrl: record?.instructor?.profileUrl || null,
       socialLinks: safeSocialLinks(record?.instructor?.socialLinks),
     },
@@ -98,10 +106,9 @@ const adaptRecordedCourse = (record = {}) => {
     },
     totalDurationSeconds:
       record.totalDuration == null ? null : Number(record.totalDuration),
-    durationLabel:
-      !(Number(record.totalDuration) > 0)
-        ? "Duration not listed"
-        : formatDuration(record.totalDuration),
+    durationLabel: !(Number(record.totalDuration) > 0)
+      ? "Duration not listed"
+      : formatDuration(record.totalDuration),
     totalSections:
       record?.stats?.totalSections == null
         ? null

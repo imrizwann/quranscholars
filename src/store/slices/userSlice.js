@@ -4,7 +4,9 @@ const normalizeUser = (user) => {
   if (!user || typeof user !== "object") return null;
   return {
     ...user,
-    role: ["user", "admin", "instructor"].includes(user.role) ? user.role : "user",
+    role: ["user", "admin", "instructor"].includes(user.role)
+      ? user.role
+      : "user",
     email: String(user.email || "")
       .trim()
       .toLowerCase(),

@@ -3,19 +3,26 @@
 // "By the end of this course, you will be able to:". The stored text is never changed: pages
 // add their own headings, show lead-ins as plain text, and tick only real outcomes.
 
-const GENERIC_HEADING = /^\s*(?:(?:full|complete)\s+)?(?:course\s+)?(?:description|overview|introduction|details)\s*:?\s*$|^\s*about\s+(?:this|the)\s+course\s*:?\s*$/i;
+const GENERIC_HEADING =
+  /^\s*(?:(?:full|complete)\s+)?(?:course\s+)?(?:description|overview|introduction|details)\s*:?\s*$|^\s*about\s+(?:this|the)\s+course\s*:?\s*$/i;
 
 // Removes a generic heading on the first line when real text follows it.
 export function courseDescriptionText(text) {
   const lines = String(text ?? "").split(/\r?\n/);
-  const first = lines.findIndex(line => line.trim());
-  if (first >= 0 && GENERIC_HEADING.test(lines[first]) && lines.slice(first + 1).some(line => line.trim())) lines.splice(0, first + 1);
+  const first = lines.findIndex((line) => line.trim());
+  if (
+    first >= 0 &&
+    GENERIC_HEADING.test(lines[first]) &&
+    lines.slice(first + 1).some((line) => line.trim())
+  )
+    lines.splice(0, first + 1);
   return lines.join("\n").trim();
 }
 
 // A line ending with a colon introduces the outcomes rather than being one.
 export function splitOutcomes(outcomes = []) {
-  const lead = [], items = [];
+  const lead = [],
+    items = [];
   for (const outcome of outcomes) {
     const text = String(outcome ?? "").trim();
     if (text) (text.endsWith(":") ? lead : items).push(text);
@@ -25,7 +32,17 @@ export function splitOutcomes(outcomes = []) {
 
 // Gentle guidance while an instructor edits: both cases still save.
 export function descriptionStartsWithHeading(text) {
-  const first = String(text ?? "").split(/\r?\n/).find(line => line.trim());
-  return Boolean(first && GENERIC_HEADING.test(first) && courseDescriptionText(text) !== String(text ?? "").trim());
+  const first = String(text ?? "")
+    .split(/\r?\n/)
+    .find((line) => line.trim());
+  return Boolean(
+    first &&
+    GENERIC_HEADING.test(first) &&
+    courseDescriptionText(text) !== String(text ?? "").trim(),
+  );
 }
-export const outcomeLeadIns = value => String(value ?? "").split(/\r?\n/).map(line => line.trim()).filter(line => line.endsWith(":"));
+export const outcomeLeadIns = (value) =>
+  String(value ?? "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.endsWith(":"));

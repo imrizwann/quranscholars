@@ -1,7 +1,10 @@
 import { useLocation } from "react-router-dom";
 import LearnerProgress from "./LearnerProgress.jsx";
 import LearnerPurchases from "../account/LearnerPurchases.jsx";
-import { AccountProfilePage, AccountSettingsPage } from "../account/AccountPages.jsx";
+import {
+  AccountProfilePage,
+  AccountSettingsPage,
+} from "../account/AccountPages.jsx";
 import { ClipboardCheck, Heart } from "lucide-react";
 import {
   WorkspaceEmpty,

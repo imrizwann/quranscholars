@@ -74,13 +74,33 @@ export default function VideoPreview({
         ) : (
           <div className="cw-preview-placeholder" role="status">
             <Video size={32} strokeWidth={1.5} aria-hidden="true" />
-            <strong>{status === "FAILED" ? "Video preparation failed" : status === "DELETING" ? "Video is being removed" : ["UPLOADING", "UPLOADED", "QUEUED", "PROCESSING", "PROCESSED"].includes(status) ? "Video is not ready yet" : "No video preview available"}</strong>
+            <strong>
+              {status === "FAILED"
+                ? "Video preparation failed"
+                : status === "DELETING"
+                  ? "Video is being removed"
+                  : [
+                        "UPLOADING",
+                        "UPLOADED",
+                        "QUEUED",
+                        "PROCESSING",
+                        "PROCESSED",
+                      ].includes(status)
+                    ? "Video is not ready yet"
+                    : "No video preview available"}
+            </strong>
             <p>
               {status === "FAILED"
                 ? "Try preparing the video again or upload a replacement."
                 : status === "DELETING"
                   ? "The preview will be available after you upload a new video."
-                  : ["UPLOADING", "UPLOADED", "QUEUED", "PROCESSING", "PROCESSED"].includes(status)
+                  : [
+                        "UPLOADING",
+                        "UPLOADED",
+                        "QUEUED",
+                        "PROCESSING",
+                        "PROCESSED",
+                      ].includes(status)
                     ? "Follow the upload and preparation status here. The preview will appear when your video is ready."
                     : hasUploadedVideo
                       ? "Playback is temporarily unavailable. Refresh to check again."
@@ -89,11 +109,13 @@ export default function VideoPreview({
           </div>
         )}
       </div>
-      {(file || playbackSource) && <p className="cw-field-hint cw-preview-caption">
-        {file
-          ? "Previewing the file on your device. Selecting a file does not upload or replace your video."
-          : "Previewing your uploaded video."}
-      </p>}
+      {(file || playbackSource) && (
+        <p className="cw-field-hint cw-preview-caption">
+          {file
+            ? "Previewing the file on your device. Selecting a file does not upload or replace your video."
+            : "Previewing your uploaded video."}
+        </p>
+      )}
     </section>
   );
 }

@@ -7,8 +7,8 @@ const CardButton = () => {
           <IoCart size={30} />
         </button>
       </div>
-    </>);
-
+    </>
+  );
 };
 
 export default CardButton;

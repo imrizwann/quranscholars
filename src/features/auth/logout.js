@@ -11,9 +11,18 @@ export async function logoutSession(logout, dispatch) {
 }
 
 export function clearAuthenticatedState(dispatch) {
-  for (const api of [userAuthApi, fileUploadApi, admissionApis, adminAdmissionApis]) {
-    dispatch(api.util.getRunningQueriesThunk()).forEach((request) => request.abort());
-    dispatch(api.util.getRunningMutationsThunk()).forEach((request) => request.abort());
+  for (const api of [
+    userAuthApi,
+    fileUploadApi,
+    admissionApis,
+    adminAdmissionApis,
+  ]) {
+    dispatch(api.util.getRunningQueriesThunk()).forEach((request) =>
+      request.abort(),
+    );
+    dispatch(api.util.getRunningMutationsThunk()).forEach((request) =>
+      request.abort(),
+    );
     dispatch(api.util.resetApiState());
   }
   // Existing session middleware also clears instructor and purchase data.

@@ -10,7 +10,9 @@
     "test:recorded-courses": "node --test tests/recorded-course-*.test.mjs",
     "test:frontend": "node --test tests/*.test.mjs",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "format": "prettier --write \"**/*.{js,jsx,mjs,cjs,css,json,jsonc,html}\"",
+    "format:check": "prettier --check \"**/*.{js,jsx,mjs,cjs,css,json,jsonc,html}\""
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
@@ -51,6 +53,7 @@
     "eslint-plugin-react-hooks": "^4.6.2",
     "eslint-plugin-react-refresh": "^0.4.26",
     "jsdom": "^27.4.0",
+    "prettier": "3.7.4",
     "vite": "^6.4.3"
   }
 }

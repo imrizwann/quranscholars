@@ -16,9 +16,8 @@ const BlogSection = () => {
               initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
               whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               viewport={{ once: true, amount: 0.5 }}
-              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}>
-
-              
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            >
               Latest reflections, how-tos, and Sunnah spotlights.
             </motion.h2>
             <p>
@@ -26,65 +25,47 @@ const BlogSection = () => {
               and seerah stories curated by our teachers.
             </p>
           </div>
-          <Link
-            to="/blogs">
-
-            
+          <Link to="/blogs">
             See all blogs
             <span>{"->"}</span>
           </Link>
         </div>
 
         <div>
-          {blogPosts.map((post, index) =>
-          <motion.article
-            key={index}
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{
-              duration: 0.45,
-              ease: [0.22, 1, 0.36, 1],
-              delay: index * 0.05
-            }}>
-
-            
+          {blogPosts.map((post, index) => (
+            <motion.article
+              key={index}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{
+                duration: 0.45,
+                ease: [0.22, 1, 0.36, 1],
+                delay: index * 0.05,
+              }}
+            >
               <div />
               <div>
-                <img
-                src={post.image}
-                alt={post.title} />
+                <img src={post.image} alt={post.title} />
 
-              
-                <div>
-                  Featured
-                </div>
+                <div>Featured</div>
               </div>
               <div>
-                <h3>
-                  {post.title}
-                </h3>
-                <p>
-                  {post.description}
-                </p>
+                <h3>{post.title}</h3>
+                <p>{post.description}</p>
                 <div>
-                  <Link
-                  to={post.link}>
-
-                  
+                  <Link to={post.link}>
                     Read blog
-                    <span>
-                      {"->"}
-                    </span>
+                    <span>{"->"}</span>
                   </Link>
                 </div>
               </div>
             </motion.article>
-          )}
+          ))}
         </div>
       </div>
-    </section>);
-
+    </section>
+  );
 };
 
 export default BlogSection;

@@ -24,7 +24,11 @@ export const heroContent = {
     titleLead: "Learn to Recite the Quran with",
     titleAccent: "Confidence",
     lead: "Clear, step-by-step Tajweed lessons for beginners. Start with the basics, follow your teacher's demonstrations, and build confident recitation at your own pace.",
-    points: ["Beginner friendly", "Short video lessons", "Progress saved on any device"],
+    points: [
+      "Beginner friendly",
+      "Short video lessons",
+      "Progress saved on any device",
+    ],
   },
   // Full catalogue (VITE_CATALOGUE_LAYOUT=full): enable once there are 10+ courses.
   full: {
@@ -32,7 +36,11 @@ export const heroContent = {
     titleLead: "Learn something new,",
     titleAccent: "one clear lesson at a time.",
     lead: "Structured video courses taught by qualified teachers. Learn at your own pace, practise what you learn, and pick up where you left off on any device.",
-    points: ["Learn at your own pace", "Qualified teachers", "Progress saved on any device"],
+    points: [
+      "Learn at your own pace",
+      "Qualified teachers",
+      "Progress saved on any device",
+    ],
   },
 };
 
@@ -90,18 +98,22 @@ export const experienceFeatures = [
 export const faqs = [
   {
     question: "Is the Quran recitation course suitable for complete beginners?",
-    answer: "Yes. The course starts with the basics and explains each Tajweed rule step by step, so no previous experience is needed.",
+    answer:
+      "Yes. The course starts with the basics and explains each Tajweed rule step by step, so no previous experience is needed.",
   },
   {
     question: "How long can I access a course?",
-    answer: "One payment gives you access to the course's recorded video lessons with no fixed expiry, on all your devices.",
+    answer:
+      "One payment gives you access to the course's recorded video lessons with no fixed expiry, on all your devices.",
   },
   {
     question: "Can I get a refund?",
-    answer: "Yes. You can request a refund within 7 days of purchase if you have not started the course. Watching the free trailer does not count.",
+    answer:
+      "Yes. You can request a refund within 7 days of purchase if you have not started the course. Watching the free trailer does not count.",
   },
   {
     question: "What if I need help?",
-    answer: "Our team can help with enrolling, payments or opening your lessons. Send us a message from the contact page and we will get back to you.",
+    answer:
+      "Our team can help with enrolling, payments or opening your lessons. Send us a message from the contact page and we will get back to you.",
   },
 ];

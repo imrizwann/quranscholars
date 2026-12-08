@@ -58,7 +58,12 @@ export default function useAvatarUpload() {
       setFile(null);
       setMessage("Your profile photo has been updated.");
     } catch (failure) {
-      setError(userMessage(failure, "We could not update your profile photo. Please try again."));
+      setError(
+        userMessage(
+          failure,
+          "We could not update your profile photo. Please try again.",
+        ),
+      );
     } finally {
       uploading.current = false;
     }
@@ -69,5 +74,16 @@ export default function useAvatarUpload() {
     setError("");
   }
 
-  return { file, previewUrl, error, message, isUploading, fileInput, openPicker, chooseImage, savePhoto, cancel };
+  return {
+    file,
+    previewUrl,
+    error,
+    message,
+    isUploading,
+    fileInput,
+    openPicker,
+    chooseImage,
+    savePhoto,
+    cancel,
+  };
 }

@@ -76,7 +76,9 @@ export default function VideoUploadPanel({
   const serverBusy = ["QUEUED", "PROCESSING", "PROCESSED", "DELETING"].includes(
     status,
   );
-  useEffect(() => { onActivityChange?.(phase ? { phase, progress } : null); }, [phase, progress, onActivityChange]);
+  useEffect(() => {
+    onActivityChange?.(phase ? { phase, progress } : null);
+  }, [phase, progress, onActivityChange]);
   const [dragging, setDragging] = useState(false);
 
   // Shared by the file picker and drag-and-drop.
@@ -150,7 +152,8 @@ export default function VideoUploadPanel({
       }
     } catch (failure) {
       if (mounted.current) {
-        const preparationUnconfirmed = uploaded && isTemporaryConnectionError(failure);
+        const preparationUnconfirmed =
+          uploaded && isTemporaryConnectionError(failure);
         if (preparationUnconfirmed) {
           setUnconfirmedUploadId(uploadId);
         }
@@ -183,7 +186,8 @@ export default function VideoUploadPanel({
       locked ||
       !processingUploadId ||
       processingConfirmed ||
-      (!unconfirmedUploadId && !["UPLOADING", "UPLOADED", "FAILED"].includes(status))
+      (!unconfirmedUploadId &&
+        !["UPLOADING", "UPLOADED", "FAILED"].includes(status))
     )
       return;
     controller.current = new AbortController();
@@ -206,7 +210,11 @@ export default function VideoUploadPanel({
       if (mounted.current) {
         if (isTemporaryConnectionError(failure))
           setUnconfirmedUploadId(processingUploadId);
-        setError(isTemporaryConnectionError(failure) ? processingConnectionMessage : readableError(failure));
+        setError(
+          isTemporaryConnectionError(failure)
+            ? processingConnectionMessage
+            : readableError(failure),
+        );
         onChanged();
       }
     } finally {
@@ -220,18 +228,38 @@ export default function VideoUploadPanel({
   }
 
   const hasVideo = status !== "NOT_UPLOADED";
-  const lessonPlayer = Boolean(target.lessonId) && status === "COMPLETED" && !file;
+  const lessonPlayer =
+    Boolean(target.lessonId) && status === "COMPLETED" && !file;
   // Show the preview only when there is something to play; status cards explain every other state.
-  const showPreview = lessonPlayer || Boolean(previewFile) || Boolean(savedPlaybackSource) || status === "COMPLETED";
+  const showPreview =
+    lessonPlayer ||
+    Boolean(previewFile) ||
+    Boolean(savedPlaybackSource) ||
+    status === "COMPLETED";
   const canChoose = !serverBusy && !busy;
   const showUpload = (!serverBusy && file) || action === "upload";
-  const showPrepare = !file && processingUploadId && !processingConfirmed && (["UPLOADING", "UPLOADED", "FAILED"].includes(status) || unconfirmedUploadId || action === "process");
+  const showPrepare =
+    !file &&
+    processingUploadId &&
+    !processingConfirmed &&
+    (["UPLOADING", "UPLOADED", "FAILED"].includes(status) ||
+      unconfirmedUploadId ||
+      action === "process");
   const subject = target.lessonId ? "lesson video" : "course trailer";
-  const dropHandlers = locked ? {} : {
-    onDragOver: event => { event.preventDefault(); setDragging(true); },
-    onDragLeave: () => setDragging(false),
-    onDrop: event => { event.preventDefault(); setDragging(false); choose(event.dataTransfer?.files?.[0]); },
-  };
+  const dropHandlers = locked
+    ? {}
+    : {
+        onDragOver: (event) => {
+          event.preventDefault();
+          setDragging(true);
+        },
+        onDragLeave: () => setDragging(false),
+        onDrop: (event) => {
+          event.preventDefault();
+          setDragging(false);
+          choose(event.dataTransfer?.files?.[0]);
+        },
+      };
 
   const zoneVisible = canChoose && !file;
   const removeButton = (
@@ -247,74 +275,172 @@ export default function VideoUploadPanel({
       <Trash2 size={15} aria-hidden="true" />
       Remove
     </AsyncButton>
-    );
-  const chooseButton = <button type="button" className="cw-button cw-button-compact" disabled={locked} onClick={() => input.current?.click()}><Upload size={15} aria-hidden="true" />{file ? "Choose another file" : hasVideo ? "Choose replacement" : "Choose video"}</button>;
+  );
+  const chooseButton = (
+    <button
+      type="button"
+      className="cw-button cw-button-compact"
+      disabled={locked}
+      onClick={() => input.current?.click()}
+    >
+      <Upload size={15} aria-hidden="true" />
+      {file
+        ? "Choose another file"
+        : hasVideo
+          ? "Choose replacement"
+          : "Choose video"}
+    </button>
+  );
 
   return (
     <div className="cw-video">
       <div className="cw-video-layout" data-preview={showPreview || undefined}>
         <div className="cw-stack cw-video-upload">
-          {canChoose && <input id={`video-upload-${target.courseId}-${target.lessonId || "trailer"}`} aria-label={target.lessonId ? "Choose a lesson video" : "Choose a course trailer"} ref={input} hidden type="file" accept=".mp4,.mov,.webm,.mkv" disabled={locked} onChange={(event) => choose(event.target.files?.[0])} />}
-          <VideoProgress video={video} phase={phase} progress={progress} file={file} unconfirmed={Boolean(unconfirmedUploadId)} accepted={Boolean(notice) && !error && ["UPLOADING", "UPLOADED"].includes(status)} onClear={!locked ? clearSelection : undefined} />
-          {error && !processingConfirmed && <p className="cw-error" role="alert">{error}</p>}
-          {(showUpload || showPrepare || phase === "Uploading" || (showRemoveAction && status !== "NOT_UPLOADED" && !zoneVisible)) && <div className="cw-row cw-video-actions">
-            {showUpload && (
-              <AsyncButton
-                className="cw-button cw-primary"
-                loading={action === "upload"}
-                loadingLabel={phase}
-                disabled={locked || !file}
-                onClick={() => {
-                  try {
-                    videoMetadata(file);
-                    setConfirmation("upload");
-                  } catch (failure) {
-                    setError(readableError(failure));
-                  }
-                }}
-              >
-                <Upload size={16} aria-hidden="true" />
-                {video?.uploadId ? "Replace video" : "Upload video"}
-              </AsyncButton>
-            )}
-            {canChoose && file && chooseButton}
-            {showPrepare && (
-              <AsyncButton
-                className="cw-button cw-primary"
-                loading={action === "process"}
-                loadingLabel="Preparing video"
-                disabled={locked}
-                onClick={() => setConfirmation("process")}
-              >
-                <RefreshCw size={16} aria-hidden="true" />
-                {status === "FAILED" && !unconfirmedUploadId ? "Try again" : "Prepare video"}
-              </AsyncButton>
-            )}
-            {phase === "Uploading" && (
-              <button type="button" className="cw-button" onClick={() => setConfirmation("cancel")}>
-                Cancel upload
-              </button>
-            )}
-            {showRemoveAction && status !== "NOT_UPLOADED" && !zoneVisible && removeButton}
-          </div>}
+          {canChoose && (
+            <input
+              id={`video-upload-${target.courseId}-${target.lessonId || "trailer"}`}
+              aria-label={
+                target.lessonId
+                  ? "Choose a lesson video"
+                  : "Choose a course trailer"
+              }
+              ref={input}
+              hidden
+              type="file"
+              accept=".mp4,.mov,.webm,.mkv"
+              disabled={locked}
+              onChange={(event) => choose(event.target.files?.[0])}
+            />
+          )}
+          <VideoProgress
+            video={video}
+            phase={phase}
+            progress={progress}
+            file={file}
+            unconfirmed={Boolean(unconfirmedUploadId)}
+            accepted={
+              Boolean(notice) &&
+              !error &&
+              ["UPLOADING", "UPLOADED"].includes(status)
+            }
+            onClear={!locked ? clearSelection : undefined}
+          />
+          {error && !processingConfirmed && (
+            <p className="cw-error" role="alert">
+              {error}
+            </p>
+          )}
+          {(showUpload ||
+            showPrepare ||
+            phase === "Uploading" ||
+            (showRemoveAction &&
+              status !== "NOT_UPLOADED" &&
+              !zoneVisible)) && (
+            <div className="cw-row cw-video-actions">
+              {showUpload && (
+                <AsyncButton
+                  className="cw-button cw-primary"
+                  loading={action === "upload"}
+                  loadingLabel={phase}
+                  disabled={locked || !file}
+                  onClick={() => {
+                    try {
+                      videoMetadata(file);
+                      setConfirmation("upload");
+                    } catch (failure) {
+                      setError(readableError(failure));
+                    }
+                  }}
+                >
+                  <Upload size={16} aria-hidden="true" />
+                  {video?.uploadId ? "Replace video" : "Upload video"}
+                </AsyncButton>
+              )}
+              {canChoose && file && chooseButton}
+              {showPrepare && (
+                <AsyncButton
+                  className="cw-button cw-primary"
+                  loading={action === "process"}
+                  loadingLabel="Preparing video"
+                  disabled={locked}
+                  onClick={() => setConfirmation("process")}
+                >
+                  <RefreshCw size={16} aria-hidden="true" />
+                  {status === "FAILED" && !unconfirmedUploadId
+                    ? "Try again"
+                    : "Prepare video"}
+                </AsyncButton>
+              )}
+              {phase === "Uploading" && (
+                <button
+                  type="button"
+                  className="cw-button"
+                  onClick={() => setConfirmation("cancel")}
+                >
+                  Cancel upload
+                </button>
+              )}
+              {showRemoveAction &&
+                status !== "NOT_UPLOADED" &&
+                !zoneVisible &&
+                removeButton}
+            </div>
+          )}
           {zoneVisible && (
-            <div className="cw-video-file" data-variant={hasVideo ? "replace" : "empty"} data-dragging={dragging || undefined} data-disabled={locked || undefined} {...dropHandlers}>
-              <span className="cw-video-file-icon" aria-hidden="true"><UploadCloud size={20} /></span>
+            <div
+              className="cw-video-file"
+              data-variant={hasVideo ? "replace" : "empty"}
+              data-dragging={dragging || undefined}
+              data-disabled={locked || undefined}
+              {...dropHandlers}
+            >
+              <span className="cw-video-file-icon" aria-hidden="true">
+                <UploadCloud size={20} />
+              </span>
               <div className="cw-video-file-copy">
-                <strong>{hasVideo ? `Replace the ${subject}` : `Add the ${subject}`}</strong>
-                <span className="cw-field-hint">Drag a video here or choose a file. MP4, MOV, WebM or MKV.{hasVideo ? " A new upload replaces the current video." : " We prepare it for playback after upload."}</span>
+                <strong>
+                  {hasVideo ? `Replace the ${subject}` : `Add the ${subject}`}
+                </strong>
+                <span className="cw-field-hint">
+                  Drag a video here or choose a file. MP4, MOV, WebM or MKV.
+                  {hasVideo
+                    ? " A new upload replaces the current video."
+                    : " We prepare it for playback after upload."}
+                </span>
               </div>
-              <div className="cw-video-file-actions">{chooseButton}{showRemoveAction && hasVideo && removeButton}</div>
+              <div className="cw-video-file-actions">
+                {chooseButton}
+                {showRemoveAction && hasVideo && removeButton}
+              </div>
             </div>
           )}
         </div>
-        {showPreview && (lessonPlayer ? <section className="cw-video-preview" aria-label="Lesson preview"><div className="cw-preview-heading"><h3>Lesson preview</h3></div>{previewActive && <ProtectedLessonVideo key={`${target.lessonId}/${video?.uploadId}`} target={target} title={video?.originalFileName || "Lesson preview"} />}<p className="cw-field-hint cw-preview-caption">Only you and learners with course access can play this lesson.</p></section> : <VideoPreview
-          file={previewFile}
-          hasUploadedVideo={status !== "NOT_UPLOADED"}
-          status={status}
-          playbackSource={savedPlaybackSource}
-          title={video?.originalFileName || "Video preview"}
-        />)}
+        {showPreview &&
+          (lessonPlayer ? (
+            <section className="cw-video-preview" aria-label="Lesson preview">
+              <div className="cw-preview-heading">
+                <h3>Lesson preview</h3>
+              </div>
+              {previewActive && (
+                <ProtectedLessonVideo
+                  key={`${target.lessonId}/${video?.uploadId}`}
+                  target={target}
+                  title={video?.originalFileName || "Lesson preview"}
+                />
+              )}
+              <p className="cw-field-hint cw-preview-caption">
+                Only you and learners with course access can play this lesson.
+              </p>
+            </section>
+          ) : (
+            <VideoPreview
+              file={previewFile}
+              hasUploadedVideo={status !== "NOT_UPLOADED"}
+              status={status}
+              playbackSource={savedPlaybackSource}
+              title={video?.originalFileName || "Video preview"}
+            />
+          ))}
       </div>
       <ConfirmationModal
         open={confirmation !== null}

@@ -29,7 +29,7 @@ export default function CollapsiblePanel({
         ?.querySelectorAll("video, audio")
         .forEach((media) => media.pause());
     }
-    if (controlledOpen === undefined) setLocalOpen(value => !value);
+    if (controlledOpen === undefined) setLocalOpen((value) => !value);
     onOpenChange?.(!open);
   }
 

@@ -311,7 +311,8 @@ const Courses = () => {
             </h1>
             <p className="mt-6 max-w-2xl text-pretty text-base font-medium leading-[1.8] text-white/70 sm:text-lg">
               Join focused Quran and Islamic studies courses with live teacher
-              guidance, accountable progress, and the existing admission pathway.
+              guidance, accountable progress, and the existing admission
+              pathway.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
@@ -352,7 +353,9 @@ const Courses = () => {
                 <dt className="text-[0.65rem] font-black uppercase tracking-[0.13em] text-white/45">
                   Learning format
                 </dt>
-                <dd className="mt-1.5 text-xl font-black text-white">Instructor-led</dd>
+                <dd className="mt-1.5 text-xl font-black text-white">
+                  Instructor-led
+                </dd>
               </div>
             </dl>
           </motion.div>
@@ -430,8 +433,8 @@ const Courses = () => {
                 Find the right learning path
               </h2>
               <p className="mt-3 max-w-2xl text-sm font-medium leading-6 text-[#68756f] sm:text-base">
-                Search by topic, compare levels, and choose a course that matches
-                your goals.
+                Search by topic, compare levels, and choose a course that
+                matches your goals.
               </p>
             </div>
             <div
@@ -452,7 +455,8 @@ const Courses = () => {
               <label className="qs-search-field relative min-w-0 flex-1 md:max-w-2xl">
                 <span className="sr-only">Search the course catalog</span>
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#718078]" />
-                <input name="search"
+                <input
+                  name="search"
                   className="h-11 w-full rounded-lg border border-[#d8e1dc] bg-white py-2 pl-10 pr-11 text-sm font-semibold text-[#20332c] outline-none transition placeholder:font-medium placeholder:text-[#95a19c] hover:border-[#bdccc5] focus:border-primary"
                   type="search"
                   value={searchTerm}
@@ -538,8 +542,8 @@ const Courses = () => {
                 We couldn’t load the course catalog
               </h3>
               <p className="mx-auto mt-2 max-w-md text-sm font-medium leading-6 text-[#718079]">
-                Please check your connection and try again. Your filters will stay
-                ready.
+                Please check your connection and try again. Your filters will
+                stay ready.
               </p>
               <button
                 className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl border-0 bg-primary px-5 text-sm font-black text-white hover:bg-primary-hover"
@@ -675,8 +679,8 @@ const Courses = () => {
                 Not sure which course fits your goals?
               </h2>
               <p className="mt-3 text-sm font-medium leading-6 text-white/68 sm:text-base">
-                Tell us what you want to learn and we’ll help you choose a clear,
-                realistic starting point.
+                Tell us what you want to learn and we’ll help you choose a
+                clear, realistic starting point.
               </p>
             </div>
             <div className="relative mt-7 flex flex-wrap gap-3 lg:mt-0">

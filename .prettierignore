@@ -1,0 +1,6 @@
+# Generated or third-party files: never reformat.
+package-lock.json
+dist/
+build/
+coverage/
+public/

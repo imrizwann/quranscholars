@@ -9,11 +9,16 @@ const ProtectedRoute = ({ children }) => {
 
   if (isLoading) {
     return <AppLoader label="Loading your account..." />;
-
   }
 
   if (!user) {
-    return <Navigate to="/login" replace state={{ from: location.pathname + location.search + location.hash }} />;
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: location.pathname + location.search + location.hash }}
+      />
+    );
   }
 
   return children;

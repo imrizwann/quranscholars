@@ -85,12 +85,16 @@ export default function LiveClasses() {
       .toLowerCase()
       .includes(query.trim().toLowerCase()),
   );
-  const updateSearch = value => setParams(previous => {
-    const next = new URLSearchParams(previous);
-    if (value) next.set("search", value);
-    else next.delete("search");
-    return next;
-  }, { replace: true });
+  const updateSearch = (value) =>
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        if (value) next.set("search", value);
+        else next.delete("search");
+        return next;
+      },
+      { replace: true },
+    );
   const clearSearch = () => {
     updateSearch("");
     searchInput.current?.focus();
@@ -98,26 +102,81 @@ export default function LiveClasses() {
 
   return (
     <main className="catalogue-page bg-[#f7f9f7] text-foreground">
-      <CatalogueHero id="live-class-catalogue-title" eyebrow="Live classes" title="Learn with an instructor." description="Compare class topics, schedules, and fees. Choose guided study that fits your goals and availability." icon={Radio} highlights={["Scheduled sessions", "Instructor guidance", "Class time zones"]}>
-        <Link to="/courses" className="cw-button">Video courses<ArrowRight size={15} aria-hidden="true" /></Link>
+      <CatalogueHero
+        id="live-class-catalogue-title"
+        eyebrow="Live classes"
+        title="Learn with an instructor."
+        description="Compare class topics, schedules, and fees. Choose guided study that fits your goals and availability."
+        icon={Radio}
+        highlights={[
+          "Scheduled sessions",
+          "Instructor guidance",
+          "Class time zones",
+        ]}
+      >
+        <Link to="/courses" className="cw-button">
+          Video courses
+          <ArrowRight size={15} aria-hidden="true" />
+        </Link>
       </CatalogueHero>
-      <section className="catalogue-results mx-auto max-w-7xl px-4 sm:px-6" aria-labelledby="live-class-results-title">
+      <section
+        className="catalogue-results mx-auto max-w-7xl px-4 sm:px-6"
+        aria-labelledby="live-class-results-title"
+      >
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-black uppercase tracking-[.14em] text-primary">
               Scheduled learning
             </p>
-            <h2 id="live-class-results-title" className="mt-2 font-display text-3xl font-black">
+            <h2
+              id="live-class-results-title"
+              className="mt-2 font-display text-3xl font-black"
+            >
               Find your live class
             </h2>
           </div>
         </div>
         <div className="live-class-search-row">
-          <label className="live-class-search qs-search-field"><Search size={17} aria-hidden="true" /><span className="sr-only">Search live classes</span><input name="search" ref={searchInput} type="search" value={query} onChange={event => updateSearch(event.target.value)} placeholder="Search topics or instructors" maxLength={100} />{query && <button type="button" aria-label="Clear live class search" onClick={clearSearch}><X size={16} aria-hidden="true" /></button>}</label>
-          <p role="status" aria-live="polite">{filtered.length} {filtered.length === 1 ? "class" : "classes"} · Times shown in each class timezone</p>
+          <label className="live-class-search qs-search-field">
+            <Search size={17} aria-hidden="true" />
+            <span className="sr-only">Search live classes</span>
+            <input
+              name="search"
+              ref={searchInput}
+              type="search"
+              value={query}
+              onChange={(event) => updateSearch(event.target.value)}
+              placeholder="Search topics or instructors"
+              maxLength={100}
+            />
+            {query && (
+              <button
+                type="button"
+                aria-label="Clear live class search"
+                onClick={clearSearch}
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            )}
+          </label>
+          <p role="status" aria-live="polite">
+            {filtered.length} {filtered.length === 1 ? "class" : "classes"} ·
+            Times shown in each class timezone
+          </p>
         </div>
         <div className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {!filtered.length && <div className="public-panel live-class-empty"><Search size={24} aria-hidden="true" /><div><h3>No matching classes</h3><p>Try another topic or instructor name.</p></div><button className="cw-button" type="button" onClick={clearSearch}>Clear search</button></div>}
+          {!filtered.length && (
+            <div className="public-panel live-class-empty">
+              <Search size={24} aria-hidden="true" />
+              <div>
+                <h3>No matching classes</h3>
+                <p>Try another topic or instructor name.</p>
+              </div>
+              <button className="cw-button" type="button" onClick={clearSearch}>
+                Clear search
+              </button>
+            </div>
+          )}
           {filtered.map((item) => (
             <LiveClassCard key={item.id} item={item} />
           ))}

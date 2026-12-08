@@ -10,4 +10,6 @@ export const HOME_HERO_LAYOUTS = ["current", "video", "path", "editorial"];
 export const DEFAULT_HOME_HERO_LAYOUT = "current";
 
 const configured = import.meta.env.VITE_HOME_HERO_LAYOUT;
-export const homeHeroLayout = HOME_HERO_LAYOUTS.includes(configured) ? configured : DEFAULT_HOME_HERO_LAYOUT;
+export const homeHeroLayout = HOME_HERO_LAYOUTS.includes(configured)
+  ? configured
+  : DEFAULT_HOME_HERO_LAYOUT;

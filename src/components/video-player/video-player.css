@@ -44,7 +44,9 @@
   border-radius: inherit;
   object-fit: contain;
 }
-.qs-video-player--embedded { --player-radius: 0; }
+.qs-video-player--embedded {
+  --player-radius: 0;
+}
 .qs-video-player[data-fullscreen],
 .qs-video-player:fullscreen {
   width: 100%;
@@ -283,7 +285,9 @@
 .player-time-slider:not([data-active]) .player-time-preview {
   visibility: hidden;
 }
-.player-time-preview[data-thumbnails] { left: clamp(4.75rem, var(--slider-pointer, 0%), calc(100% - 4.75rem)); }
+.player-time-preview[data-thumbnails] {
+  left: clamp(4.75rem, var(--slider-pointer, 0%), calc(100% - 4.75rem));
+}
 .player-time-thumbnail {
   width: 9rem;
   aspect-ratio: 16/9;
@@ -422,7 +426,11 @@
   color: var(--player-accent);
   animation: player-spin 1s linear infinite;
 }
-@keyframes player-spin { to { transform: rotate(360deg); } }
+@keyframes player-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .player-spinner-track,
 .player-spinner-fill {
   stroke-width: 8;
@@ -457,8 +465,13 @@
   font: inherit;
   cursor: pointer;
 }
-.player-retry-button:hover { background: #ffffff30; }
-.player-retry-button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.player-retry-button:hover {
+  background: #ffffff30;
+}
+.player-retry-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
 .player-message strong {
   font-size: 1rem;
 }
@@ -518,14 +531,19 @@
 }
 @container (max-width: 380px) {
   .qs-video-player .player-time-divider,
-  .qs-video-player .player-total-time { display: none; }
+  .qs-video-player .player-total-time {
+    display: none;
+  }
 }
 .qs-video-player[data-fullscreen] .player-bottom-controls {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
-  padding-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
+  padding-inline: max(0.75rem, env(safe-area-inset-left))
+    max(0.75rem, env(safe-area-inset-right));
 }
 @media (prefers-reduced-motion: reduce) {
-  .player-spinner { animation: none; }
+  .player-spinner {
+    animation: none;
+  }
   .qs-video-player * {
     transition-duration: 0.01ms !important;
   }

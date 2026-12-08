@@ -27,7 +27,12 @@ import "./hero-variants.css";
 
 // Hero layouts, chosen by the VITE_HOME_HERO_LAYOUT flag (see src/lib/home-hero-layout.js).
 // The full catalogue always uses the current layout.
-const HERO_LAYOUTS = { current: HomeHero, video: HeroVideoStage, path: HeroLearningPath, editorial: HeroEditorial };
+const HERO_LAYOUTS = {
+  current: HomeHero,
+  video: HeroVideoStage,
+  path: HeroLearningPath,
+  editorial: HeroEditorial,
+};
 const Hero = HERO_LAYOUTS[isFeaturedCatalogue ? homeHeroLayout : "current"];
 
 /*
@@ -37,14 +42,26 @@ const Hero = HERO_LAYOUTS[isFeaturedCatalogue ? homeHeroLayout : "current"];
  * Full catalogue (VITE_CATALOGUE_LAYOUT=full): switch on once there are 10+ courses.
  */
 export default function Home() {
-  const { data, isLoading, isError, refetch } = useGetRecordedCoursesQuery({ limit: 3 });
+  const { data, isLoading, isError, refetch } = useGetRecordedCoursesQuery({
+    limit: 3,
+  });
   const courses = data?.courses || [];
-  const featuredCourse = courses.find(course => (isFeaturedCatalogue ? course.featured : course.trailerVideo)) || courses[0];
-  const otherCourses = courses.filter(course => course.id !== featuredCourse?.id);
+  const featuredCourse =
+    courses.find((course) =>
+      isFeaturedCatalogue ? course.featured : course.trailerVideo,
+    ) || courses[0];
+  const otherCourses = courses.filter(
+    (course) => course.id !== featuredCourse?.id,
+  );
 
   return (
     <main className="home-page">
-      <Hero course={featuredCourse} loading={isLoading} error={isError} retry={refetch} />
+      <Hero
+        course={featuredCourse}
+        loading={isLoading}
+        error={isError}
+        retry={refetch}
+      />
       {/* MVP: "coming soon" subjects. In the full catalogue, show real categories instead. */}
       {isFeaturedCatalogue && <HomeSubjects course={featuredCourse} />}
       <HomeSteps />
@@ -53,23 +70,81 @@ export default function Home() {
       <HomeInstructor course={featuredCourse} />
 
       {(!isFeaturedCatalogue || otherCourses.length > 0) && (
-        <section id="courses" className="home-section home-more" aria-labelledby="home-more-title">
+        <section
+          id="courses"
+          className="home-section home-more"
+          aria-labelledby="home-more-title"
+        >
           <div className="home-shell">
             <Reveal className="home-more-head">
-              <SectionIntro id="home-more-title" eyebrow={isFeaturedCatalogue ? "More to explore" : "Latest courses"} title={isFeaturedCatalogue ? "More courses from DarsLearn." : "Start now. Learn at your own pace."}>
-                Structured video lessons that remember exactly where you left off.
+              <SectionIntro
+                id="home-more-title"
+                eyebrow={
+                  isFeaturedCatalogue ? "More to explore" : "Latest courses"
+                }
+                title={
+                  isFeaturedCatalogue
+                    ? "More courses from DarsLearn."
+                    : "Start now. Learn at your own pace."
+                }
+              >
+                Structured video lessons that remember exactly where you left
+                off.
               </SectionIntro>
-              <Link to="/courses" className="home-text-link">View all courses<ArrowRight size={16} aria-hidden="true" /></Link>
+              <Link to="/courses" className="home-text-link">
+                View all courses
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
             </Reveal>
 
-            {isFeaturedCatalogue ? <CourseSelection courses={otherCourses} /> : (
+            {isFeaturedCatalogue ? (
+              <CourseSelection courses={otherCourses} />
+            ) : (
               <div className="home-course-grid" aria-busy={isLoading}>
-                {isLoading && <span className="sr-only" role="status">Loading courses</span>}
-                {isLoading ? Array.from({ length: 3 }, (_, index) => <RecordedCourseSkeleton key={index} />) : isError ? (
-                  <div className="home-course-state" role="alert"><BookOpen size={24} aria-hidden="true" /><div><h3>Courses are temporarily unavailable</h3><p>Please try again in a moment.</p></div><button type="button" onClick={refetch} className="cw-button">Try again</button></div>
+                {isLoading && (
+                  <span className="sr-only" role="status">
+                    Loading courses
+                  </span>
+                )}
+                {isLoading ? (
+                  Array.from({ length: 3 }, (_, index) => (
+                    <RecordedCourseSkeleton key={index} />
+                  ))
+                ) : isError ? (
+                  <div className="home-course-state" role="alert">
+                    <BookOpen size={24} aria-hidden="true" />
+                    <div>
+                      <h3>Courses are temporarily unavailable</h3>
+                      <p>Please try again in a moment.</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={refetch}
+                      className="cw-button"
+                    >
+                      Try again
+                    </button>
+                  </div>
                 ) : !courses.length ? (
-                  <div className="home-course-state" role="status"><BookOpen size={24} aria-hidden="true" /><div><h3>New courses are on the way</h3><p>Contact our team for help finding your next learning opportunity.</p></div><Link to="/contact" className="cw-button">Contact us<ArrowRight size={15} aria-hidden="true" /></Link></div>
-                ) : courses.map(course => <RecordedCourseCard key={course.id} course={course} />)}
+                  <div className="home-course-state" role="status">
+                    <BookOpen size={24} aria-hidden="true" />
+                    <div>
+                      <h3>New courses are on the way</h3>
+                      <p>
+                        Contact our team for help finding your next learning
+                        opportunity.
+                      </p>
+                    </div>
+                    <Link to="/contact" className="cw-button">
+                      Contact us
+                      <ArrowRight size={15} aria-hidden="true" />
+                    </Link>
+                  </div>
+                ) : (
+                  courses.map((course) => (
+                    <RecordedCourseCard key={course.id} course={course} />
+                  ))
+                )}
               </div>
             )}
           </div>

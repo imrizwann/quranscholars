@@ -46,9 +46,15 @@ const RecordedCoursePlayer = lazy(
   () => import("@/pages/recorded-courses/RecordedCoursePlayer.jsx"),
 );
 const MyLearning = lazy(() => import("@/pages/account/MyLearning.jsx"));
-const Certificates = lazy(() => import("@/pages/certificates/Certificates.jsx"));
-const CertificateView = lazy(() => import("@/pages/certificates/CertificateView.jsx"));
-const VerifyCertificate = lazy(() => import("@/pages/certificates/VerifyCertificate.jsx"));
+const Certificates = lazy(
+  () => import("@/pages/certificates/Certificates.jsx"),
+);
+const CertificateView = lazy(
+  () => import("@/pages/certificates/CertificateView.jsx"),
+);
+const VerifyCertificate = lazy(
+  () => import("@/pages/certificates/VerifyCertificate.jsx"),
+);
 // Post-MVP: live classes have no API-backed scheduling or classroom access yet.
 // const LiveClasses = lazy(() => import("@/pages/live-classes/LiveClasses.jsx"));
 // const LiveClassDetails = lazy(() => import("@/pages/live-classes/LiveClassDetails.jsx"));
@@ -70,7 +76,6 @@ const InstructorStart = lazy(() =>
 );
 const WorkspaceLayout = lazy(() => import("@/layouts/WorkspaceLayout.jsx"));
 const StudentDashboard = lazy(
-
   () => import("@/pages/dashboard/StudentDashboard.jsx"),
 );
 const StudentSectionPage = lazy(
@@ -105,10 +110,14 @@ const VideoDeletionStatus = lazy(
 const PrivacyPolicy = lazy(() => import("@/pages/legal/PrivacyPolicy.jsx"));
 const LegalPolicyPage = lazy(() => import("@/pages/legal/LegalPolicyPage.jsx"));
 const AccountProfilePage = lazy(() =>
-  import("@/pages/account/AccountPages.jsx").then((m) => ({ default: m.AccountProfilePage })),
+  import("@/pages/account/AccountPages.jsx").then((m) => ({
+    default: m.AccountProfilePage,
+  })),
 );
 const AccountSettingsPage = lazy(() =>
-  import("@/pages/account/AccountPages.jsx").then((m) => ({ default: m.AccountSettingsPage })),
+  import("@/pages/account/AccountPages.jsx").then((m) => ({
+    default: m.AccountSettingsPage,
+  })),
 );
 const NotFound = lazy(() => import("@/pages/errors/NotFound.jsx"));
 
@@ -384,7 +393,10 @@ const router = createBrowserRouter([
       { path: "/privacy", element: <PrivacyPolicy /> },
       { path: "/course-policy", element: <CoursePolicy /> },
       { path: "/terms", element: <LegalPolicyPage document="terms" /> },
-      { path: "/instructor-agreement", element: <LegalPolicyPage document="instructor-agreement" /> },
+      {
+        path: "/instructor-agreement",
+        element: <LegalPolicyPage document="instructor-agreement" />,
+      },
       {
         path: "/share/courses/:slug",
         element: <CourseRouteRedirect basePath="/courses" includeSlug />,
@@ -397,7 +409,11 @@ const router = createBrowserRouter([
       {
         // Profile now lives in each workspace; this keeps old links working.
         path: "/profile",
-        element: <ProtectedRoute><AccountRedirect /></ProtectedRoute>,
+        element: (
+          <ProtectedRoute>
+            <AccountRedirect />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "/admin/profile",

@@ -5,7 +5,9 @@ import {
   Clock3,
   Download,
 } from "lucide-react";
-import FileTypeIcon, { FileTypeLabel } from "@/components/files/FileTypeIcon.jsx";
+import FileTypeIcon, {
+  FileTypeLabel,
+} from "@/components/files/FileTypeIcon.jsx";
 import { filePresentation } from "@/components/files/file-types.js";
 
 const statusClasses = {
@@ -28,29 +30,33 @@ export const StatusBadge = ({ status }) => (
 );
 
 export const ResourceCard = ({ resource, dark = false }) => {
-  const file = { name: resource.name || resource.title, contentType: resource.contentType, type: resource.type };
+  const file = {
+    name: resource.name || resource.title,
+    contentType: resource.contentType,
+    type: resource.type,
+  };
   return (
-  <article
-    className={`qs-file-surface flex min-w-0 items-center gap-3 rounded-xl border p-4 ${dark ? "qs-file-dark" : ""}`}
-    data-file-kind={filePresentation(file).kind}
-  >
-    <FileTypeIcon {...file} />
-    <div className="min-w-0 flex-1">
-      <h3 className="truncate text-sm font-black">{resource.title}</h3>
-      <p
-        className={`mt-1 text-xs font-semibold ${dark ? "text-white/50" : "text-muted-foreground"}`}
-      >
-        <FileTypeLabel {...file} /> · {resource.size}
-      </p>
-    </div>
-    <button
-      type="button"
-      className={`grid size-11 shrink-0 place-items-center rounded-lg border ${dark ? "border-white/10 text-white hover:bg-white/10" : "border-border text-primary hover:bg-surface-alt"}`}
-      aria-label={`Download ${resource.title}`}
+    <article
+      className={`qs-file-surface flex min-w-0 items-center gap-3 rounded-xl border p-4 ${dark ? "qs-file-dark" : ""}`}
+      data-file-kind={filePresentation(file).kind}
     >
-      <Download className="size-4" />
-    </button>
-  </article>
+      <FileTypeIcon {...file} />
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate text-sm font-black">{resource.title}</h3>
+        <p
+          className={`mt-1 text-xs font-semibold ${dark ? "text-white/50" : "text-muted-foreground"}`}
+        >
+          <FileTypeLabel {...file} /> · {resource.size}
+        </p>
+      </div>
+      <button
+        type="button"
+        className={`grid size-11 shrink-0 place-items-center rounded-lg border ${dark ? "border-white/10 text-white hover:bg-white/10" : "border-border text-primary hover:bg-surface-alt"}`}
+        aria-label={`Download ${resource.title}`}
+      >
+        <Download className="size-4" />
+      </button>
+    </article>
   );
 };
 

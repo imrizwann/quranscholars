@@ -33,7 +33,15 @@ function publicUrl(name, value, { originOnly = false, realtime = false } = {}) {
 }
 
 export function validatePublicEnvironment(env) {
-  if (env.VITE_GOOGLE_CLIENT_ID && !/^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(env.VITE_GOOGLE_CLIENT_ID.trim())) throw new Error("VITE_GOOGLE_CLIENT_ID must be a Google Web application client ID, not a client secret");
+  if (
+    env.VITE_GOOGLE_CLIENT_ID &&
+    !/^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(
+      env.VITE_GOOGLE_CLIENT_ID.trim(),
+    )
+  )
+    throw new Error(
+      "VITE_GOOGLE_CLIENT_ID must be a Google Web application client ID, not a client secret",
+    );
   console.log("VALIDATOR DEBUG", {
     apiUrlAllowed: publicNames.has("VITE_API_URL"),
     publicNames: [...publicNames],
@@ -77,8 +85,12 @@ export function validatePublicEnvironment(env) {
   }
   if (
     env.VITE_HOME_HERO_LAYOUT &&
-    !["current", "video", "path", "editorial"].includes(env.VITE_HOME_HERO_LAYOUT)
+    !["current", "video", "path", "editorial"].includes(
+      env.VITE_HOME_HERO_LAYOUT,
+    )
   ) {
-    throw new Error("VITE_HOME_HERO_LAYOUT must be current, video, path or editorial");
+    throw new Error(
+      "VITE_HOME_HERO_LAYOUT must be current, video, path or editorial",
+    );
   }
 }

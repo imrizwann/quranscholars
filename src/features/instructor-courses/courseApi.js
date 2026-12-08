@@ -30,9 +30,7 @@ export function videoMetadata(file) {
       file.type !== contentType &&
       file.type !== "application/octet-stream")
   )
-    throw userFacingError(
-      "Please choose an MP4, MOV, WebM or MKV video.",
-    );
+    throw userFacingError("Please choose an MP4, MOV, WebM or MKV video.");
   if (
     file.name.length > 255 ||
     /[/\\]/.test(file.name) ||
@@ -89,7 +87,9 @@ export function uploadVideoFile(
         ),
       );
     xhr.ontimeout = () =>
-      finish(userFacingError("Upload timed out. Choose the file and upload again."));
+      finish(
+        userFacingError("Upload timed out. Choose the file and upload again."),
+      );
     xhr.onabort = () =>
       finish(
         Object.assign(
@@ -101,7 +101,9 @@ export function uploadVideoFile(
       );
     if (signal?.aborted) {
       finish(
-        Object.assign(userFacingError("Upload cancelled."), { name: "AbortError" }),
+        Object.assign(userFacingError("Upload cancelled."), {
+          name: "AbortError",
+        }),
       );
       return;
     }

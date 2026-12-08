@@ -1,18 +1,26 @@
-
 const SeekingKnowledgeReadMore = ({ readMoreToggle, setReadMoreToggle }) => {
   return (
     <>
       <div>
-      <div onClick={() => setReadMoreToggle(!readMoreToggle)}>
-        <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" /></svg>
-      </div>
+        <div onClick={() => setReadMoreToggle(!readMoreToggle)}>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            height="24"
+            viewBox="0 -960 960 960"
+            width="24"
+          >
+            <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" />
+          </svg>
+        </div>
         <div>
           <h1>The Obligation of Seeking Knowledge in Islam</h1>
           <p>
             In Islam, the pursuit of knowledge stands as a fundamental duty and
             an honored endeavor for every Muslim. The Prophet Muhammad (peace be
             upon him) unequivocally stated,{" "}
-            <strong>&quot;Seeking knowledge is a duty upon every Muslim.&quot;</strong>{" "}
+            <strong>
+              &quot;Seeking knowledge is a duty upon every Muslim.&quot;
+            </strong>{" "}
             This Hadith underscores the obligatory nature of acquiring
             knowledge, encompassing both religious understanding and worldly
             education.
@@ -21,8 +29,10 @@ const SeekingKnowledgeReadMore = ({ readMoreToggle, setReadMoreToggle }) => {
             The Quran echoes this sentiment, urging believers to seek
             enlightenment through learning. In Surah Taha, verse 114, it is
             mentioned,{" "}
-            <strong>&quot;And say: My Lord, increase me in knowledge.&quot;</strong> This
-            divine encouragement emphasizes the significance of seeking
+            <strong>
+              &quot;And say: My Lord, increase me in knowledge.&quot;
+            </strong>{" "}
+            This divine encouragement emphasizes the significance of seeking
             knowledge and beseeching God for its augmentation.
           </p>
           <p>
@@ -51,8 +61,8 @@ const SeekingKnowledgeReadMore = ({ readMoreToggle, setReadMoreToggle }) => {
           </p>
         </div>
       </div>
-    </>);
-
+    </>
+  );
 };
 
 export default SeekingKnowledgeReadMore;

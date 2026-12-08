@@ -27,7 +27,11 @@ function Breadcrumb({ trail }) {
       {trail.map(({ to, label }) => (
         <span key={label} className="start-breadcrumb-item">
           <ChevronRight size={14} aria-hidden="true" />
-          {to ? <Link to={to}>{label}</Link> : <span aria-current="page">{label}</span>}
+          {to ? (
+            <Link to={to}>{label}</Link>
+          ) : (
+            <span aria-current="page">{label}</span>
+          )}
         </span>
       ))}
     </nav>
@@ -49,20 +53,29 @@ export default function GetStarted() {
       key: "learn",
       eyebrow: "For learners",
       title: "I want to learn",
-      description: "Find a course, preview its lessons and teacher, and enroll when you are ready.",
+      description:
+        "Find a course, preview its lessons and teacher, and enroll when you are ready.",
       icon: BookOpenCheck,
       points: [
         "Preview every course before you enroll",
         "Learn through short, structured video lessons",
         "Your courses and progress stay in My learning",
       ],
-      primary: user ? { to: "/dashboard/learning", label: "Open My learning" } : { to: "/courses", label: "Explore courses" },
-      secondary: user ? { to: "/courses", label: "Explore courses" } : { to: "/register", label: "Create a free account" },
+      primary: user
+        ? { to: "/dashboard/learning", label: "Open My learning" }
+        : { to: "/courses", label: "Explore courses" },
+      secondary: user
+        ? { to: "/courses", label: "Explore courses" }
+        : { to: "/register", label: "Create a free account" },
     },
     {
       key: "teach",
       eyebrow: admin ? "For administrators" : "For teachers",
-      title: admin ? "Support our instructors" : instructor ? "Continue teaching" : "I want to teach",
+      title: admin
+        ? "Support our instructors"
+        : instructor
+          ? "Continue teaching"
+          : "I want to teach",
       description: admin
         ? "Review teaching applications and supporting qualifications."
         : instructor
@@ -70,8 +83,16 @@ export default function GetStarted() {
           : "Apply with your teaching background and qualifications, then create courses after approval.",
       icon: Presentation,
       points: admin
-        ? ["Review instructor applications", "Access certificates securely", "Approve eligible instructors"]
-        : ["One account for learning and teaching", "A clear application and review process", "Build courses with lessons, resources and quizzes"],
+        ? [
+            "Review instructor applications",
+            "Access certificates securely",
+            "Approve eligible instructors",
+          ]
+        : [
+            "One account for learning and teaching",
+            "A clear application and review process",
+            "Build courses with lessons, resources and quizzes",
+          ],
       primary: admin
         ? { to: "/admin/instructor-applications", label: "Review applications" }
         : instructor
@@ -81,9 +102,21 @@ export default function GetStarted() {
   ];
 
   const learnerSteps = [
-    { icon: UserRoundPlus, title: "Create a free account", text: "Sign up in a minute. Your account is free; you only pay for the courses you choose." },
-    { icon: BookOpen, title: "Choose your course", text: "Read the outline, meet your teacher and watch the preview." },
-    { icon: MonitorPlay, title: "Learn at your own pace", text: "Watch short lessons. Your progress is saved on every device." },
+    {
+      icon: UserRoundPlus,
+      title: "Create a free account",
+      text: "Sign up in a minute. Your account is free; you only pay for the courses you choose.",
+    },
+    {
+      icon: BookOpen,
+      title: "Choose your course",
+      text: "Read the outline, meet your teacher and watch the preview.",
+    },
+    {
+      icon: MonitorPlay,
+      title: "Learn at your own pace",
+      text: "Watch short lessons. Your progress is saved on every device.",
+    },
   ];
 
   return (
@@ -92,44 +125,89 @@ export default function GetStarted() {
         <span className="start-hero-pattern" aria-hidden="true" />
         <div className="start-shell">
           <Breadcrumb trail={[{ label: "Get started" }]} />
-          <h1 id="start-title">{firstName ? `Welcome back, ${firstName}.` : "How would you like to start?"}</h1>
-          <p className="start-lead">Learn something new, or share what you know with others. One DarsLearn account works for both.</p>
+          <h1 id="start-title">
+            {firstName
+              ? `Welcome back, ${firstName}.`
+              : "How would you like to start?"}
+          </h1>
+          <p className="start-lead">
+            Learn something new, or share what you know with others. One
+            DarsLearn account works for both.
+          </p>
         </div>
       </section>
 
       <section className="start-section" aria-label="Choose how to start">
         <div className="start-shell start-paths">
-          {paths.map(({ key, eyebrow, title, description, icon: Icon, points, primary, secondary }) => (
-            <article key={key} className="start-path" data-path={key}>
-              <div className="start-path-head">
-                <span className="start-path-icon"><Icon size={24} aria-hidden="true" /></span>
-                <p className="start-eyebrow">{eyebrow}</p>
-              </div>
-              <h2>{title}</h2>
-              <p className="start-path-text">{description}</p>
-              <ul className="start-points">
-                {points.map((point) => <li key={point}><Check size={16} strokeWidth={2.5} aria-hidden="true" />{point}</li>)}
-              </ul>
-              <div className="start-actions">
-                <Link to={primary.to} className="start-btn start-btn--primary">{primary.label}<ArrowRight size={16} aria-hidden="true" /></Link>
-                {secondary && <Link to={secondary.to} className="start-btn">{secondary.label}</Link>}
-              </div>
-            </article>
-          ))}
+          {paths.map(
+            ({
+              key,
+              eyebrow,
+              title,
+              description,
+              icon: Icon,
+              points,
+              primary,
+              secondary,
+            }) => (
+              <article key={key} className="start-path" data-path={key}>
+                <div className="start-path-head">
+                  <span className="start-path-icon">
+                    <Icon size={24} aria-hidden="true" />
+                  </span>
+                  <p className="start-eyebrow">{eyebrow}</p>
+                </div>
+                <h2>{title}</h2>
+                <p className="start-path-text">{description}</p>
+                <ul className="start-points">
+                  {points.map((point) => (
+                    <li key={point}>
+                      <Check size={16} strokeWidth={2.5} aria-hidden="true" />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+                <div className="start-actions">
+                  <Link
+                    to={primary.to}
+                    className="start-btn start-btn--primary"
+                  >
+                    {primary.label}
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                  {secondary && (
+                    <Link to={secondary.to} className="start-btn">
+                      {secondary.label}
+                    </Link>
+                  )}
+                </div>
+              </article>
+            ),
+          )}
         </div>
       </section>
 
       {!user && (
-        <section className="start-section start-section--soft" aria-labelledby="start-how-title">
+        <section
+          className="start-section start-section--soft"
+          aria-labelledby="start-how-title"
+        >
           <div className="start-shell">
             <p className="start-eyebrow">New here?</p>
-            <h2 id="start-how-title" className="start-section-title">How learning on DarsLearn works</h2>
+            <h2 id="start-how-title" className="start-section-title">
+              How learning on DarsLearn works
+            </h2>
             <ol className="start-steps">
               {learnerSteps.map(({ icon: Icon, title, text }, index) => (
                 <li key={title}>
-                  <span className="start-step-number" aria-hidden="true">{index + 1}</span>
+                  <span className="start-step-number" aria-hidden="true">
+                    {index + 1}
+                  </span>
                   <div>
-                    <h3><Icon size={18} aria-hidden="true" />{title}</h3>
+                    <h3>
+                      <Icon size={18} aria-hidden="true" />
+                      {title}
+                    </h3>
                     <p>{text}</p>
                   </div>
                 </li>
@@ -162,19 +240,23 @@ const statusBadges = {
 const teacherQuestions = [
   {
     question: "Who can apply to teach?",
-    answer: "Anyone with a DarsLearn account who has experience teaching their subject and at least one certificate that supports it.",
+    answer:
+      "Anyone with a DarsLearn account who has experience teaching their subject and at least one certificate that supports it.",
   },
   {
     question: "How do I get paid?",
-    answer: "You set the price of your course. Your dashboard shows your sales and earnings, and payouts are made monthly by bank transfer.",
+    answer:
+      "You set the price of your course. Your dashboard shows your sales and earnings, and payouts are made monthly by bank transfer.",
   },
   {
     question: "Which subjects are you looking for?",
-    answer: "We are starting with Quran recitation and preparing courses in computer science, English, mathematics and science.",
+    answer:
+      "We are starting with Quran recitation and preparing courses in computer science, English, mathematics and science.",
   },
   {
     question: "Can I keep learning while I apply?",
-    answer: "Yes. You use the same account for learning and teaching, so your courses and progress stay where they are.",
+    answer:
+      "Yes. You use the same account for learning and teaching, so your courses and progress stay where they are.",
   },
 ];
 
@@ -266,18 +348,45 @@ export function InstructorStart() {
       to: "/contact",
     };
 
-  const badge = !instructor && !admin && application ? statusBadges[application.status] : null;
+  const badge =
+    !instructor && !admin && application
+      ? statusBadges[application.status]
+      : null;
 
   const steps = instructor
     ? [
-        { title: "Create your course", text: "Set the course details, outcomes, and pricing.", icon: Presentation },
-        { title: "Build your lessons", text: "Add sections, lessons, and prepared course videos.", icon: BookOpenCheck },
-        { title: "Review and publish", text: "Complete the course readiness checks before publishing.", icon: FileCheck2 },
+        {
+          title: "Create your course",
+          text: "Set the course details, outcomes, and pricing.",
+          icon: Presentation,
+        },
+        {
+          title: "Build your lessons",
+          text: "Add sections, lessons, and prepared course videos.",
+          icon: BookOpenCheck,
+        },
+        {
+          title: "Review and publish",
+          text: "Complete the course readiness checks before publishing.",
+          icon: FileCheck2,
+        },
       ]
     : [
-        { title: "Apply", text: "Share your subjects, experience, teaching languages and a short bio, with 1 to 3 certificates (PDF, JPG, PNG or WebP, up to 5 MB each). Documents are stored privately.", icon: Presentation },
-        { title: "Get reviewed", text: "Our team reviews your application. If changes are needed, you will get feedback and can submit again.", icon: ShieldCheck },
-        { title: "Build and publish", text: "Once approved, create your course with lessons, resources and quizzes, set your price and publish.", icon: FileCheck2 },
+        {
+          title: "Apply",
+          text: "Share your subjects, experience, teaching languages and a short bio, with 1 to 3 certificates (PDF, JPG, PNG or WebP, up to 5 MB each). Documents are stored privately.",
+          icon: Presentation,
+        },
+        {
+          title: "Get reviewed",
+          text: "Our team reviews your application. If changes are needed, you will get feedback and can submit again.",
+          icon: ShieldCheck,
+        },
+        {
+          title: "Build and publish",
+          text: "Once approved, create your course with lessons, resources and quizzes, set your price and publish.",
+          icon: FileCheck2,
+        },
       ];
 
   return (
@@ -285,8 +394,15 @@ export function InstructorStart() {
       <section className="start-hero" aria-labelledby="teach-title">
         <span className="start-hero-pattern" aria-hidden="true" />
         <div className="start-shell">
-          <Breadcrumb trail={[{ to: "/get-started", label: "Get started" }, { label: "Teaching" }]} />
-          <p className="start-eyebrow start-eyebrow--hero">Teaching on DarsLearn</p>
+          <Breadcrumb
+            trail={[
+              { to: "/get-started", label: "Get started" },
+              { label: "Teaching" },
+            ]}
+          />
+          <p className="start-eyebrow start-eyebrow--hero">
+            Teaching on DarsLearn
+          </p>
           <h1 id="teach-title">
             {instructor
               ? "Bring your next course to life."
@@ -302,32 +418,65 @@ export function InstructorStart() {
         </div>
       </section>
 
-      <section className="start-section start-section--tight" aria-labelledby="teaching-entry-title">
+      <section
+        className="start-section start-section--tight"
+        aria-labelledby="teaching-entry-title"
+      >
         <div className="start-shell">
           <div className="start-status" data-tone={badge?.tone}>
             <div className="start-status-copy">
-              {badge && <span className="start-badge" data-tone={badge.tone}>{badge.label}</span>}
+              {badge && (
+                <span className="start-badge" data-tone={badge.tone}>
+                  {badge.label}
+                </span>
+              )}
               <h2 id="teaching-entry-title">{entry.title}</h2>
               <p>{entry.text}</p>
             </div>
             <div className="start-actions start-actions--status">
               {eligible && query.isLoading ? (
-                <LoadingState variant="inline" label="Checking your application" />
+                <LoadingState
+                  variant="inline"
+                  label="Checking your application"
+                />
               ) : (
-                <Link to={entry.to} state={entry.state} className="start-btn start-btn--primary">
-                  {entry.label}<ArrowRight size={16} aria-hidden="true" />
+                <Link
+                  to={entry.to}
+                  state={entry.state}
+                  className="start-btn start-btn--primary"
+                >
+                  {entry.label}
+                  <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               )}
               {!user ? (
-                <Link to="/login" state={applicationReturn} className="start-btn">Log in</Link>
+                <Link
+                  to="/login"
+                  state={applicationReturn}
+                  className="start-btn"
+                >
+                  Log in
+                </Link>
               ) : (
-                <Link to="/dashboard/learning" className="start-btn">My learning</Link>
+                <Link to="/dashboard/learning" className="start-btn">
+                  My learning
+                </Link>
               )}
             </div>
             {query.isError && (
               <div className="start-error" role="alert">
-                <p>{userMessage(query.error, "We could not check your application. Please try again.")}</p>
-                <button type="button" className="start-btn" disabled={query.isFetching} onClick={query.refetch}>
+                <p>
+                  {userMessage(
+                    query.error,
+                    "We could not check your application. Please try again.",
+                  )}
+                </p>
+                <button
+                  type="button"
+                  className="start-btn"
+                  disabled={query.isFetching}
+                  onClick={query.refetch}
+                >
                   {query.isFetching ? "Checking..." : "Try again"}
                 </button>
               </div>
@@ -337,16 +486,30 @@ export function InstructorStart() {
       </section>
 
       {!admin && (
-        <section className="start-section start-section--tight" aria-labelledby="teach-steps-title">
+        <section
+          className="start-section start-section--tight"
+          aria-labelledby="teach-steps-title"
+        >
           <div className="start-shell">
-            <p className="start-eyebrow">{instructor ? "Your next steps" : "How it works"}</p>
-            <h2 id="teach-steps-title" className="start-section-title">{instructor ? "From idea to published course" : "Three steps to teaching"}</h2>
+            <p className="start-eyebrow">
+              {instructor ? "Your next steps" : "How it works"}
+            </p>
+            <h2 id="teach-steps-title" className="start-section-title">
+              {instructor
+                ? "From idea to published course"
+                : "Three steps to teaching"}
+            </h2>
             <ol className="start-steps start-steps--cards">
               {steps.map(({ title, text, icon: Icon }, index) => (
                 <li key={title}>
-                  <span className="start-step-number" aria-hidden="true">{index + 1}</span>
+                  <span className="start-step-number" aria-hidden="true">
+                    {index + 1}
+                  </span>
                   <div>
-                    <h3><Icon size={18} aria-hidden="true" />{title}</h3>
+                    <h3>
+                      <Icon size={18} aria-hidden="true" />
+                      {title}
+                    </h3>
                     <p>{text}</p>
                   </div>
                 </li>
@@ -357,17 +520,28 @@ export function InstructorStart() {
       )}
 
       {!admin && !instructor && (
-        <section className="start-section start-section--soft" aria-labelledby="teach-faq-title">
+        <section
+          className="start-section start-section--soft"
+          aria-labelledby="teach-faq-title"
+        >
           <div className="start-shell start-faq-grid">
             <div>
               <p className="start-eyebrow">Questions</p>
-              <h2 id="teach-faq-title" className="start-section-title">Common questions</h2>
-              <p className="start-faq-intro">Something else? <Link to="/contact">Contact our team</Link> and choose “Teaching on DarsLearn”.</p>
+              <h2 id="teach-faq-title" className="start-section-title">
+                Common questions
+              </h2>
+              <p className="start-faq-intro">
+                Something else? <Link to="/contact">Contact our team</Link> and
+                choose “Teaching on DarsLearn”.
+              </p>
             </div>
             <div className="start-faq">
               {teacherQuestions.map(({ question, answer }) => (
                 <details key={question}>
-                  <summary>{question}<ChevronDown size={18} aria-hidden="true" /></summary>
+                  <summary>
+                    {question}
+                    <ChevronDown size={18} aria-hidden="true" />
+                  </summary>
                   <p>{answer}</p>
                 </details>
               ))}

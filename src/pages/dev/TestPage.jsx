@@ -37,15 +37,13 @@ const TestPage = () => {
                 dolorum aut quasi. Distinctio nam ad molestiae excepturi minima
                 dolorem laborum.
               </p>
-              <button>
-                Submit
-              </button>
+              <button>Submit</button>
             </div>
           </div>
         </div>
       </div>
-    </>);
-
+    </>
+  );
 };
 
 export default TestPage;

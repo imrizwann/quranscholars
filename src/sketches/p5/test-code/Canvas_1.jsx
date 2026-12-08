@@ -19,7 +19,7 @@ const Canvas_1 = ({ dimensions }) => {
             p.random(width),
             p.random(height),
             p.random(100),
-            p.random(200)
+            p.random(200),
           );
         }
       };

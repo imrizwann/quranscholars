@@ -67,4 +67,3 @@ export const {
 } = adminAdmissionApis;
 
 export default adminAdmissionApis;
-

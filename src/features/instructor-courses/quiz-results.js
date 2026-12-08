@@ -16,7 +16,12 @@ export function questionWarning(question) {
   const correct = question.options[question.correctOption]?.firstTry ?? 0;
   let option = -1;
   question.options.forEach((item, index) => {
-    if (index !== question.correctOption && item.firstTry > correct && (option < 0 || item.firstTry > question.options[option].firstTry)) option = index;
+    if (
+      index !== question.correctOption &&
+      item.firstTry > correct &&
+      (option < 0 || item.firstTry > question.options[option].firstTry)
+    )
+      option = index;
   });
   if (option >= 0) return { kind: "answer", option };
   return question.firstTryPercent < 50 ? { kind: "low" } : null;
@@ -25,6 +30,9 @@ export function questionWarning(question) {
 // "hardest" puts the lowest first-attempt score first; questions without answers go last.
 export function orderQuestions(questions, order) {
   if (order !== "hardest") return questions;
-  const score = question => question.answered ? question.firstTryPercent : Infinity;
-  return [...questions].sort((a, b) => score(a) - score(b) || a.number - b.number);
+  const score = (question) =>
+    question.answered ? question.firstTryPercent : Infinity;
+  return [...questions].sort(
+    (a, b) => score(a) - score(b) || a.number - b.number,
+  );
 }

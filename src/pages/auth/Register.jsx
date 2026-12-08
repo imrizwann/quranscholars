@@ -1,5 +1,8 @@
 import { useRef, useState } from "react";
-import { firstInvalidField, registerFieldErrors } from "@/features/auth/auth-form-validation.js";
+import {
+  firstInvalidField,
+  registerFieldErrors,
+} from "@/features/auth/auth-form-validation.js";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AlertCircle } from "lucide-react";
 import { useRegisterMutation } from "@/services/api/user/userAuthApis.js";
@@ -16,7 +19,12 @@ export default function Register() {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
   // Typing in a field clears its own error.
-  const edit = (key, setValue) => (event) => { setValue(event.target.value); setFieldErrors((previous) => (previous[key] ? { ...previous, [key]: "" } : previous)); };
+  const edit = (key, setValue) => (event) => {
+    setValue(event.target.value);
+    setFieldErrors((previous) =>
+      previous[key] ? { ...previous, [key]: "" } : previous,
+    );
+  };
   const [isLoading, setIsLoading] = useState(false);
   const pending = useRef(false);
   const [register] = useRegisterMutation();
@@ -32,7 +40,11 @@ export default function Register() {
     const problems = registerFieldErrors({ name, email, password });
     const first = firstInvalidField(problems, ["name", "email", "password"]);
     setFieldErrors(problems);
-    if (first) { setError(""); document.getElementById(`register-${first}`)?.focus(); return; }
+    if (first) {
+      setError("");
+      document.getElementById(`register-${first}`)?.focus();
+      return;
+    }
     pending.current = true;
     setIsLoading(true);
     setError("");
@@ -72,8 +84,10 @@ export default function Register() {
         // Plain illustration beside the form (no brand panel).
         plain: true,
         title: "A new chapter starts here.",
-        description: "Find a course that interests you and learn at your own pace.",
-        source: "https://www.vecteezy.com/vector-art/10837960-young-muslim-woman-in-hijab-smiling-and-pointing-finger-to-the-side-vector-illustration-free-download",
+        description:
+          "Find a course that interests you and learn at your own pace.",
+        source:
+          "https://www.vecteezy.com/vector-art/10837960-young-muslim-woman-in-hijab-smiling-and-pointing-finger-to-the-side-vector-illustration-free-download",
       }}
       title="Create your account"
       description="Learn at your pace or apply to teach. Start with one account."
@@ -100,7 +114,11 @@ export default function Register() {
           {error}
         </p>
       )}
-      <GoogleSignIn disabled={isLoading} onBusyChange={setIsLoading} returnTo={returnTo} />
+      <GoogleSignIn
+        disabled={isLoading}
+        onBusyChange={setIsLoading}
+        returnTo={returnTo}
+      />
       <form
         onSubmit={submit}
         noValidate
@@ -167,9 +185,9 @@ export default function Register() {
       </form>
       {/* Creating an account by either method means accepting the Terms. */}
       <p className="auth-privacy-note">
-        Your account is free. By creating an account or continuing with Google, you agree to our{" "}
-        <Link to="/terms">Terms and conditions</Link> and confirm you have read our{" "}
-        <Link to="/privacy">Privacy policy</Link>.
+        Your account is free. By creating an account or continuing with Google,
+        you agree to our <Link to="/terms">Terms and conditions</Link> and
+        confirm you have read our <Link to="/privacy">Privacy policy</Link>.
       </p>
     </AuthPage>
   );

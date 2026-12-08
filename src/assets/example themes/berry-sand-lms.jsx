@@ -114,25 +114,96 @@ const STATS = [
 ];
 
 const COURSES = [
-  { title: "Applied Supply Chain Analytics", instructors: ["JH", "SK"], status: { label: "On track", tone: "success" }, tag: "Core", progress: 68, due: "Due Thu" },
-  { title: "Negotiation Fundamentals", instructors: ["AL"], status: { label: "Falling behind", tone: "warning" }, tag: "Elective", progress: 31, due: "Due Tue" },
-  { title: "Workplace Safety Recertification", instructors: ["RT"], status: { label: "Overdue", tone: "danger" }, tag: "Required", progress: 12, due: "Overdue" },
+  {
+    title: "Applied Supply Chain Analytics",
+    instructors: ["JH", "SK"],
+    status: { label: "On track", tone: "success" },
+    tag: "Core",
+    progress: 68,
+    due: "Due Thu",
+  },
+  {
+    title: "Negotiation Fundamentals",
+    instructors: ["AL"],
+    status: { label: "Falling behind", tone: "warning" },
+    tag: "Elective",
+    progress: 31,
+    due: "Due Tue",
+  },
+  {
+    title: "Workplace Safety Recertification",
+    instructors: ["RT"],
+    status: { label: "Overdue", tone: "danger" },
+    tag: "Required",
+    progress: 12,
+    due: "Overdue",
+  },
 ];
 
 const ALL_ASSIGNMENTS = [
-  { name: "Vendor risk case study", course: "Supply Chain Analytics", due: "Thu, Sep 4", status: { label: "On track", tone: "success" } },
-  { name: "Negotiation roleplay reflection", course: "Negotiation Fundamentals", due: "Tue, Sep 2", status: { label: "Falling behind", tone: "warning" } },
-  { name: "Safety recertification exam", course: "Workplace Safety", due: "Overdue", status: { label: "Overdue", tone: "danger" } },
-  { name: "Inventory forecast worksheet", course: "Supply Chain Analytics", due: "Fri, Sep 5", status: { label: "On track", tone: "success" } },
-  { name: "BATNA planning exercise", course: "Negotiation Fundamentals", due: "Mon, Sep 8", status: { label: "On track", tone: "success" } },
-  { name: "PPE compliance quiz", course: "Workplace Safety", due: "Wed, Sep 10", status: { label: "On track", tone: "success" } },
-  { name: "Supplier scorecard review", course: "Supply Chain Analytics", due: "Fri, Sep 12", status: { label: "On track", tone: "success" } },
+  {
+    name: "Vendor risk case study",
+    course: "Supply Chain Analytics",
+    due: "Thu, Sep 4",
+    status: { label: "On track", tone: "success" },
+  },
+  {
+    name: "Negotiation roleplay reflection",
+    course: "Negotiation Fundamentals",
+    due: "Tue, Sep 2",
+    status: { label: "Falling behind", tone: "warning" },
+  },
+  {
+    name: "Safety recertification exam",
+    course: "Workplace Safety",
+    due: "Overdue",
+    status: { label: "Overdue", tone: "danger" },
+  },
+  {
+    name: "Inventory forecast worksheet",
+    course: "Supply Chain Analytics",
+    due: "Fri, Sep 5",
+    status: { label: "On track", tone: "success" },
+  },
+  {
+    name: "BATNA planning exercise",
+    course: "Negotiation Fundamentals",
+    due: "Mon, Sep 8",
+    status: { label: "On track", tone: "success" },
+  },
+  {
+    name: "PPE compliance quiz",
+    course: "Workplace Safety",
+    due: "Wed, Sep 10",
+    status: { label: "On track", tone: "success" },
+  },
+  {
+    name: "Supplier scorecard review",
+    course: "Supply Chain Analytics",
+    due: "Fri, Sep 12",
+    status: { label: "On track", tone: "success" },
+  },
 ];
 
 const NOTIFICATIONS = [
-  { icon: CheckCircle2, tone: "success", title: "Quiz graded - Applied Supply Chain Analytics", meta: "2 hours ago" },
-  { icon: AlertTriangle, tone: "warning", title: "Negotiation Fundamentals module due tomorrow", meta: "Yesterday" },
-  { icon: Star, tone: "accent", title: 'You earned the "12-day streak" badge', meta: "3 days ago" },
+  {
+    icon: CheckCircle2,
+    tone: "success",
+    title: "Quiz graded - Applied Supply Chain Analytics",
+    meta: "2 hours ago",
+  },
+  {
+    icon: AlertTriangle,
+    tone: "warning",
+    title: "Negotiation Fundamentals module due tomorrow",
+    meta: "Yesterday",
+  },
+  {
+    icon: Star,
+    tone: "accent",
+    title: 'You earned the "12-day streak" badge',
+    meta: "3 days ago",
+  },
 ];
 
 const PAGE_SIZE = 3;
@@ -167,7 +238,12 @@ function StatCard({ stat, loading }) {
 }
 
 function CourseCard({ course, menuOpen, onToggleMenu }) {
-  const progressTone = course.status.tone === "danger" ? "secondary" : course.status.tone === "warning" ? "accent" : "primary";
+  const progressTone =
+    course.status.tone === "danger"
+      ? "secondary"
+      : course.status.tone === "warning"
+        ? "accent"
+        : "primary";
   return (
     <div className="course-card">
       <div className="course-banner">
@@ -180,7 +256,9 @@ function CourseCard({ course, menuOpen, onToggleMenu }) {
             <div className="dropdown course-dropdown">
               <button className="dropdown-item">Open course</button>
               <button className="dropdown-item">Bookmark</button>
-              <button className="dropdown-item dropdown-item-danger">Unenroll</button>
+              <button className="dropdown-item dropdown-item-danger">
+                Unenroll
+              </button>
             </div>
           )}
         </div>
@@ -190,17 +268,28 @@ function CourseCard({ course, menuOpen, onToggleMenu }) {
         <div className="course-instructors">
           <div className="avatar-stack">
             {course.instructors.map((i, idx) => (
-              <div className="mini-avatar" key={idx}>{i}</div>
+              <div className="mini-avatar" key={idx}>
+                {i}
+              </div>
             ))}
           </div>
-          <span>{course.instructors.length} instructor{course.instructors.length > 1 ? "s" : ""}</span>
+          <span>
+            {course.instructors.length} instructor
+            {course.instructors.length > 1 ? "s" : ""}
+          </span>
         </div>
         <div className="tag-row">
           <Pill tone={course.status.tone}>{course.status.label}</Pill>
           <Pill tone="accent">{course.tag}</Pill>
         </div>
         <div className="progress-track">
-          <div className="progress-fill" style={{ width: course.progress + "%", background: `var(--${progressTone})` }} />
+          <div
+            className="progress-fill"
+            style={{
+              width: course.progress + "%",
+              background: `var(--${progressTone})`,
+            }}
+          />
         </div>
         <div className="course-footer">
           <span>{course.progress}% complete</span>
@@ -214,17 +303,29 @@ function CourseCard({ course, menuOpen, onToggleMenu }) {
 function Pagination({ page, totalPages, onChange }) {
   return (
     <div className="pagination">
-      <button className="page-btn" disabled={page === 1} onClick={() => onChange(page - 1)}>
+      <button
+        className="page-btn"
+        disabled={page === 1}
+        onClick={() => onChange(page - 1)}
+      >
         <ChevronLeft size={14} /> Prev
       </button>
       <div className="page-numbers">
         {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-          <button key={n} className={`page-num ${n === page ? "active" : ""}`} onClick={() => onChange(n)}>
+          <button
+            key={n}
+            className={`page-num ${n === page ? "active" : ""}`}
+            onClick={() => onChange(n)}
+          >
             {n}
           </button>
         ))}
       </div>
-      <button className="page-btn" disabled={page === totalPages} onClick={() => onChange(page + 1)}>
+      <button
+        className="page-btn"
+        disabled={page === totalPages}
+        onClick={() => onChange(page + 1)}
+      >
         Next <ChevronRight size={14} />
       </button>
     </div>
@@ -233,12 +334,20 @@ function Pagination({ page, totalPages, onChange }) {
 
 function AssignmentsTable({ page, onPageChange }) {
   const totalPages = Math.ceil(ALL_ASSIGNMENTS.length / PAGE_SIZE);
-  const pageItems = ALL_ASSIGNMENTS.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pageItems = ALL_ASSIGNMENTS.slice(
+    (page - 1) * PAGE_SIZE,
+    page * PAGE_SIZE,
+  );
   return (
     <div className="panel">
       <table>
         <thead>
-          <tr><th>Assignment</th><th>Course</th><th>Due</th><th>Status</th></tr>
+          <tr>
+            <th>Assignment</th>
+            <th>Course</th>
+            <th>Due</th>
+            <th>Status</th>
+          </tr>
         </thead>
         <tbody>
           {pageItems.map((a, i) => (
@@ -246,13 +355,19 @@ function AssignmentsTable({ page, onPageChange }) {
               <td>{a.name}</td>
               <td>{a.course}</td>
               <td>{a.due}</td>
-              <td><Pill tone={a.status.tone}>{a.status.label}</Pill></td>
+              <td>
+                <Pill tone={a.status.tone}>{a.status.label}</Pill>
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
       <div className="pagination-wrap">
-        <Pagination page={page} totalPages={totalPages} onChange={onPageChange} />
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          onChange={onPageChange}
+        />
       </div>
     </div>
   );
@@ -272,7 +387,9 @@ function NotificationBell({ open, onToggle }) {
             const Icon = n.icon;
             return (
               <div className="dropdown-notif" key={i}>
-                <div className={`toast-icon toast-${n.tone}`}><Icon size={13} /></div>
+                <div className={`toast-icon toast-${n.tone}`}>
+                  <Icon size={13} />
+                </div>
                 <div>
                   <p className="toast-title">{n.title}</p>
                   <p className="toast-meta">{n.meta}</p>
@@ -293,15 +410,26 @@ function Modal({ open, onClose, onConfirm }) {
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
           <p className="modal-title">Report an issue</p>
-          <button className="icon-btn-plain" onClick={onClose}><X size={16} /></button>
+          <button className="icon-btn-plain" onClick={onClose}>
+            <X size={16} />
+          </button>
         </div>
         <p className="modal-body">
-          Let us know what went wrong with this course. Our team typically responds within one business day.
+          Let us know what went wrong with this course. Our team typically
+          responds within one business day.
         </p>
-        <textarea className="modal-textarea" placeholder="Describe the issue…" rows={4} />
+        <textarea
+          className="modal-textarea"
+          placeholder="Describe the issue…"
+          rows={4}
+        />
         <div className="modal-actions">
-          <button className="btn btn-secondary" onClick={onClose}>Cancel</button>
-          <button className="btn btn-danger-solid" onClick={onConfirm}>Submit report</button>
+          <button className="btn btn-secondary" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="btn btn-danger-solid" onClick={onConfirm}>
+            Submit report
+          </button>
         </div>
       </div>
     </div>
@@ -312,7 +440,9 @@ function Toast({ item }) {
   const Icon = item.icon;
   return (
     <div className="toast">
-      <div className={`toast-icon toast-${item.tone}`}><Icon size={15} /></div>
+      <div className={`toast-icon toast-${item.tone}`}>
+        <Icon size={15} />
+      </div>
       <div>
         <p className="toast-title">{item.title}</p>
         <p className="toast-meta">{item.meta}</p>
@@ -335,11 +465,20 @@ function PreferencesForm() {
         <input type="text" placeholder="e.g. Negotiation" />
       </div>
       <div className="switch-row" style={{ borderTop: "none" }}>
-        <div><p className="switch-label">Email reminders</p><p className="switch-desc">Due-date nudges</p></div>
-        <Switch on={emailReminders} onToggle={() => setEmailReminders((v) => !v)} />
+        <div>
+          <p className="switch-label">Email reminders</p>
+          <p className="switch-desc">Due-date nudges</p>
+        </div>
+        <Switch
+          on={emailReminders}
+          onToggle={() => setEmailReminders((v) => !v)}
+        />
       </div>
       <div className="switch-row">
-        <div><p className="switch-label">Weekly digest</p><p className="switch-desc">Progress summary</p></div>
+        <div>
+          <p className="switch-label">Weekly digest</p>
+          <p className="switch-desc">Progress summary</p>
+        </div>
         <Switch on={weeklyDigest} onToggle={() => setWeeklyDigest((v) => !v)} />
       </div>
     </div>
@@ -365,7 +504,14 @@ export default function BerrySandLmsDemo() {
   }
 
   return (
-    <div className="app-shell" style={themeVars(mode)} onClick={() => { setNotifOpen(false); setOpenCourseMenu(null); }}>
+    <div
+      className="app-shell"
+      style={themeVars(mode)}
+      onClick={() => {
+        setNotifOpen(false);
+        setOpenCourseMenu(null);
+      }}
+    >
       <style>{`
         .app-shell { display: flex; background: var(--bg); color: var(--text); font-family: Inter, -apple-system, sans-serif; border-radius: 18px; overflow: hidden; min-height: 640px; transition: background 0.25s ease, color 0.25s ease; }
         * { box-sizing: border-box; }
@@ -516,7 +662,9 @@ export default function BerrySandLmsDemo() {
       `}</style>
 
       <aside className="sidebar">
-        <div className="brand">Course<span>ly</span></div>
+        <div className="brand">
+          Course<span>ly</span>
+        </div>
         <nav className="nav">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -533,7 +681,10 @@ export default function BerrySandLmsDemo() {
         </nav>
         <div className="mode-toggle">
           <span>{mode === "light" ? "Light mode" : "Dark mode"}</span>
-          <button className="mode-toggle-btn" onClick={() => setMode((m) => (m === "light" ? "dark" : "light"))}>
+          <button
+            className="mode-toggle-btn"
+            onClick={() => setMode((m) => (m === "light" ? "dark" : "light"))}
+          >
             {mode === "light" ? <Moon size={13} /> : <Sun size={13} />}
           </button>
         </div>
@@ -541,18 +692,32 @@ export default function BerrySandLmsDemo() {
 
       <main className="main">
         <div className="topbar">
-          <p className="breadcrumb">Courseware / <b>Dashboard</b></p>
+          <p className="breadcrumb">
+            Courseware / <b>Dashboard</b>
+          </p>
           <div className="topbar-right">
-            <div className="search"><Search size={13} /> Search courses…</div>
-            <NotificationBell open={notifOpen} onToggle={(e) => { e.stopPropagation(); setNotifOpen((v) => !v); }} />
-            <div className="avatar-ring"><div className="avatar">MR</div></div>
+            <div className="search">
+              <Search size={13} /> Search courses…
+            </div>
+            <NotificationBell
+              open={notifOpen}
+              onToggle={(e) => {
+                e.stopPropagation();
+                setNotifOpen((v) => !v);
+              }}
+            />
+            <div className="avatar-ring">
+              <div className="avatar">MR</div>
+            </div>
           </div>
         </div>
         <h1>Welcome back, Rizwan</h1>
 
         <div className="section-head" style={{ marginTop: 0 }}>
           <p className="section-title">Overview</p>
-          <button className="load-demo-btn" onClick={simulateLoad}>Simulate loading state</button>
+          <button className="load-demo-btn" onClick={simulateLoad}>
+            Simulate loading state
+          </button>
         </div>
         <div className="stats-row">
           {STATS.map((s, i) => (
@@ -570,7 +735,10 @@ export default function BerrySandLmsDemo() {
               course={c}
               key={i}
               menuOpen={openCourseMenu === i}
-              onToggleMenu={(e) => { e.stopPropagation(); setOpenCourseMenu(openCourseMenu === i ? null : i); }}
+              onToggleMenu={(e) => {
+                e.stopPropagation();
+                setOpenCourseMenu(openCourseMenu === i ? null : i);
+              }}
             />
           ))}
         </div>
@@ -605,13 +773,23 @@ export default function BerrySandLmsDemo() {
           <button className="btn btn-accent">Claim badge</button>
           <button className="btn btn-secondary">View schedule</button>
           <button className="btn btn-ghost">Dismiss</button>
-          <button className="btn btn-danger" onClick={(e) => { e.stopPropagation(); setModalOpen(true); }}>
+          <button
+            className="btn btn-danger"
+            onClick={(e) => {
+              e.stopPropagation();
+              setModalOpen(true);
+            }}
+          >
             Report an issue
           </button>
         </div>
       </main>
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} onConfirm={() => setModalOpen(false)} />
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onConfirm={() => setModalOpen(false)}
+      />
     </div>
   );
 }

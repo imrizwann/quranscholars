@@ -1,11 +1,9 @@
 const BlogApp = () => {
   return (
     <>
-      <div>
-        
-      </div>
-    </>);
-
+      <div></div>
+    </>
+  );
 };
 
 export default BlogApp;

@@ -47,7 +47,7 @@ export const useEditStudentDetails = () => {
         // lock email and status editing from here
         acc[key] = false;
         return acc;
-      }, {})
+      }, {}),
     );
   }, [studentDetails]);
 
@@ -77,11 +77,16 @@ export const useEditStudentDetails = () => {
         refetch();
         setSaveLoading(false);
       } catch (error) {
-        setError(userMessage(error, "We could not save your changes. Please try again."));
+        setError(
+          userMessage(
+            error,
+            "We could not save your changes. Please try again.",
+          ),
+        );
         setSaveLoading(false);
       }
     },
-    [update, refetch]
+    [update, refetch],
   );
 
   // Handle cancel (reset to original fetched data)
@@ -93,7 +98,7 @@ export const useEditStudentDetails = () => {
         [field]: studentDetails ? studentDetails[field] : prev[field],
       }));
     },
-    [studentDetails]
+    [studentDetails],
   );
 
   return {

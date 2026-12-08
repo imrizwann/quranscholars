@@ -1,16 +1,49 @@
-.admin-admissions { container: admissions / inline-size; }
-.admin-admissions :is(button, select) { min-height: 44px; }
-.admissions-search-field input { min-height: 44px; width: 100%; }
-.admissions-pagination { min-width: 0; flex-wrap: wrap; }
-.admissions-pagination > span { min-width: 56px; padding-inline: 8px; }
-.admissions-pagination > button { padding-inline: 10px; }
-.admissions-table { table-layout: fixed; }
-.admissions-table td { overflow-wrap: anywhere; }
-.admissions-table td p { min-width: 0; }
-.admissions-table td svg { flex-shrink: 0; }
-.admissions-table select { width: 100%; min-width: 0; }
-.admissions-table th, .admissions-table td { padding-inline: 12px; }
-.admissions-table { min-width: 880px; }
+.admin-admissions {
+  container: admissions / inline-size;
+}
+.admin-admissions :is(button, select) {
+  min-height: 44px;
+}
+.admissions-search-field input {
+  min-height: 44px;
+  width: 100%;
+}
+.admissions-pagination {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.admissions-pagination > span {
+  min-width: 56px;
+  padding-inline: 8px;
+}
+.admissions-pagination > button {
+  padding-inline: 10px;
+}
+.admissions-table {
+  table-layout: fixed;
+}
+.admissions-table td {
+  overflow-wrap: anywhere;
+}
+.admissions-table td p {
+  min-width: 0;
+}
+.admissions-table td svg {
+  flex-shrink: 0;
+}
+.admissions-table select {
+  width: 100%;
+  min-width: 0;
+}
+.admissions-table th,
+.admissions-table td {
+  padding-inline: 12px;
+}
+.admissions-table {
+  min-width: 880px;
+}
 @container admissions (max-width: 480px) {
-  .admissions-pagination { gap: 8px; }
+  .admissions-pagination {
+    gap: 8px;
+  }
 }

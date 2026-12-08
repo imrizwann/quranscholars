@@ -15,8 +15,12 @@ const lessonsUrl = (args) => `${sectionUrl(args)}/lessons`;
 
 const lessonUrl = (args) =>
   `${lessonsUrl(args)}/${encodeURIComponent(args.lessonId)}`;
-const resourcesUrl = ({ courseId, sectionId, lessonId }) => `/api/learning/courses/${encodeURIComponent(courseId)}/sections/${encodeURIComponent(sectionId)}/lessons/${encodeURIComponent(lessonId)}/resources`;
-const resourceTag = args => ({ type: "LessonResources", id: `${args.courseId}/${args.sectionId}/${args.lessonId}` });
+const resourcesUrl = ({ courseId, sectionId, lessonId }) =>
+  `/api/learning/courses/${encodeURIComponent(courseId)}/sections/${encodeURIComponent(sectionId)}/lessons/${encodeURIComponent(lessonId)}/resources`;
+const resourceTag = (args) => ({
+  type: "LessonResources",
+  id: `${args.courseId}/${args.sectionId}/${args.lessonId}`,
+});
 
 const videoUrl = (args) =>
   args.lessonId ? `${lessonUrl(args)}/video` : `${courseUrl(args)}/trailer`;
@@ -93,100 +97,231 @@ const instructorCoursesApi = createApi({
     }
     return { data, meta: result.meta };
   },
-  tagTypes: ["InstructorCourse", "InstructorSections", "InstructorLessons", "InstructorQuiz", "InstructorQuizResults", "LessonResources"],
+  tagTypes: [
+    "InstructorCourse",
+    "InstructorSections",
+    "InstructorLessons",
+    "InstructorQuiz",
+    "InstructorQuizResults",
+    "LessonResources",
+  ],
   // Private workspace data is retained only while a screen subscribes to it.
   keepUnusedDataFor: 0,
   endpoints: (builder) => ({
     getLessonResources: builder.query({
-      query: args => ({ url: resourcesUrl(args) }),
-      extraOptions: { validate: data => Array.isArray(data.items) && typeof data.canManage === "boolean" && typeof data.available === "boolean" },
+      query: (args) => ({ url: resourcesUrl(args) }),
+      extraOptions: {
+        validate: (data) =>
+          Array.isArray(data.items) &&
+          typeof data.canManage === "boolean" &&
+          typeof data.available === "boolean",
+      },
       providesTags: (_result, _error, args) => [resourceTag(args)],
     }),
     uploadLessonResource: builder.mutation({
       query: ({ file, title, ...target }) => {
-        const body = new FormData(); body.append("file", file); if (title?.trim()) body.append("title", title.trim());
+        const body = new FormData();
+        body.append("file", file);
+        if (title?.trim()) body.append("title", title.trim());
         return { url: resourcesUrl(target), method: "POST", body };
       },
-      invalidatesTags: onSuccess(args => [resourceTag(args)]),
+      invalidatesTags: onSuccess((args) => [resourceTag(args)]),
     }),
     removeLessonResource: builder.mutation({
-      query: ({ resourceId, ...target }) => ({ url: `${resourcesUrl(target)}/${encodeURIComponent(resourceId)}`, method: "DELETE", body: {} }),
-      invalidatesTags: onSuccess(args => [resourceTag(args)]),
+      query: ({ resourceId, ...target }) => ({
+        url: `${resourcesUrl(target)}/${encodeURIComponent(resourceId)}`,
+        method: "DELETE",
+        body: {},
+      }),
+      invalidatesTags: onSuccess((args) => [resourceTag(args)]),
     }),
     downloadLessonResource: builder.mutation({
       async queryFn({ resourceId, ...target }, api, extraOptions) {
-        const result = await apiBaseQuery({ url: `${resourcesUrl(target)}/${encodeURIComponent(resourceId)}/download`, timeout: 20_000,
-          responseHandler: response => response.ok ? response.blob() : response.json() }, api, extraOptions);
+        const result = await apiBaseQuery(
+          {
+            url: `${resourcesUrl(target)}/${encodeURIComponent(resourceId)}/download`,
+            timeout: 20_000,
+            responseHandler: (response) =>
+              response.ok ? response.blob() : response.json(),
+          },
+          api,
+          extraOptions,
+        );
         if (result.error) return result;
-        if (result.data?.type !== "application/pdf" || !result.data.size || result.data.size > 3 * 1024 * 1024) return { error: { status: "CUSTOM_ERROR", error: "The lesson file could not be downloaded. Please try again." } };
+        if (
+          result.data?.type !== "application/pdf" ||
+          !result.data.size ||
+          result.data.size > 3 * 1024 * 1024
+        )
+          return {
+            error: {
+              status: "CUSTOM_ERROR",
+              error:
+                "The lesson file could not be downloaded. Please try again.",
+            },
+          };
         const url = URL.createObjectURL(result.data);
-        const timer = setTimeout(() => URL.revokeObjectURL(url), 60_000); timer.unref?.();
+        const timer = setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        timer.unref?.();
         return { data: { url } };
       },
     }),
     updateAvailability: builder.mutation({
-      query: ({ courseId, action }) => ({ url: `${courseUrl({ courseId })}/availability`, method: "PATCH", body: { action } }),
-      invalidatesTags: onSuccess(args => [courseTag(args), listTag]),
+      query: ({ courseId, action }) => ({
+        url: `${courseUrl({ courseId })}/availability`,
+        method: "PATCH",
+        body: { action },
+      }),
+      invalidatesTags: onSuccess((args) => [courseTag(args), listTag]),
     }),
     getAnalytics: builder.query({
-      query: ({ page = 1, limit = 10 } = {}) => ({ url: `${root}/analytics`, params: { page, limit } }),
-      extraOptions: { validate: data => Number.isInteger(data?.summary?.totalCourses) && Array.isArray(data.courses) && Array.isArray(data.revenue) && Number.isInteger(data.pagination?.total) },
+      query: ({ page = 1, limit = 10 } = {}) => ({
+        url: `${root}/analytics`,
+        params: { page, limit },
+      }),
+      extraOptions: {
+        validate: (data) =>
+          Number.isInteger(data?.summary?.totalCourses) &&
+          Array.isArray(data.courses) &&
+          Array.isArray(data.revenue) &&
+          Number.isInteger(data.pagination?.total),
+      },
       providesTags: [listTag],
     }),
     getSectionQuiz: builder.query({
-      query: args => ({ url: `${sectionUrl(args)}/quiz` }),
-      providesTags: (_result, _error, args) => [{ type: "InstructorQuiz", id: `${args.courseId}/${args.sectionId}` }],
+      query: (args) => ({ url: `${sectionUrl(args)}/quiz` }),
+      providesTags: (_result, _error, args) => [
+        { type: "InstructorQuiz", id: `${args.courseId}/${args.sectionId}` },
+      ],
     }),
     saveSectionQuiz: builder.mutation({
-      query: ({ courseId, sectionId, quiz }) => ({ url: `${sectionUrl({ courseId, sectionId })}/quiz`, method: "PUT", body: quiz }),
-      invalidatesTags: onSuccess(args => [{ type: "InstructorQuiz", id: `${args.courseId}/${args.sectionId}` }, { type: "InstructorQuizResults", id: `${args.courseId}/${args.sectionId}` }, courseTag(args)]),
+      query: ({ courseId, sectionId, quiz }) => ({
+        url: `${sectionUrl({ courseId, sectionId })}/quiz`,
+        method: "PUT",
+        body: quiz,
+      }),
+      invalidatesTags: onSuccess((args) => [
+        { type: "InstructorQuiz", id: `${args.courseId}/${args.sectionId}` },
+        {
+          type: "InstructorQuizResults",
+          id: `${args.courseId}/${args.sectionId}`,
+        },
+        courseTag(args),
+      ]),
     }),
     // Learner results for the saved quiz, as counts. fresh asks the API to recount instead of
     // sharing its recent counts; it is left out of the cache key, so a refresh updates the same entry.
     getSectionQuizResults: builder.query({
-      query: ({ courseId, sectionId, fresh }) => ({ url: `${sectionUrl({ courseId, sectionId })}/quiz/results`, params: fresh ? { fresh: "1" } : undefined }),
-      serializeQueryArgs: ({ endpointName, queryArgs }) => `${endpointName}(${queryArgs.courseId}/${queryArgs.sectionId})`,
-      extraOptions: { validate: data => Array.isArray(data?.questions) && Number.isInteger(data?.earlierVersionLearners) && (data.summary === null || Number.isInteger(data.summary?.learners)) },
-      providesTags: (_result, _error, args) => [{ type: "InstructorQuizResults", id: `${args.courseId}/${args.sectionId}` }],
+      query: ({ courseId, sectionId, fresh }) => ({
+        url: `${sectionUrl({ courseId, sectionId })}/quiz/results`,
+        params: fresh ? { fresh: "1" } : undefined,
+      }),
+      serializeQueryArgs: ({ endpointName, queryArgs }) =>
+        `${endpointName}(${queryArgs.courseId}/${queryArgs.sectionId})`,
+      extraOptions: {
+        validate: (data) =>
+          Array.isArray(data?.questions) &&
+          Number.isInteger(data?.earlierVersionLearners) &&
+          (data.summary === null || Number.isInteger(data.summary?.learners)),
+      },
+      providesTags: (_result, _error, args) => [
+        {
+          type: "InstructorQuizResults",
+          id: `${args.courseId}/${args.sectionId}`,
+        },
+      ],
     }),
     getStudents: builder.query({
       query: (params) => ({ url: `${root}/students`, params }),
-      extraOptions: { validate: (data) => Array.isArray(data?.items) && Number.isInteger(data?.pagination?.total) },
+      extraOptions: {
+        validate: (data) =>
+          Array.isArray(data?.items) &&
+          Number.isInteger(data?.pagination?.total),
+      },
       providesTags: [listTag],
     }),
     getReadiness: builder.query({
       query: (args) => ({ url: `${courseUrl(args)}/readiness` }),
-      extraOptions: { validate: (data) => typeof data?.ready === "boolean" && Array.isArray(data.checks) },
-      providesTags: (_result, _error, args) => [courseTag(args), sectionTag(args)],
+      extraOptions: {
+        validate: (data) =>
+          typeof data?.ready === "boolean" && Array.isArray(data.checks),
+      },
+      providesTags: (_result, _error, args) => [
+        courseTag(args),
+        sectionTag(args),
+      ],
     }),
     updatePricing: builder.mutation({
-      query: ({ courseId, price }) => ({ url: `${courseUrl({ courseId })}/pricing`, method: "PATCH", body: price }),
+      query: ({ courseId, price }) => ({
+        url: `${courseUrl({ courseId })}/pricing`,
+        method: "PATCH",
+        body: price,
+      }),
       invalidatesTags: onSuccess((args) => [courseTag(args), listTag]),
     }),
     publishCourse: builder.mutation({
-      query: (args) => ({ url: `${courseUrl(args)}/publish`, method: "POST", body: { confirm: true } }),
-      invalidatesTags: onSuccess((args) => [courseTag(args), sectionTag(args), listTag, { type: "InstructorLessons" }]),
+      query: (args) => ({
+        url: `${courseUrl(args)}/publish`,
+        method: "POST",
+        body: { confirm: true },
+      }),
+      invalidatesTags: onSuccess((args) => [
+        courseTag(args),
+        sectionTag(args),
+        listTag,
+        { type: "InstructorLessons" },
+      ]),
     }),
     updateLesson: builder.mutation({
-      query: (args) => ({ url: lessonUrl(args), method: "PATCH", body: { title: args.title, ...(args.description !== undefined && { description: args.description }) } }),
+      query: (args) => ({
+        url: lessonUrl(args),
+        method: "PATCH",
+        body: {
+          title: args.title,
+          ...(args.description !== undefined && {
+            description: args.description,
+          }),
+        },
+      }),
       invalidatesTags: onSuccess((args) => [lessonTag(args), courseTag(args)]),
     }),
     getLessonPlayback: builder.query({
-      query: ({ courseId, sectionId, lessonId }) => ({ url: `/api/learning/courses/${encodeURIComponent(courseId)}/sections/${encodeURIComponent(sectionId)}/lessons/${encodeURIComponent(lessonId)}/playback` }),
-      extraOptions: { retryTransientRead: true, validate: (data) => typeof data.playbackUrl === "string" && typeof data.playbackToken === "string" && typeof data.expiresAt === "string" },
-      providesTags: (_result, _error, args) => [lessonTag(args), courseTag(args)],
+      query: ({ courseId, sectionId, lessonId }) => ({
+        url: `/api/learning/courses/${encodeURIComponent(courseId)}/sections/${encodeURIComponent(sectionId)}/lessons/${encodeURIComponent(lessonId)}/playback`,
+      }),
+      extraOptions: {
+        retryTransientRead: true,
+        validate: (data) =>
+          typeof data.playbackUrl === "string" &&
+          typeof data.playbackToken === "string" &&
+          typeof data.expiresAt === "string",
+      },
+      providesTags: (_result, _error, args) => [
+        lessonTag(args),
+        courseTag(args),
+      ],
     }),
     getCategories: builder.query({
       query: ({ page = 1, limit = 50, search = "" } = {}) => ({
         url: `${root}/categories`,
-        params: { page, limit, ...(search.trim() && { search: search.trim() }) },
+        params: {
+          page,
+          limit,
+          ...(search.trim() && { search: search.trim() }),
+        },
       }),
       extraOptions: { validate: isPage("items", "name") },
     }),
     getCourses: builder.query({
       query: ({ page = 1, limit = 12, search = "", status = "" } = {}) => ({
         url: root,
-        params: { page, limit, sort: "updated", ...(search && { search }), ...(status && { status }) },
+        params: {
+          page,
+          limit,
+          sort: "updated",
+          ...(search && { search }),
+          ...(status && { status }),
+        },
       }),
       extraOptions: { validate: isPage("courses") },
       providesTags: (result) => [
@@ -236,15 +371,30 @@ const instructorCoursesApi = createApi({
       invalidatesTags: onSuccess(() => [listTag]),
     }),
     updateCourse: builder.mutation({
-      query: ({ courseId, changes }) => ({ url: courseUrl({ courseId }), method: "PATCH", body: changes }),
-      extraOptions: { validate: (data) => hasId(data?.course?._id) && typeof data.course.title === "string" },
+      query: ({ courseId, changes }) => ({
+        url: courseUrl({ courseId }),
+        method: "PATCH",
+        body: changes,
+      }),
+      extraOptions: {
+        validate: (data) =>
+          hasId(data?.course?._id) && typeof data.course.title === "string",
+      },
       async onQueryStarted({ courseId }, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          dispatch(instructorCoursesApi.util.updateQueryData("getCourse", { courseId }, (draft) => {
-            Object.assign(draft.course, data.course);
-          }));
-        } catch { /* The form handles errors; keep saved data unchanged. */ }
+          dispatch(
+            instructorCoursesApi.util.updateQueryData(
+              "getCourse",
+              { courseId },
+              (draft) => {
+                Object.assign(draft.course, data.course);
+              },
+            ),
+          );
+        } catch {
+          /* The form handles errors; keep saved data unchanged. */
+        }
       },
       invalidatesTags: onSuccess((args) => [listTag, courseTag(args)]),
     }),
@@ -252,16 +402,27 @@ const instructorCoursesApi = createApi({
       query: ({ courseId, file }) => {
         const body = new FormData();
         body.append("thumbnail", file);
-        return { url: `/api/recorded-course/${encodeURIComponent(courseId)}/thumbnail`, method: "POST", body };
+        return {
+          url: `/api/recorded-course/${encodeURIComponent(courseId)}/thumbnail`,
+          method: "POST",
+          body,
+        };
       },
-      extraOptions: { validate: (data) => typeof data.thumbnailKey === "string" },
+      extraOptions: {
+        validate: (data) => typeof data.thumbnailKey === "string",
+      },
       invalidatesTags: onSuccess((args) => [listTag, courseTag(args)]),
     }),
     createSection: builder.mutation({
       query: (args) => ({
         url: sectionsUrl(args),
         method: "POST",
-        body: { title: args.title, ...(args.description !== undefined && { description: args.description }) },
+        body: {
+          title: args.title,
+          ...(args.description !== undefined && {
+            description: args.description,
+          }),
+        },
       }),
       invalidatesTags: onSuccess((args) => [sectionTag(args), courseTag(args)]),
     }),
@@ -269,19 +430,29 @@ const instructorCoursesApi = createApi({
       query: (args) => ({
         url: lessonsUrl(args),
         method: "POST",
-        body: { title: args.title, ...(args.description !== undefined && { description: args.description }) },
+        body: {
+          title: args.title,
+          ...(args.description !== undefined && {
+            description: args.description,
+          }),
+        },
       }),
       invalidatesTags: onSuccess((args) => [lessonTag(args), courseTag(args)]),
     }),
     updateSection: builder.mutation({
       query: (args) => ({
-        url: sectionUrl(args), method: "PATCH",
+        url: sectionUrl(args),
+        method: "PATCH",
         body: { title: args.title, description: args.description },
       }),
       invalidatesTags: onSuccess((args) => [sectionTag(args), courseTag(args)]),
     }),
     deleteCourse: builder.mutation({
-      query: (args) => ({ url: courseUrl(args), method: "DELETE", body: { confirmationTitle: args.confirmationTitle } }),
+      query: (args) => ({
+        url: courseUrl(args),
+        method: "DELETE",
+        body: { confirmationTitle: args.confirmationTitle },
+      }),
       extraOptions: deletionResult,
       // The detail screen leaves after success; do not refetch a deleted resource.
       invalidatesTags: onSuccess(() => [listTag]),

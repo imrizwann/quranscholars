@@ -18,13 +18,16 @@ import adminInstructorApplicationsApi from "@/services/api/admin/instructorAppli
 import notificationsApi from "@/services/api/user/notificationsApi.js";
 import realtime from "@/realtime/realtimeSlice.js";
 import { actionFeedbackMiddleware } from "@/components/feedback/actionFeedbackMiddleware.js";
-import revenueApi, { revenueSessionMiddleware } from "@/services/api/revenueApi.js";
+import revenueApi, {
+  revenueSessionMiddleware,
+} from "@/services/api/revenueApi.js";
 export const store = configureStore({
   reducer: {
     [revenueApi.reducerPath]: revenueApi.reducer,
     realtime,
     [notificationsApi.reducerPath]: notificationsApi.reducer,
-    [adminInstructorApplicationsApi.reducerPath]: adminInstructorApplicationsApi.reducer,
+    [adminInstructorApplicationsApi.reducerPath]:
+      adminInstructorApplicationsApi.reducer,
     [instructorApplicationApi.reducerPath]: instructorApplicationApi.reducer,
     course: courseReducer,
     user: userSlice,

@@ -97,7 +97,12 @@ const Admission = () => {
   const [showForm, setShowForm] = useState(false);
   const formSectionRef = useRef(null);
   const { user } = useSelector((state) => state.user);
-  const { data, isLoading: isCoursesLoading, isError: isCoursesError, refetch: refetchCourses } = useGetCoursesQuery();
+  const {
+    data,
+    isLoading: isCoursesLoading,
+    isError: isCoursesError,
+    refetch: refetchCourses,
+  } = useGetCoursesQuery();
   const courses = data?.data || [];
   const { data: admission, isFetching: isAdmissionLoading } =
     useGetMyAdmissionQuery(user?._id, {
@@ -187,7 +192,10 @@ const Admission = () => {
       }
     } catch (error) {
       toast.error(
-        userMessage(error, "We could not save your application. Please try again."),
+        userMessage(
+          error,
+          "We could not save your application. Please try again.",
+        ),
       );
     }
   };
@@ -210,7 +218,9 @@ const Admission = () => {
     window.requestAnimationFrame(() => {
       formSectionRef.current?.focus({ preventScroll: true });
       formSectionRef.current?.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
         block: "start",
       });
     });
@@ -256,11 +266,16 @@ const Admission = () => {
                       placeholder="Your legal name"
                       className={inputClassName}
                       aria-invalid={Boolean(errors.fullName)}
-                      aria-describedby={errors.fullName ? "admission-fullName-error" : undefined}
+                      aria-describedby={
+                        errors.fullName ? "admission-fullName-error" : undefined
+                      }
                       {...register("fullName")}
                     />
                     {errors.fullName && (
-                      <p id="admission-fullName-error" className={errorClassName}>
+                      <p
+                        id="admission-fullName-error"
+                        className={errorClassName}
+                      >
                         {errors.fullName.message}
                       </p>
                     )}
@@ -292,14 +307,21 @@ const Admission = () => {
                       type="tel"
                       className={inputClassName}
                       aria-invalid={Boolean(errors.contactNumber)}
-                      aria-describedby={errors.contactNumber ? "admission-contactNumber-error" : undefined}
+                      aria-describedby={
+                        errors.contactNumber
+                          ? "admission-contactNumber-error"
+                          : undefined
+                      }
                       {...register("contactNumber")}
                     />
                     <p className={helperClassName}>
                       WhatsApp is preferred for coordination.
                     </p>
                     {errors.contactNumber && (
-                      <p id="admission-contactNumber-error" className={errorClassName}>
+                      <p
+                        id="admission-contactNumber-error"
+                        className={errorClassName}
+                      >
                         {errors.contactNumber.message}
                       </p>
                     )}
@@ -312,14 +334,16 @@ const Admission = () => {
                       control={control}
                       name="dob"
                       render={({ field }) => (
-                        <div className="mt-2"><DateOfBirthPicker
-                          id="date-of-birth"
-                          value={field.value}
-                          onChange={field.onChange}
-                          onBlur={field.onBlur}
-                          triggerRef={field.ref}
-                          error={errors.dob?.message}
-                        /></div>
+                        <div className="mt-2">
+                          <DateOfBirthPicker
+                            id="date-of-birth"
+                            value={field.value}
+                            onChange={field.onChange}
+                            onBlur={field.onBlur}
+                            triggerRef={field.ref}
+                            error={errors.dob?.message}
+                          />
+                        </div>
                       )}
                     />
                   </div>
@@ -345,7 +369,11 @@ const Admission = () => {
                                   onBlur={field.onBlur}
                                   ref={field.ref}
                                   aria-invalid={Boolean(errors.gender)}
-                                  aria-describedby={errors.gender ? "admission-gender-error" : undefined}
+                                  aria-describedby={
+                                    errors.gender
+                                      ? "admission-gender-error"
+                                      : undefined
+                                  }
                                   className="admission-choice-input"
                                   value={option}
                                   checked={active}
@@ -361,7 +389,9 @@ const Admission = () => {
                       )}
                     />
                     {errors.gender && (
-                      <p id="admission-gender-error" className={errorClassName}>{errors.gender.message}</p>
+                      <p id="admission-gender-error" className={errorClassName}>
+                        {errors.gender.message}
+                      </p>
                     )}
                   </fieldset>
                 </div>
@@ -383,11 +413,18 @@ const Admission = () => {
                       placeholder="Street, building, area"
                       className={inputClassName}
                       aria-invalid={Boolean(errors.address)}
-                      aria-describedby={errors.address ? "admission-address-error" : undefined}
+                      aria-describedby={
+                        errors.address ? "admission-address-error" : undefined
+                      }
                       {...register("address")}
                     />
                     {errors.address && (
-                      <p id="admission-address-error" className={errorClassName}>{errors.address.message}</p>
+                      <p
+                        id="admission-address-error"
+                        className={errorClassName}
+                      >
+                        {errors.address.message}
+                      </p>
                     )}
                   </div>
                   <div>
@@ -399,11 +436,15 @@ const Admission = () => {
                       placeholder="City"
                       className={inputClassName}
                       aria-invalid={Boolean(errors.city)}
-                      aria-describedby={errors.city ? "admission-city-error" : undefined}
+                      aria-describedby={
+                        errors.city ? "admission-city-error" : undefined
+                      }
                       {...register("city")}
                     />
                     {errors.city && (
-                      <p id="admission-city-error" className={errorClassName}>{errors.city.message}</p>
+                      <p id="admission-city-error" className={errorClassName}>
+                        {errors.city.message}
+                      </p>
                     )}
                   </div>
                   <div>
@@ -416,11 +457,15 @@ const Admission = () => {
                       placeholder="State or province"
                       className={inputClassName}
                       aria-invalid={Boolean(errors.state)}
-                      aria-describedby={errors.state ? "admission-state-error" : undefined}
+                      aria-describedby={
+                        errors.state ? "admission-state-error" : undefined
+                      }
                       {...register("state")}
                     />
                     {errors.state && (
-                      <p id="admission-state-error" className={errorClassName}>{errors.state.message}</p>
+                      <p id="admission-state-error" className={errorClassName}>
+                        {errors.state.message}
+                      </p>
                     )}
                   </div>
                   <div>
@@ -467,11 +512,12 @@ const Admission = () => {
                   description="Select the study tracks that best match your goals."
                 />
                 <div className="admission-preferences">
-
-
                   <div role="group" aria-labelledby="admission-courses-label">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p id="admission-courses-label" className={labelClassName}>
+                      <p
+                        id="admission-courses-label"
+                        className={labelClassName}
+                      >
                         Choose courses{" "}
                         <span className="text-destructive">*</span>
                       </p>
@@ -499,7 +545,11 @@ const Admission = () => {
                                   onBlur={field.onBlur}
                                   ref={field.ref}
                                   aria-invalid={Boolean(errors.selectedCourses)}
-                                  aria-describedby={errors.selectedCourses ? "admission-courses-error" : undefined}
+                                  aria-describedby={
+                                    errors.selectedCourses
+                                      ? "admission-courses-error"
+                                      : undefined
+                                  }
                                   className="admission-choice-input"
                                   checked={checked}
                                   onChange={(event) => {
@@ -525,18 +575,42 @@ const Admission = () => {
                             );
                           })}
                           {courses.length === 0 && (
-                            <div className="admission-course-state" role={isCoursesError ? "alert" : "status"}>
-                              {isCoursesLoading ? <><Loader2 className="size-4 animate-spin" aria-hidden="true" />Loading courses...</> : isCoursesError ? <>
-                                <span>We could not load the courses.</span>
-                                <button type="button" className="cw-button cw-button-compact" onClick={refetchCourses}>Try again</button>
-                              </> : "No courses are available for admission right now."}
+                            <div
+                              className="admission-course-state"
+                              role={isCoursesError ? "alert" : "status"}
+                            >
+                              {isCoursesLoading ? (
+                                <>
+                                  <Loader2
+                                    className="size-4 animate-spin"
+                                    aria-hidden="true"
+                                  />
+                                  Loading courses...
+                                </>
+                              ) : isCoursesError ? (
+                                <>
+                                  <span>We could not load the courses.</span>
+                                  <button
+                                    type="button"
+                                    className="cw-button cw-button-compact"
+                                    onClick={refetchCourses}
+                                  >
+                                    Try again
+                                  </button>
+                                </>
+                              ) : (
+                                "No courses are available for admission right now."
+                              )}
                             </div>
                           )}
                         </div>
                       )}
                     />
                     {errors.selectedCourses && (
-                      <p id="admission-courses-error" className={errorClassName}>
+                      <p
+                        id="admission-courses-error"
+                        className={errorClassName}
+                      >
                         {errors.selectedCourses.message}
                       </p>
                     )}
@@ -557,11 +631,15 @@ const Admission = () => {
                       className={`${inputClassName} admission-notes`}
                       placeholder="Tell us about your goals, timing preferences, or any accommodations you need."
                       aria-invalid={Boolean(errors.notes)}
-                      aria-describedby={errors.notes ? "admission-notes-error" : undefined}
+                      aria-describedby={
+                        errors.notes ? "admission-notes-error" : undefined
+                      }
                       {...register("notes")}
                     />
                     {errors.notes && (
-                      <p id="admission-notes-error" className={errorClassName}>{errors.notes.message}</p>
+                      <p id="admission-notes-error" className={errorClassName}>
+                        {errors.notes.message}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -616,8 +694,7 @@ const Admission = () => {
                         Courses
                       </p>
                       <p className="mt-1.5 text-sm font-bold">
-                        {selectedCount}{" "}
-                        selected
+                        {selectedCount} selected
                       </p>
                     </div>
                   </div>

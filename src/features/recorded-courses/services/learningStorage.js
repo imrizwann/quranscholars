@@ -5,9 +5,26 @@ const EVENT_NAME = "quranscholar-learning-updated";
 // mirror the operations the future authenticated learning API will provide.
 const defaultState = {
   enrollments: {
-    "rc-001": { enrolledAt: "2026-08-12", completedLessonIds: ["tajweed-foundations-recite-with-confidence-s1-l1", "tajweed-foundations-recite-with-confidence-s1-l2", "tajweed-foundations-recite-with-confidence-s1-l3", "tajweed-foundations-recite-with-confidence-s2-l1"], lastLessonId: "tajweed-foundations-recite-with-confidence-s2-l2" },
-    "rc-003": { enrolledAt: "2026-08-20", completedLessonIds: ["understanding-hadith-practical-introduction-s1-l1"], lastLessonId: "understanding-hadith-practical-introduction-s1-l2" },
-    "rc-013": { enrolledAt: "2026-08-28", completedLessonIds: [], lastLessonId: "stories-of-the-prophets-for-families-s1-l1" },
+    "rc-001": {
+      enrolledAt: "2026-08-12",
+      completedLessonIds: [
+        "tajweed-foundations-recite-with-confidence-s1-l1",
+        "tajweed-foundations-recite-with-confidence-s1-l2",
+        "tajweed-foundations-recite-with-confidence-s1-l3",
+        "tajweed-foundations-recite-with-confidence-s2-l1",
+      ],
+      lastLessonId: "tajweed-foundations-recite-with-confidence-s2-l2",
+    },
+    "rc-003": {
+      enrolledAt: "2026-08-20",
+      completedLessonIds: ["understanding-hadith-practical-introduction-s1-l1"],
+      lastLessonId: "understanding-hadith-practical-introduction-s1-l2",
+    },
+    "rc-013": {
+      enrolledAt: "2026-08-28",
+      completedLessonIds: [],
+      lastLessonId: "stories-of-the-prophets-for-families-s1-l1",
+    },
   },
 };
 
@@ -28,7 +45,8 @@ const writeLearningState = (state) => {
   window.dispatchEvent(new CustomEvent(EVENT_NAME));
 };
 
-const getEnrollment = (courseId) => readLearningState().enrollments?.[courseId] || null;
+const getEnrollment = (courseId) =>
+  readLearningState().enrollments?.[courseId] || null;
 
 const enrollInCourse = (course, lessonId) => {
   const state = readLearningState();
@@ -69,4 +87,10 @@ const subscribeToLearning = (listener) => {
   };
 };
 
-export { enrollInCourse, getEnrollment, readLearningState, subscribeToLearning, updateCourseProgress };
+export {
+  enrollInCourse,
+  getEnrollment,
+  readLearningState,
+  subscribeToLearning,
+  updateCourseProgress,
+};
