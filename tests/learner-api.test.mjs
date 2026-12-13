@@ -154,7 +154,7 @@ test("learner API whitelists fields, rechecks access after enrollment, and clear
         learner.endpoints.updateLearnerProfile.initiate({
           city: "Riyadh",
           gender: null,
-          name: "forged",
+          name: "Aisha Rahman",
           role: "admin",
           studentId: "other",
         }),
@@ -163,7 +163,12 @@ test("learner API whitelists fields, rechecks access after enrollment, and clear
     const patch = requests.find((request) => request.method === "PATCH");
     assert.equal(patch.credentials, "include");
     assert.equal(patch.headers.get("x-csrf-protection"), "1");
-    assert.deepEqual(await patch.json(), { city: "Riyadh", gender: null });
+    // Name is editable; role and other accounts' IDs are never sent.
+    assert.deepEqual(await patch.json(), {
+      name: "Aisha Rahman",
+      city: "Riyadh",
+      gender: null,
+    });
     fail = true;
     assert.ok(
       (

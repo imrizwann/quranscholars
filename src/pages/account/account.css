@@ -195,91 +195,97 @@
   font-size: 1rem;
 }
 .setting-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
   padding-block: 18px;
   border-top: 1px solid var(--border);
 }
 .settings-group > h2 + .setting-row {
   border-top: 0;
 }
-@media (min-width: 760px) {
-  .setting-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: 28px;
-    align-items: start;
-  }
-}
-.setting-label {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
+.setting-body {
+  display: grid;
+  flex: 1 1 320px;
+  gap: 6px;
   min-width: 0;
 }
-.setting-icon {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--primary) 9%, var(--surface));
-  color: var(--primary);
-}
-.studio-page .setting-label h3 {
-  font-size: var(--font-size-body);
-  font-weight: 650;
-}
-.studio-page .setting-label p {
-  margin-top: 2px;
+.studio-page .setting-title {
   color: var(--muted-foreground);
   font-size: var(--font-size-label);
-  line-height: 1.6;
+  font-weight: 600;
+  line-height: 1.4;
 }
-.setting-control {
+.studio-page .setting-value {
+  color: var(--foreground);
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.setting-value-line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 12px;
+  gap: 6px 10px;
   min-width: 0;
 }
-.setting-control .cw-button {
-  min-height: 40px;
-  border-radius: var(--radius-button, 4px);
-}
-.studio-page .setting-value {
-  flex-basis: 100%;
-  color: var(--foreground);
-  font-size: var(--font-size-body);
-  font-weight: 550;
-  overflow-wrap: anywhere;
-}
-.setting-control .profile-badge {
+.setting-value-line .profile-badge {
   box-shadow: none;
 }
+.studio-page .setting-hint,
 .studio-page .setting-note {
-  flex-basis: 100%;
+  max-width: 62ch;
   color: var(--muted-foreground);
   font-size: var(--font-size-label);
   line-height: 1.6;
+}
+.studio-page .setting-note {
+  color: var(--foreground);
 }
 .studio-page .setting-note.is-error {
   color: var(--destructive);
 }
+.setting-hint a,
 .setting-note a {
   color: var(--primary);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.setting-action {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.setting-action .cw-button,
+.setting-name-actions .cw-button {
+  min-height: 40px;
+  border-radius: var(--radius-button, 4px);
+}
+.setting-action .setting-icon-button {
+  justify-content: center;
+  width: 40px;
+  min-width: 40px;
+  padding: 0;
+}
+.setting-name-form {
+  display: grid;
+  gap: 10px;
+  max-width: 520px;
+  margin-top: 2px;
+}
+.setting-name-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
 .settings-danger {
   border-color: color-mix(in srgb, var(--destructive) 25%, var(--border));
 }
 .settings-danger > h2 {
-  color: var(--destructive);
-}
-.settings-danger .setting-icon {
-  background: color-mix(in srgb, var(--destructive) 8%, var(--surface));
   color: var(--destructive);
 }

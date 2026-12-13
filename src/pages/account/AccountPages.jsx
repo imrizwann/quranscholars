@@ -10,11 +10,10 @@ import {
   CircleCheck,
   KeyRound,
   LogOut,
-  Mail,
   MailWarning,
+  PenLine,
   Trash2,
   Upload,
-  UserRound,
 } from "lucide-react";
 import { WorkspacePage } from "@/components/lms/WorkspaceUI.jsx";
 import AsyncButton from "@/components/ui/AsyncButton.jsx";
@@ -34,6 +33,11 @@ import userAuthApi, {
 } from "@/services/api/user/userAuthApis.js";
 import { userMessage } from "@/lib/user-messages.js";
 import { profilePath, settingsPath } from "@/features/profile/account-paths.js";
+import {
+  cleanPersonName,
+  personNameError,
+} from "@/features/profile/person-name.js";
+import { setUser } from "@/store/slices/userSlice.js";
 import "./profile.css";
 import "./account.css";
 
@@ -269,20 +273,177 @@ export function AccountProfilePage() {
 
 /* ---------- Settings ---------- */
 
-function SettingRow({ icon: Icon, title, description, children }) {
+// A small label on top, the value or explanation under it, and the action on the right.
+function SettingRow({ title, action, children }) {
   return (
     <div className="setting-row">
-      <div className="setting-label">
-        <span className="setting-icon">
-          <Icon size={18} aria-hidden="true" />
-        </span>
-        <div>
-          <h3>{title}</h3>
-          {description && <p>{description}</p>}
-        </div>
+      <div className="setting-body">
+        <h3 className="setting-title">{title}</h3>
+        {children}
       </div>
-      <div className="setting-control">{children}</div>
+      {action && <div className="setting-action">{action}</div>}
     </div>
+  );
+}
+
+function SettingNote({ note, id }) {
+  if (!note.text) return null;
+  return (
+    <p
+      id={id}
+      className={`setting-note${note.error ? " is-error" : ""}`}
+      role={note.error ? "alert" : "status"}
+    >
+      {note.text}
+    </p>
+  );
+}
+
+function NameSetting({ user }) {
+  const dispatch = useDispatch();
+  const [save, saving] =
+    learnerApi.endpoints.updateLearnerProfile.useMutation();
+  // null while viewing; the text being edited otherwise.
+  const [draft, setDraft] = useState(null);
+  const [note, setNote] = useState({ text: "", error: false });
+  const pending = useRef(false);
+  const input = useRef(null);
+  const editButton = useRef(null);
+  const returnFocus = useRef(false);
+  const editing = draft !== null;
+  const current = user?.name?.trim() || "";
+  useEffect(() => {
+    if (editing) input.current?.focus();
+    else if (returnFocus.current) {
+      returnFocus.current = false;
+      editButton.current?.focus();
+    }
+  }, [editing]);
+  function close() {
+    returnFocus.current = true;
+    setDraft(null);
+  }
+  function cancel() {
+    if (saving.isLoading) return;
+    setNote({ text: "", error: false });
+    close();
+  }
+  async function submit(event) {
+    event.preventDefault();
+    if (pending.current) return;
+    const problem = personNameError(draft);
+    if (problem) {
+      setNote({ text: problem, error: true });
+      input.current?.focus();
+      return;
+    }
+    const name = cleanPersonName(draft);
+    if (name === current) {
+      cancel();
+      return;
+    }
+    pending.current = true;
+    setNote({ text: "", error: false });
+    try {
+      const result = await save({ name }).unwrap();
+      // Update the signed-in user so the header and menus show the new name at once.
+      dispatch(setUser({ ...user, name: result?.name || name }));
+      setNote({ text: "Your name has been updated.", error: false });
+      close();
+    } catch (failure) {
+      setNote({
+        text: userMessage(
+          failure,
+          "We could not save your name. Please try again.",
+        ),
+        error: true,
+      });
+    } finally {
+      pending.current = false;
+    }
+  }
+  return (
+    <SettingRow
+      title="Name"
+      action={
+        !editing && (
+          <button
+            ref={editButton}
+            type="button"
+            className="cw-button setting-icon-button"
+            aria-label="Edit name"
+            title="Edit name"
+            onClick={() => {
+              setNote({ text: "", error: false });
+              setDraft(current);
+            }}
+          >
+            <PenLine size={17} aria-hidden="true" />
+          </button>
+        )
+      }
+    >
+      {editing ? (
+        <form
+          className="setting-name-form"
+          onSubmit={submit}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") cancel();
+          }}
+          aria-busy={saving.isLoading || undefined}
+          noValidate
+        >
+          <label className="sr-only" htmlFor="setting-name">
+            Your name
+          </label>
+          <input
+            ref={input}
+            id="setting-name"
+            name="name"
+            className="profile-input"
+            autoComplete="name"
+            maxLength={80}
+            value={draft}
+            disabled={saving.isLoading}
+            aria-invalid={note.error || undefined}
+            aria-describedby={`setting-name-hint${note.text ? " setting-name-note" : ""}`}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              if (note.text) setNote({ text: "", error: false });
+            }}
+          />
+          <p id="setting-name-hint" className="setting-hint">
+            {user?.role === "instructor"
+              ? "Shown on your profile, your public instructor profile and your course pages. New certificates use it by default."
+              : "Shown on your profile. New certificates use it by default."}
+          </p>
+          <SettingNote note={note} id="setting-name-note" />
+          <div className="setting-name-actions">
+            <AsyncButton
+              type="submit"
+              className="cw-button cw-primary"
+              loading={saving.isLoading}
+              loadingLabel="Saving name"
+            >
+              Save
+            </AsyncButton>
+            <button
+              type="button"
+              className="cw-button"
+              disabled={saving.isLoading}
+              onClick={cancel}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : (
+        <>
+          <p className="setting-value">{current || "Not provided"}</p>
+          <SettingNote note={note} id="setting-name-note" />
+        </>
+      )}
+    </SettingRow>
   );
 }
 
@@ -323,22 +484,9 @@ function EmailSetting({ user }) {
   }
   return (
     <SettingRow
-      icon={Mail}
       title="Email address"
-      description="Used to log in and to receive receipts and course updates."
-    >
-      <p className="setting-value">{user?.email || "Not provided"}</p>
-      {user?.emailVerified ? (
-        <span className="profile-badge" data-tone="approved">
-          <BadgeCheck size={14} aria-hidden="true" />
-          Verified
-        </span>
-      ) : (
-        <>
-          <span className="profile-badge" data-tone="pending">
-            <MailWarning size={14} aria-hidden="true" />
-            Not verified yet
-          </span>
+      action={
+        !user?.emailVerified && (
           <AsyncButton
             className="cw-button"
             loading={sending.isLoading}
@@ -350,16 +498,27 @@ function EmailSetting({ user }) {
               ? `Send again in ${cooldown}s`
               : "Send verification email"}
           </AsyncButton>
-        </>
-      )}
-      {note.text && (
-        <p
-          className={`setting-note${note.error ? " is-error" : ""}`}
-          role={note.error ? "alert" : "status"}
-        >
-          {note.text}
-        </p>
-      )}
+        )
+      }
+    >
+      <div className="setting-value-line">
+        <p className="setting-value">{user?.email || "Not provided"}</p>
+        {user?.emailVerified ? (
+          <span className="profile-badge" data-tone="approved">
+            <BadgeCheck size={14} aria-hidden="true" />
+            Verified
+          </span>
+        ) : (
+          <span className="profile-badge" data-tone="pending">
+            <MailWarning size={14} aria-hidden="true" />
+            Not verified yet
+          </span>
+        )}
+      </div>
+      <p className="setting-hint">
+        To change your email, <Link to="/contact">contact our team</Link>.
+      </p>
+      <SettingNote note={note} />
     </SettingRow>
   );
 }
@@ -386,27 +545,24 @@ function PasswordSetting({ email }) {
   }
   return (
     <SettingRow
-      icon={KeyRound}
       title="Password"
-      description="We email you a secure link to choose a new password."
-    >
-      <AsyncButton
-        className="cw-button"
-        loading={sending.isLoading}
-        loadingLabel="Sending link"
-        disabled={!email}
-        onClick={send}
-      >
-        Send password reset link
-      </AsyncButton>
-      {note.text && (
-        <p
-          className={`setting-note${note.error ? " is-error" : ""}`}
-          role={note.error ? "alert" : "status"}
+      action={
+        <AsyncButton
+          className="cw-button"
+          loading={sending.isLoading}
+          loadingLabel="Sending link"
+          disabled={!email}
+          onClick={send}
         >
-          {note.text}
-        </p>
-      )}
+          <KeyRound size={16} aria-hidden="true" />
+          Send reset link
+        </AsyncButton>
+      }
+    >
+      <p className="setting-hint">
+        We email you a secure link to choose a new password.
+      </p>
+      <SettingNote note={note} />
     </SettingRow>
   );
 }
@@ -433,27 +589,20 @@ export function AccountSettingsPage() {
           aria-labelledby="settings-account-title"
         >
           <h2 id="settings-account-title">Account</h2>
-          <SettingRow
-            icon={UserRound}
-            title="Name"
-            description="Shown on your profile. Reviews you post show your first name and last initial."
-          >
-            <p className="setting-value">{user?.name || "Not provided"}</p>
-            <p className="setting-note">
-              To correct your name or email,{" "}
-              <Link to="/contact">contact our team</Link>.
-            </p>
-          </SettingRow>
+          <NameSetting user={user} />
           <EmailSetting user={user} />
           <SettingRow
-            icon={BookOpen}
             title="Learning profile"
-            description="Your photo and optional details such as country and preferred language."
+            action={
+              <Link to={profilePath(user?.role)} className="cw-button">
+                Edit profile
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            }
           >
-            <Link to={profilePath(user?.role)} className="cw-button">
-              Edit profile
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+            <p className="setting-hint">
+              Photo, country and preferred language
+            </p>
           </SettingRow>
         </section>
 
@@ -464,19 +613,22 @@ export function AccountSettingsPage() {
           <h2 id="settings-security-title">Login and security</h2>
           <PasswordSetting email={user?.email} />
           <SettingRow
-            icon={LogOut}
             title="Log out"
-            description="Log out of DarsLearn on this device. Your progress stays saved."
+            action={
+              <AsyncButton
+                className="cw-button"
+                loading={isSigningOut}
+                loadingLabel="Logging out"
+                onClick={signOut}
+              >
+                <LogOut size={16} aria-hidden="true" />
+                Log out
+              </AsyncButton>
+            }
           >
-            <AsyncButton
-              className="cw-button"
-              loading={isSigningOut}
-              loadingLabel="Logging out"
-              onClick={signOut}
-            >
-              <LogOut size={16} aria-hidden="true" />
-              Log out
-            </AsyncButton>
+            <p className="setting-hint">
+              Log out on this device. Your progress stays saved.
+            </p>
           </SettingRow>
         </section>
 
@@ -486,22 +638,24 @@ export function AccountSettingsPage() {
         >
           <h2 id="settings-danger-title">Delete account</h2>
           <SettingRow
-            icon={Trash2}
             title="Delete your account"
-            description={
-              user?.role === "instructor"
-                ? "Permanently ends your access. Courses, including archived ones, need an instructor, so resolve course ownership with our team first. You will need your current password to confirm."
-                : "Permanently ends your access to your courses and learning history. You will need your current password to confirm."
+            action={
+              <button
+                ref={deleteButton}
+                type="button"
+                className="cw-button cw-danger"
+                onClick={() => setDeleteOpen(true)}
+              >
+                <Trash2 size={16} aria-hidden="true" />
+                Delete account
+              </button>
             }
           >
-            <button
-              ref={deleteButton}
-              type="button"
-              className="cw-button cw-danger"
-              onClick={() => setDeleteOpen(true)}
-            >
-              Delete account
-            </button>
+            <p className="setting-hint">
+              {user?.role === "instructor"
+                ? "Permanently ends your access. Courses, including archived ones, need an instructor, so resolve course ownership with our team first. You will need your current password to confirm."
+                : "Permanently ends your access to your courses and learning history. You will need your current password to confirm."}
+            </p>
           </SettingRow>
         </section>
       </div>

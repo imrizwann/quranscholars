@@ -358,10 +358,10 @@ const learnerApi = createApi({
       providesTags: ["LearnerProfile"],
     }),
     updateLearnerProfile: builder.mutation({
-      query: ({ gender, city, state, country, preferredLanguage }) => ({
+      query: ({ name, gender, city, state, country, preferredLanguage }) => ({
         url: "/api/learner/profile",
         method: "PATCH",
-        body: { gender, city, state, country, preferredLanguage },
+        body: { name, gender, city, state, country, preferredLanguage },
         timeout: 15_000,
       }),
       transformResponse: unwrap,
