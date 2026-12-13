@@ -126,6 +126,15 @@ export async function apiBaseQuery(args, api, extraOptions) {
   const requestArgs = checkAccount
     ? { ...(typeof args === "string" ? { url: args } : args), timeout: 10_000 }
     : args;
+  // An expired login is refused before the server reads an upload. On a slow
+  // connection the browser then reports a network error instead of 401, so the
+  // renewal below never runs. Confirm the login (renewing it if needed) first.
+  if (typeof args !== "string" && args.body instanceof FormData) {
+    const session = await renewSession(api, extraOptions);
+    if (api.signal.aborted || version !== authChange)
+      return { error: { status: 401, data: {} } };
+    if (session.error) return session;
+  }
   let result = await request(requestArgs, api, extraOptions);
   if (version !== authChange) return { error: { status: 401, data: {} } };
   if (

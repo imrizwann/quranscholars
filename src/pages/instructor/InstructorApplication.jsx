@@ -186,7 +186,13 @@ function ApplicationPage({ user }) {
         setAgreed(false);
         agreement.refetch();
       }
-      showError(userMessage(error));
+      // The connection dropped during the upload. The page reloads the saved
+      // application, so it updates by itself if the upload did go through.
+      showError(
+        error?.status === "FETCH_ERROR"
+          ? "Your upload was interrupted. Check your connection and try again. If your application already went through, this page will update to show it."
+          : userMessage(error),
+      );
     }
   }
 

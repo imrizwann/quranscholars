@@ -76,6 +76,15 @@ test("rejected application UI exposes revisions and multipart resubmission recon
     let fail = false;
     globalThis.fetch = async (request) => {
       requests.push(request.clone());
+      // Uploads confirm the login before sending files.
+      if (new URL(request.url).pathname === "/api/auth/me")
+        return Response.json({
+          _id: "applicant",
+          name: "Amina",
+          email: "amina@example.test",
+          role: "user",
+          expires: Date.now() + 3_600_000,
+        });
       // The application page also loads the Instructor Agreement it asks applicants to accept.
       if (request.url.includes("/api/public/legal/"))
         return Response.json({

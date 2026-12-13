@@ -27,10 +27,16 @@ test("shared API requests include cookies and CSRF headers without breaking mult
   try {
     globalThis.fetch = async (req) => {
       requests.push(req);
+      if (new URL(req.url).pathname === "/api/auth/me")
+        return Response.json({ _id: "user", expires: Date.now() + 3_600_000 });
       return Response.json({ ok: true });
     };
     const { apiBaseQuery } = await import(pathToFileURL(output));
-    const api = { signal: new AbortController().signal, getState: () => ({}) };
+    const api = {
+      signal: new AbortController().signal,
+      getState: () => ({}),
+      dispatch: () => {},
+    };
     await apiBaseQuery("/api/auth/me", api, {});
     await apiBaseQuery(
       {
@@ -52,18 +58,89 @@ test("shared API requests include cookies and CSRF headers without breaking mult
       api,
       {},
     );
-    assert.equal(requests.length, 3);
+    // The upload confirms the login first (requests[2]), then sends the files.
+    assert.equal(requests.length, 4);
     for (const req of requests) {
       assert.equal(req.credentials, "include");
       assert.equal(new URL(req.url).origin, "https://api.example");
     }
     assert.equal(requests[0].headers.get("x-csrf-protection"), null);
     assert.equal(requests[1].headers.get("x-csrf-protection"), "1");
-    assert.equal(requests[2].headers.get("x-csrf-protection"), "1");
+    assert.equal(new URL(requests[2].url).pathname, "/api/auth/me");
+    assert.equal(requests[3].headers.get("x-csrf-protection"), "1");
     assert.match(
-      requests[2].headers.get("content-type"),
+      requests[3].headers.get("content-type"),
       /^multipart\/form-data; boundary=/,
     );
+  } finally {
+    globalThis.fetch = originalFetch;
+    await unlink(output);
+  }
+});
+
+test("uploads renew an expired login before sending files, and never send them signed out", async () => {
+  const output = resolve("tests", `upload-auth-fixture-${randomUUID()}.mjs`);
+  const compiled = await build({
+    entryPoints: ["src/services/api/base-query.js"],
+    bundle: true,
+    write: false,
+    format: "esm",
+    platform: "node",
+    packages: "external",
+    define: {
+      "import.meta.env": JSON.stringify({
+        VITE_API_URL: "https://api.example",
+      }),
+    },
+  });
+  await writeFile(output, compiled.outputFiles[0].text);
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  let refreshWorks = true;
+  try {
+    globalThis.fetch = async (req) => {
+      const path = new URL(req.url).pathname;
+      calls.push(`${req.method} ${path}`);
+      if (path === "/api/auth/me")
+        return Response.json({ message: "Expired" }, { status: 401 });
+      if (path === "/api/auth/refresh")
+        return refreshWorks
+          ? Response.json({ _id: "user", expires: Date.now() + 3_600_000 })
+          : Response.json({ message: "Expired" }, { status: 401 });
+      return Response.json({ ok: true });
+    };
+    const { apiBaseQuery } = await import(pathToFileURL(output));
+    const dispatched = [];
+    const api = {
+      signal: new AbortController().signal,
+      getState: () => ({}),
+      dispatch: (action) => dispatched.push(action),
+    };
+    const upload = () => {
+      const form = new FormData();
+      form.append("documents", new Blob(["pdf"]), "certificate.pdf");
+      return apiBaseQuery(
+        { url: "/api/instructor-applications/me", method: "POST", body: form },
+        api,
+        {},
+      );
+    };
+
+    const sent = await upload();
+    assert.deepEqual(sent.data, { ok: true });
+    assert.deepEqual(calls, [
+      "GET /api/auth/me",
+      "POST /api/auth/refresh",
+      "POST /api/instructor-applications/me",
+    ]);
+    assert.equal(dispatched.at(-1).payload._id, "user");
+
+    calls.length = 0;
+    refreshWorks = false;
+    const refused = await upload();
+    assert.equal(refused.error.status, 401);
+    assert.deepEqual(calls, ["GET /api/auth/me", "POST /api/auth/refresh"]);
+    assert.equal(dispatched.at(-1).payload, null);
   } finally {
     globalThis.fetch = originalFetch;
     await unlink(output);

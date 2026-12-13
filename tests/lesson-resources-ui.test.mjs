@@ -127,6 +127,13 @@ test(
       globalThis.fetch = async (request) => {
         assert.equal(request.credentials, "include");
         const url = new URL(request.url);
+        // Uploads confirm the login before sending files.
+        if (url.pathname === "/api/auth/me")
+          return Response.json({
+            _id: "instructor",
+            role: "instructor",
+            expires: Date.now() + 3_600_000,
+          });
         assert.match(
           url.pathname,
           /^\/api\/learning\/courses\/course1\/sections\/section1\/lessons\/lesson1\/resources/,
