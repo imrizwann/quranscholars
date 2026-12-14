@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 import MarketingHero from "@/components/marketing/MarketingHero.jsx";
 import LegalDocument from "@/components/legal/LegalDocument.jsx";
 
-const LAST_UPDATED = "4 December 2026";
+const LAST_UPDATED = "14 December 2026";
 const EMAIL = "contact@darslearn.com";
 
 const summary = [
@@ -20,7 +20,7 @@ const summary = [
   {
     icon: LockKeyhole,
     title: "Never sold",
-    text: "We do not sell your personal information or use advertising trackers.",
+    text: "We never sell your personal information. We use Meta's advertising tools to measure our ads, and you can opt out at any time.",
   },
   {
     icon: SlidersHorizontal,
@@ -43,6 +43,7 @@ const sections = [
       "Messages you send us through the contact form or by email.",
       "For instructors: application details (name, email, teaching background, languages) and documents submitted for review, course content, the social profile links you add, earnings and payout records, and which version of the Instructor Agreement you accepted and when.",
       "Technical information such as device and browser type, IP address, login sessions, and error logs.",
+      "Advertising details: if you reach DarsLearn from one of our ads or campaign links, the campaign source and name in that link and Meta's click reference, plus the advertising cookies described below.",
     ],
   },
   {
@@ -57,6 +58,7 @@ const sections = [
       "Review instructor applications and pay instructors their earnings.",
       "Prevent fraud, account sharing, and misuse, and meet our legal obligations.",
       "Improve reliability, accessibility, and the learning experience.",
+      "Measure how well our Facebook and Instagram ads work, show them to people likely to be interested, avoid showing them to existing learners, and reach people similar to our learners.",
     ],
   },
   {
@@ -83,8 +85,38 @@ const sections = [
       "Background processing: Redis Cloud",
       "Email delivery: Resend",
       "Login with Google, if you choose it: Google",
+      "Advertising measurement: Meta Platforms (Facebook and Instagram)",
     ],
     note: "We do not sell personal information. We may disclose information when the law requires it, or when needed to protect learners, instructors, or the platform.",
+  },
+  {
+    id: "advertising",
+    title: "Advertising on Facebook and Instagram",
+    paragraphs: [
+      "We advertise DarsLearn on Facebook and Instagram, which are run by Meta Platforms. To learn whether our ads work and to show them to the right people, we use the Meta Pixel on our public pages and checkout, and Meta's Conversions API from our servers. The Pixel does not run inside your lessons. These tools share the following with Meta:",
+    ],
+    items: [
+      "Actions on DarsLearn: visiting our pages, signing up, starting a checkout, and completing a purchase, with the amount and currency.",
+      "Details that help Meta match these actions to a Facebook or Instagram account: your email address and phone number, scrambled with a one-way hash before they are sent, an account reference, your IP address, browser and device details, and Meta's cookies.",
+    ],
+    note: "We never send Meta your lessons, progress, notes, quiz results, certificates, messages, or card and bank details. Because the Pixel sees which of our pages you open, Meta can see the address of a course page you visit. Meta uses what it receives under its own privacy policy and may combine it with what it already knows about your accounts.",
+  },
+  {
+    id: "advertising-choices",
+    title: "Your advertising choices",
+    items: [
+      "In regions where the law requires us to ask for your consent first, these tools do not run until you agree.",
+      `Email ${EMAIL} at any time and we will stop sharing your account's actions with Meta. This does not affect your account or your courses.`,
+      "Change your ad settings in your Facebook or Instagram account.",
+      "Clear or block Meta's cookies in your browser settings, or use a browser or extension that blocks ad trackers. DarsLearn works the same without them.",
+    ],
+  },
+  {
+    id: "international",
+    title: "Where your information is processed",
+    paragraphs: [
+      "Some of the providers above, including Meta, store or process information outside your country, for example in the United States or Europe. We choose providers that commit to protecting the information they handle for us.",
+    ],
   },
   {
     id: "retention",
@@ -93,6 +125,7 @@ const sections = [
       "We keep your account and learning information while your account is active. Purchase and payment records are kept for as long as accounting, tax, and other legal requirements need them, even after an account is deleted.",
       "Certificates are kept while your account is active. If a payment is refunded or disputed, its certificate is withdrawn and its public page no longer shows your details. Deleting your account removes your certificates and their public pages, and the stored PDF files are deleted. Copies you have already downloaded or shared are not affected.",
       "Records of which version of the Instructor Agreement an instructor accepted, and when, are kept as legal records even after an account is deleted. They contain only an account reference, the version and the date.",
+      "Advertising details linked to your account, such as the campaign you came from, are deleted when you delete your account. Information already sent to Meta is kept under Meta's own policy.",
       "Some records may also be kept to resolve disputes or prevent misuse. When information is no longer needed, we delete or anonymise it.",
     ],
   },
@@ -124,6 +157,7 @@ const sections = [
       "Ask for a copy of the personal information we hold about you.",
       "Ask us to delete your information, where the law allows it.",
       "Withdraw consent for optional communications.",
+      "Ask us to stop sharing your activity with Meta for advertising.",
       "Raise a concern about how your information is handled.",
     ],
     note: `To make a request, email ${EMAIL} from your registered email address so we can verify it is you.`,
@@ -132,7 +166,8 @@ const sections = [
     id: "cookies",
     title: "Cookies and browser storage",
     paragraphs: [
-      "We use essential cookies and browser storage to keep you logged in, protect your account, and remember your preferences. We do not use advertising cookies. If you block them, signing in and some features will stop working.",
+      "We use essential cookies and browser storage to keep you logged in, protect your account, and remember your preferences. If you block them, signing in and some features will stop working.",
+      "We also use advertising cookies from Meta, such as _fbp and _fbc, to measure our ads, as explained in Advertising on Facebook and Instagram. Blocking these does not affect how DarsLearn works.",
     ],
   },
   {
