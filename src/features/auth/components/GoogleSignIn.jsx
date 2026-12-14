@@ -7,6 +7,12 @@ import { setUser } from "@/store/slices/userSlice.js";
 import { loginDestination } from "@/components/guards/loginDestination.js";
 import { userMessage } from "@/lib/user-messages.js";
 import AuthInput from "./AuthInput.jsx";
+import {
+  forgetAdSource,
+  pixelEventId,
+  readAdSource,
+  trackPixelEvent,
+} from "@/features/marketing/ad-tracking.js";
 
 export default function GoogleSignIn(props) {
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
@@ -47,10 +53,20 @@ function GoogleSignInEnabled({ clientId, disabled, onBusyChange, returnTo }) {
         !Number.isFinite(user.expires)
       )
         throw new Error("Invalid session response");
+      if (user.newAccount === true) {
+        // Same event ID as the server's Conversions API event, so Meta counts one.
+        trackPixelEvent(
+          "CompleteRegistration",
+          pixelEventId.registration(user._id),
+        );
+        forgetAdSource();
+      }
+      const session = { ...user };
+      delete session.newAccount;
       await store.dispatch(
-        userAuthApi.util.upsertQueryData("me", undefined, user),
+        userAuthApi.util.upsertQueryData("me", undefined, session),
       );
-      store.dispatch(setUser(user));
+      store.dispatch(setUser(session));
       setPassword("");
       navigate(loginDestination(user, props.current.returnTo), {
         replace: true,
@@ -104,7 +120,10 @@ function GoogleSignInEnabled({ clientId, disabled, onBusyChange, returnTo }) {
           ux_mode: "popup",
           callback: (response) => {
             if (current && typeof response?.credential === "string")
-              void authenticate("google", { credential: response.credential });
+              void authenticate("google", {
+                credential: response.credential,
+                ...(readAdSource() && { attribution: readAdSource() }),
+              });
           },
         });
         container.current.replaceChildren();

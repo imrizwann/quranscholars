@@ -1,0 +1,484 @@
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  CircleAlert,
+  Megaphone,
+  Search,
+  Send,
+  Users,
+} from "lucide-react";
+import { WorkspacePage } from "@/components/lms/WorkspaceUI.jsx";
+import AsyncButton from "@/components/ui/AsyncButton.jsx";
+import LoadingState from "@/components/feedback/LoadingState.jsx";
+import { userMessage } from "@/lib/user-messages.js";
+import { ensureRegion } from "@/features/marketing/ad-tracking.js";
+import {
+  useGetMarketingLearnersQuery,
+  useGetMarketingOverviewQuery,
+  useSetLearnerAdTrackingMutation,
+  useSetMetaTrackingSwitchMutation,
+} from "@/services/api/marketingApi.js";
+import "./admin-marketing.css";
+
+const EVENT_LABELS = {
+  CompleteRegistration: "Sign-ups",
+  InitiateCheckout: "Checkouts started",
+  Purchase: "Purchases",
+};
+const REASONS = {
+  timeout: "Meta did not answer in time",
+  network: "Network error",
+  too_old: "Older than 7 days",
+  too_many_attempts: "Gave up after 4 attempts",
+};
+const reasonText = (code) =>
+  REASONS[code] ||
+  (/^http_4\d\d/.test(code)
+    ? `Meta rejected it (${code.replace("http_", "")})`
+    : /^http_5\d\d/.test(code)
+      ? "Meta was unavailable"
+      : code);
+const date = (value, time = false) =>
+  value
+    ? new Intl.DateTimeFormat(undefined, {
+        dateStyle: "medium",
+        ...(time && { timeStyle: "short" }),
+      }).format(new Date(value))
+    : "";
+
+function QueryError({ query, label }) {
+  return (
+    <div className="mk-error" role="alert">
+      <CircleAlert size={16} aria-hidden="true" />
+      <span>{userMessage(query.error, `${label} could not be loaded.`)}</span>
+      <AsyncButton
+        className="cw-button"
+        loading={query.isFetching}
+        loadingLabel="Retrying"
+        onClick={query.refetch}
+      >
+        Try again
+      </AsyncButton>
+    </div>
+  );
+}
+
+function SetupList({ setup }) {
+  const items = [
+    {
+      ok: setup.pixel,
+      label: "Meta Pixel ID",
+      help: "Set META_PIXEL_ID on the API.",
+    },
+    {
+      ok: setup.conversionsApi,
+      label: "Conversions API token",
+      help: "Set META_CAPI_ACCESS_TOKEN on the API. Without it only the Pixel runs.",
+    },
+    {
+      ok: setup.regionCheck,
+      label: "Visitor region check",
+      help: "Set the same GEO_COOKIE_SECRET on the API and on Vercel. Without it nobody is tracked.",
+    },
+    {
+      ok: setup.database,
+      label: "Database indexes",
+      okText: " are ready",
+      help: "Run npm run migrate:indexes on this database before turning tracking on.",
+    },
+  ];
+  return (
+    <ul className="mk-setup">
+      {items.map((item) => (
+        <li key={item.label} data-ok={item.ok || undefined}>
+          {item.ok ? (
+            <CheckCircle2 size={16} aria-hidden="true" />
+          ) : (
+            <AlertTriangle size={16} aria-hidden="true" />
+          )}
+          <span>
+            <strong>{item.label}</strong>
+            {item.ok
+              ? item.okText || " is set"
+              : ` ${item.okText ? "are" : "is"} missing. ${item.help}`}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const regionName = (code) => {
+  try {
+    return new Intl.DisplayNames(undefined, { type: "region" }).of(code);
+  } catch {
+    return code;
+  }
+};
+
+// Confirms, with tracking still off, that Vercel and the API share the secret.
+function BrowserCheck({ browser }) {
+  if (!browser) return null;
+  let text;
+  let ok = false;
+  if (browser.verified) {
+    ok = true;
+    text = `Your browser was located in ${regionName(browser.country)} by the website, and the API trusted it. Visitors there ${browser.wouldTrack ? "would be" : "would not be"} tracked.`;
+  } else if (browser.developmentCountry)
+    text = `Local development: the API assumes ${regionName(browser.country)} (META_DEV_COUNTRY).`;
+  else if (browser.cookiePresent)
+    text =
+      "Your browser has a region cookie the API could not verify. GEO_COOKIE_SECRET differs between Vercel and the API.";
+  else
+    text =
+      "No region cookie yet. Open the home page in this browser, then reload this page. If it stays like this, check GEO_COOKIE_SECRET and GEO_COOKIE_DOMAIN on Vercel.";
+  return (
+    <p className="mk-note" data-tone={ok ? undefined : "warning"}>
+      {ok ? (
+        <CheckCircle2 size={15} aria-hidden="true" />
+      ) : (
+        <AlertTriangle size={15} aria-hidden="true" />
+      )}
+      <span>
+        <strong>Your browser: </strong>
+        {text}
+      </span>
+    </p>
+  );
+}
+
+function TrackingSwitch({ overview }) {
+  const [save, saving] = useSetMetaTrackingSwitchMutation();
+  const on = overview.switch.enabled;
+  const ready =
+    overview.setup.pixel &&
+    overview.setup.regionCheck &&
+    overview.setup.database !== false;
+  async function toggle() {
+    try {
+      const result = await save(!on).unwrap();
+      toast.success(
+        result.enabled ? "Meta tracking turned on" : "Meta tracking turned off",
+      );
+    } catch (failure) {
+      toast.error(userMessage(failure, "The switch could not be changed."));
+    }
+  }
+  return (
+    <section className="studio-panel mk-panel" aria-labelledby="mk-switch">
+      <div className="mk-head">
+        <span className="mk-icon" aria-hidden="true">
+          <Megaphone size={18} />
+        </span>
+        <div>
+          <h2 id="mk-switch">Meta tracking</h2>
+          <p>
+            One switch for the Pixel and the Conversions API. Changes take
+            effect within about 30 seconds, without a deploy. EU/EEA, UK and
+            Swiss visitors, visitors whose country is unknown and opted-out
+            learners are never tracked.
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-label="Meta tracking"
+          className="mk-switch"
+          data-on={on || undefined}
+          disabled={saving.isLoading || (!on && !ready)}
+          onClick={toggle}
+        >
+          <span className="mk-switch-track" aria-hidden="true">
+            <span />
+          </span>
+          {on ? "On" : "Off"}
+        </button>
+      </div>
+      {!on && !ready && (
+        <p className="mk-note">
+          Finish the setup below before turning tracking on.
+        </p>
+      )}
+      <SetupList setup={overview.setup} />
+      <BrowserCheck browser={overview.yourBrowser} />
+      {overview.setup.testEventCode && (
+        <p className="mk-note" data-tone="warning">
+          <AlertTriangle size={15} aria-hidden="true" />
+          META_TEST_EVENT_CODE is set: server events go to Meta&apos;s Test
+          Events tool, not to your ad reports. Remove it after testing.
+        </p>
+      )}
+      <p className="mk-meta">
+        Graph API {overview.setup.graphApiVersion}
+        {overview.switch.updatedAt &&
+          ` · Switch last changed ${date(overview.switch.updatedAt, true)}`}
+      </p>
+    </section>
+  );
+}
+
+function Delivery({ overview }) {
+  return (
+    <section className="studio-panel mk-panel" aria-labelledby="mk-delivery">
+      <div className="mk-head">
+        <span className="mk-icon" aria-hidden="true">
+          <Send size={18} />
+        </span>
+        <div>
+          <h2 id="mk-delivery">Server events</h2>
+          <p>
+            Conversions API events from the last {overview.retentionDays} days.
+            Meta removes duplicates of the same action sent by the Pixel.
+          </p>
+        </div>
+      </div>
+      <div className="mk-table-wrap">
+        <table className="mk-table">
+          <thead>
+            <tr>
+              <th scope="col">Event</th>
+              <th scope="col">Sent</th>
+              <th scope="col">Waiting</th>
+              <th scope="col">Failed</th>
+              <th scope="col">Not sent</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Object.entries(EVENT_LABELS).map(([name, label]) => {
+              const counts = overview.events[name] || {};
+              return (
+                <tr key={name}>
+                  <th scope="row">{label}</th>
+                  <td>{counts.sent || 0}</td>
+                  <td>{(counts.pending || 0) + (counts.sending || 0)}</td>
+                  <td data-alert={counts.failed > 0 || undefined}>
+                    {counts.failed || 0}
+                  </td>
+                  <td>{counts.cancelled || 0}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="mk-meta">
+        &quot;Not sent&quot; means the learner opted out, tracking was switched
+        off, or the account was deleted before sending.
+      </p>
+      {overview.recentFailures.length > 0 && (
+        <ul className="mk-failures" aria-label="Recent failures">
+          {overview.recentFailures.map((item, index) => (
+            <li key={`${item.name}-${index}`}>
+              <strong>{EVENT_LABELS[item.name] || item.name}</strong>
+              <span>{reasonText(item.reason)}</span>
+              <time dateTime={item.at}>{date(item.at, true)}</time>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function Source({ source }) {
+  if (!source) return <span className="mk-muted">Not recorded</span>;
+  const main = [source.source, source.medium].filter(Boolean).join(" / ");
+  return (
+    <span className="mk-source">
+      <span>
+        {main || (source.metaClick ? "Meta ad" : "Unknown")}
+        {source.metaClick && main && (
+          <span className="mk-badge">Meta ad click</span>
+        )}
+      </span>
+      {source.campaign && (
+        <span className="mk-muted">Campaign: {source.campaign}</span>
+      )}
+      {source.landingPath && (
+        <span className="mk-muted">Landed on {source.landingPath}</span>
+      )}
+    </span>
+  );
+}
+
+function LearnerToggle({ learner }) {
+  const [save, saving] = useSetLearnerAdTrackingMutation();
+  const on = !learner.adTrackingOptOut;
+  async function toggle() {
+    try {
+      await save({ id: learner._id, optOut: on }).unwrap();
+      toast.success(
+        on
+          ? `Ad measurement turned off for ${learner.name || "this learner"}`
+          : `Ad measurement turned back on for ${learner.name || "this learner"}`,
+      );
+    } catch (failure) {
+      toast.error(userMessage(failure, "The setting could not be changed."));
+    }
+  }
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={`Ad measurement for ${learner.name || learner.email}`}
+      className="mk-switch mk-switch-small"
+      data-on={on || undefined}
+      disabled={saving.isLoading}
+      onClick={toggle}
+    >
+      <span className="mk-switch-track" aria-hidden="true">
+        <span />
+      </span>
+      {on ? "On" : "Opted out"}
+    </button>
+  );
+}
+
+function Learners() {
+  const [page, setPage] = useState(1);
+  const [draft, setDraft] = useState("");
+  const [search, setSearch] = useState("");
+  const query = useGetMarketingLearnersQuery({ page, search });
+  const data = query.currentData;
+  function submit(event) {
+    event.preventDefault();
+    setPage(1);
+    setSearch(draft.trim().slice(0, 80));
+  }
+  return (
+    <section className="studio-panel mk-panel" aria-labelledby="mk-learners">
+      <div className="mk-head">
+        <span className="mk-icon" aria-hidden="true">
+          <Users size={18} />
+        </span>
+        <div>
+          <h2 id="mk-learners">Learners and where they came from</h2>
+          <p>
+            Source is the ad or campaign link a learner arrived from before
+            signing up. It is saved only when ad measurement was allowed.
+          </p>
+        </div>
+      </div>
+      <form className="mk-search" role="search" onSubmit={submit}>
+        <label htmlFor="mk-search-input" className="sr-only">
+          Search learners by name or email
+        </label>
+        <Search size={16} aria-hidden="true" />
+        <input
+          id="mk-search-input"
+          type="search"
+          value={draft}
+          maxLength={80}
+          placeholder="Search by name or email"
+          onChange={(event) => setDraft(event.target.value)}
+        />
+        <button type="submit" className="cw-button">
+          Search
+        </button>
+      </form>
+      {query.error && <QueryError query={query} label="Learners" />}
+      {!data && !query.error && <LoadingState label="Loading learners" />}
+      {data && data.learners.length === 0 && (
+        <p className="mk-muted mk-empty">
+          {search ? "No learners match this search." : "No learners yet."}
+        </p>
+      )}
+      {data && data.learners.length > 0 && (
+        <>
+          <div className="mk-table-wrap">
+            <table className="mk-table mk-learners">
+              <thead>
+                <tr>
+                  <th scope="col">Learner</th>
+                  <th scope="col">Joined</th>
+                  <th scope="col">Source</th>
+                  <th scope="col">Ad measurement</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.learners.map((learner) => (
+                  <tr key={learner._id}>
+                    <th scope="row">
+                      <span className="mk-person">
+                        <strong>{learner.name || "Learner"}</strong>
+                        <span className="mk-muted">{learner.email}</span>
+                      </span>
+                    </th>
+                    <td>{date(learner.joinedAt)}</td>
+                    <td>
+                      <Source source={learner.source} />
+                    </td>
+                    <td>
+                      <LearnerToggle learner={learner} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <nav className="mk-pages" aria-label="Learner pages">
+            <button
+              type="button"
+              className="cw-button"
+              disabled={page <= 1 || query.isFetching}
+              onClick={() => setPage((value) => Math.max(1, value - 1))}
+            >
+              <ChevronLeft size={16} aria-hidden="true" /> Previous
+            </button>
+            <span>
+              Page {data.page} of {data.pages} · {data.total} learners
+            </span>
+            <button
+              type="button"
+              className="cw-button"
+              disabled={page >= data.pages || query.isFetching}
+              onClick={() => setPage((value) => value + 1)}
+            >
+              Next <ChevronRight size={16} aria-hidden="true" />
+            </button>
+          </nav>
+        </>
+      )}
+    </section>
+  );
+}
+
+export default function AdminMarketing() {
+  // The region cookie comes from the website, so get it before asking the API.
+  const [regionReady, setRegionReady] = useState(false);
+  useEffect(() => {
+    let live = true;
+    ensureRegion().then(() => live && setRegionReady(true));
+    return () => {
+      live = false;
+    };
+  }, []);
+  const overview = useGetMarketingOverviewQuery(undefined, {
+    skip: !regionReady,
+  });
+  return (
+    <WorkspacePage
+      eyebrow="Administration"
+      title="Marketing"
+      description="Meta ad measurement for Facebook and Instagram, and where learners came from."
+    >
+      {overview.error && <QueryError query={overview} label="Marketing" />}
+      {!overview.currentData && !overview.error && (
+        <LoadingState label="Loading marketing" />
+      )}
+      {overview.currentData && (
+        <div className="mk-grid">
+          <TrackingSwitch overview={overview.currentData} />
+          <Delivery overview={overview.currentData} />
+        </div>
+      )}
+      <Learners />
+    </WorkspacePage>
+  );
+}

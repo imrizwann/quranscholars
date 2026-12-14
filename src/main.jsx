@@ -21,6 +21,10 @@ const CoursePolicy = lazy(() => import("@/pages/legal/CoursePolicy.jsx"));
 const AdminOperations = lazy(
   () => import("@/pages/instructor/AdminOperations.jsx"),
 );
+const AdminMarketing = lazy(
+  () => import("@/pages/instructor/AdminMarketing.jsx"),
+);
+const AdChoices = lazy(() => import("@/pages/legal/AdChoices.jsx"));
 const RevenueDashboard = lazy(
   () => import("@/features/revenue/RevenueDashboard.jsx"),
 );
@@ -391,6 +395,7 @@ const router = createBrowserRouter([
       },
 
       { path: "/privacy", element: <PrivacyPolicy /> },
+      { path: "/ad-choices", element: <AdChoices /> },
       { path: "/course-policy", element: <CoursePolicy /> },
       { path: "/terms", element: <LegalPolicyPage document="terms" /> },
       {
@@ -458,6 +463,15 @@ const router = createBrowserRouter([
           </AdminRoute>
         ),
         children: [{ index: true, element: <AdminOperations /> }],
+      },
+      {
+        path: "/admin/marketing",
+        element: (
+          <AdminRoute>
+            <WorkspaceLayout type="admin" />
+          </AdminRoute>
+        ),
+        children: [{ index: true, element: <AdminMarketing /> }],
       },
       {
         path: "/admin/instructor-applications",

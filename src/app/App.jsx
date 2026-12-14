@@ -12,6 +12,7 @@ import WebSocketClient from "@/realtime/WebSocketClient.jsx";
 import AppToaster from "@/components/feedback/AppToaster.jsx";
 import RouteMetadata from "@/components/marketing/RouteMetadata.jsx";
 import FormLabelBehavior from "@/components/forms/FormLabelBehavior.jsx";
+import MetaPixel from "@/features/marketing/MetaPixel.jsx";
 function App() {
   useMeQuery();
   useSessionRenewal();
@@ -29,6 +30,7 @@ function App() {
       <RouteScrollManager />
       <FormLabelBehavior />
       <RouteMetadata />
+      <MetaPixel />
       <AppToaster />
       <WebSocketClient />
       <div>

@@ -11,6 +11,12 @@ import AuthPage from "@/features/auth/components/AuthPage.jsx";
 import AuthInput from "@/features/auth/components/AuthInput.jsx";
 import GoogleSignIn from "@/features/auth/components/GoogleSignIn.jsx";
 import AsyncButton from "@/components/ui/AsyncButton.jsx";
+import {
+  forgetAdSource,
+  pixelEventId,
+  readAdSource,
+  trackPixelEvent,
+} from "@/features/marketing/ad-tracking.js";
 
 export default function Register() {
   const [name, setName] = useState("");
@@ -49,11 +55,21 @@ export default function Register() {
     setIsLoading(true);
     setError("");
     try {
+      const attribution = readAdSource();
       const result = await register({
         name: name.trim(),
         email: email.trim().toLowerCase(),
         password,
+        ...(attribution && { attribution }),
       }).unwrap();
+      // Same event ID as the server's Conversions API event, so Meta counts one.
+      if (result?.user?._id) {
+        trackPixelEvent(
+          "CompleteRegistration",
+          pixelEventId.registration(result.user._id),
+        );
+        forgetAdSource();
+      }
       navigate("/login", {
         replace: true,
         state: {

@@ -23,6 +23,12 @@ import {
 import { userMessage } from "@/lib/user-messages.js";
 import { enrollmentFailureMessage } from "@/features/payments/enrollment-feedback.js";
 import { openRazorpayCheckout } from "@/features/payments/razorpay-checkout.js";
+import {
+  orderValue,
+  pixelEventId,
+  trackPixelEvent,
+  trackPurchaseOnce,
+} from "@/features/marketing/ad-tracking.js";
 
 const awaitingConfirmation =
   "We could not confirm your payment yet. Check payment status again shortly; do not make another payment.";
@@ -177,6 +183,12 @@ function EnrollmentAction({ course, user }) {
     const timer = setTimeout(() => setPolling(false), 120000);
     return () => clearTimeout(timer);
   }, [intentId, payment?.state, pollRevision]);
+  // The amount comes from the server's order, and the API sends the matching
+  // Purchase event only after the gateway confirms payment.
+  useEffect(() => {
+    if (payment?.state === "paid" && payment.intentId)
+      trackPurchaseOnce(payment.intentId, orderValue(payment));
+  }, [payment]);
   useEffect(() => {
     if (payment?.state && payment.state !== "pending") {
       dispatch(
@@ -231,6 +243,12 @@ function EnrollmentAction({ course, user }) {
         setLatest(result);
         setIntentId(result.intentId);
         if (result.state === "pending") {
+          // Same event ID as the server's event for this order (sent once per order).
+          trackPixelEvent(
+            "InitiateCheckout",
+            pixelEventId.checkout(result.intentId),
+            orderValue(result),
+          );
           if (result.checkout?.provider === "razorpay") {
             setCheckoutDelayed(false);
             setCheckoutOpen(true);

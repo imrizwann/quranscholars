@@ -9,6 +9,7 @@ const names = {
   "/contact": "Contact",
   "/course-policy": "Refund & cancellation policy",
   "/privacy": "Privacy policy",
+  "/ad-choices": "Ad choices",
   "/get-started": "Get started",
   "/login": "Log in",
   "/register": "Create your account",

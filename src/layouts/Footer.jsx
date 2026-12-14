@@ -59,6 +59,7 @@ function footerColumns(signedIn, role) {
         { to: "/verify", label: "Verify a certificate" },
         { to: "/course-policy", label: "Refund policy" },
         { to: "/privacy", label: "Privacy policy" },
+        { to: "/ad-choices", label: "Ad choices" },
         { to: "/terms", label: "Terms and conditions" },
         { to: "/instructor-agreement", label: "Instructor agreement" },
       ],

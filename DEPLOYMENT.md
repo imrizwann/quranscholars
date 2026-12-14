@@ -26,6 +26,21 @@ public: never put secrets in them. The payment public key comes from the backend
 checkout response; no frontend merchant secret or test-key variable is required.
 Keep server credentials out of the frontend build environment altogether.
 
+## Server-side settings (Vercel Function)
+
+`api/visitor-region.js` is a Vercel Function, not part of the static bundle. It
+reads Vercel's visitor country header and sets a short, signed `dl_region` cookie
+that the API uses to keep Meta ad tracking off for EU/EEA, UK and Swiss visitors.
+
+| Variable (Vercel, not `VITE_`) | Value |
+| --- | --- |
+| `GEO_COOKIE_SECRET` | Secret, 32+ random characters, identical to the API's `GEO_COOKIE_SECRET` |
+| `GEO_COOKIE_DOMAIN` | `darslearn.com`, so `api.darslearn.com` receives the cookie |
+
+Without them nobody is tracked (the safe default). Other hosts can skip the
+function; the API then treats every visitor's country as unknown. The Meta Pixel
+ID is not a build setting: the API sends it only when tracking is allowed.
+
 ## Routing and HTTPS contract
 
 1. Serve HTTPS and redirect HTTP at the public edge. Redirect alternate domains
