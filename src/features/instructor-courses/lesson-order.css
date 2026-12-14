@@ -1,0 +1,374 @@
+/* Reorder lessons dialog. Same frame as the section quiz dialog; the
+   confirmation modal (z-index 110+) stays above it. */
+.lo-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 104;
+  background: rgb(24 32 29 / 0.48);
+  backdrop-filter: blur(2px);
+  opacity: 1;
+  transition: opacity 150ms ease-out;
+}
+.lo-backdrop[data-starting-style],
+.lo-backdrop[data-ending-style] {
+  opacity: 0;
+}
+.lo-dialog {
+  position: fixed;
+  z-index: 105;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  width: min(760px, calc(100vw - 48px));
+  max-height: min(880px, calc(100dvh - 48px));
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  box-shadow:
+    0 30px 70px -24px rgb(6 41 37 / 0.42),
+    0 2px 8px rgb(6 41 37 / 0.08);
+  outline: none;
+  translate: -50% -50%;
+  opacity: 1;
+  transition:
+    opacity 180ms ease-out,
+    translate 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+.lo-dialog[data-starting-style],
+.lo-dialog[data-ending-style] {
+  opacity: 0;
+  translate: -50% calc(-50% - 8px);
+}
+.lo-dialog[data-ending-style] {
+  transition-duration: 120ms;
+  transition-timing-function: ease-in;
+}
+
+/* Header */
+.lo-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.lo-head-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary) 9%, var(--surface));
+  color: var(--primary);
+}
+.lo-head-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.lo-title {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.lo-subtitle {
+  margin-top: 2px;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-label);
+  line-height: 1.5;
+}
+.lo-subtitle strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.lo-dialog .lo-close {
+  flex: 0 0 36px;
+  width: 36px;
+  min-height: 36px;
+}
+
+/* Body */
+.lo-body {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 16px 20px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  background: color-mix(in srgb, var(--primary) 2%, var(--surface));
+}
+.lo-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted-foreground);
+  font-size: var(--font-size-label);
+  line-height: 1.5;
+}
+.lo-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.lo-note[data-live] {
+  border-color: color-mix(in srgb, var(--warning) 30%, var(--border));
+  background: color-mix(in srgb, var(--warning) 7%, var(--surface));
+  color: var(--foreground);
+}
+.lo-note[data-live] svg {
+  color: var(--warning);
+}
+.lo-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 32px 16px;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+.lo-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+/* The list */
+.lo-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lo-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 8px 10px 8px 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(6 41 37 / 0.04);
+}
+/* A lesson not at its saved position is marked with an accent edge. */
+.lo-row[data-moved] {
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  box-shadow:
+    inset 3px 0 0 var(--primary),
+    0 1px 2px rgb(6 41 37 / 0.04);
+}
+.lo-row[data-dragging] {
+  z-index: 2;
+  border-color: var(--primary);
+  box-shadow:
+    0 18px 36px -18px rgb(6 41 37 / 0.45),
+    0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
+  cursor: grabbing;
+}
+.lo-handle {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: grab;
+  /* The handle takes the gesture, so touch screens drag instead of scrolling. */
+  touch-action: none;
+}
+.lo-handle:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 7%, var(--surface));
+  color: var(--primary);
+}
+.lo-handle:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+.lo-handle:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.lo-row[data-dragging] .lo-handle {
+  cursor: grabbing;
+  color: var(--primary);
+}
+.lo-position {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--primary) 4%, var(--surface));
+  color: var(--primary);
+  font-size: var(--font-size-label);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.lo-row[data-moved] .lo-position {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.lo-copy {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.lo-lesson-title {
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.lo-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.lo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.lo-chip[data-status="COMPLETED"],
+.lo-chip[data-published] {
+  border-color: color-mix(in srgb, var(--success) 25%, var(--border));
+  background: color-mix(in srgb, var(--success) 7%, var(--surface));
+  color: var(--success);
+}
+.lo-chip[data-status="FAILED"] {
+  border-color: color-mix(in srgb, var(--destructive) 25%, var(--border));
+  background: color-mix(in srgb, var(--destructive) 7%, var(--surface));
+  color: var(--destructive);
+}
+.lo-duration {
+  font-variant-numeric: tabular-nums;
+}
+.lo-was {
+  border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+  background: color-mix(in srgb, var(--primary) 7%, var(--surface));
+  color: var(--primary);
+}
+.lo-moves {
+  display: flex;
+  gap: 6px;
+}
+.lo-dialog .lo-move {
+  flex: 0 0 38px;
+  width: 38px;
+  min-height: 38px;
+}
+.lo-move:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Footer */
+.lo-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 -10px 24px -20px rgb(6 41 37 / 0.35);
+}
+.lo-summary {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-label);
+}
+.lo-summary[data-changed] {
+  color: var(--primary);
+  font-weight: 600;
+}
+.lo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+.lo-actions .lo-save {
+  margin-right: 0;
+}
+
+@media (max-width: 640px) {
+  .lo-dialog {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    translate: 0 0;
+  }
+  .lo-dialog[data-starting-style],
+  .lo-dialog[data-ending-style] {
+    translate: 0 -8px;
+  }
+  .lo-head,
+  .lo-body,
+  .lo-foot {
+    padding-inline: 14px;
+  }
+  .lo-row {
+    gap: 4px 8px;
+    padding-right: 8px;
+  }
+  .lo-handle {
+    width: 32px;
+  }
+  /* The arrows stack so the title keeps most of the width. */
+  .lo-moves {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .lo-dialog .lo-move {
+    flex-basis: 40px;
+    width: 40px;
+    min-height: 36px;
+  }
+  .lo-actions {
+    width: 100%;
+  }
+  .lo-actions > * {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lo-backdrop,
+  .lo-dialog {
+    transition: none;
+  }
+}

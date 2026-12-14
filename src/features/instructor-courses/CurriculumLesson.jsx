@@ -10,6 +10,7 @@ import LessonResources from "@/features/recorded-courses/components/LessonResour
 export default function CurriculumLesson({
   lesson,
   index,
+  number = index + 1,
   target,
   path,
   disabled,
@@ -38,7 +39,7 @@ export default function CurriculumLesson({
       onOpenChange={setOpen}
       heading={
         <div className="cw-lesson-title">
-          <span className="cw-section-number">{index + 1}</span>
+          <span className="cw-section-number">{number}</span>
           <h3>{lesson.title}</h3>
         </div>
       }

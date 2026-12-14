@@ -355,6 +355,33 @@ const instructorCoursesApi = createApi({
       extraOptions: { validate: isPage("items") },
       providesTags: (_result, _error, args) => [lessonTag(args)],
     }),
+    // Every lesson in the section, in order, for arranging. Not paginated: a
+    // new order must cover the whole section.
+    getLessonOrder: builder.query({
+      query: (args) => ({ url: `${lessonsUrl(args)}/order` }),
+      extraOptions: {
+        validate: (data) =>
+          Array.isArray(data?.lessons) &&
+          data.lessons.every(
+            (lesson) => hasId(lesson?._id) && typeof lesson.title === "string",
+          ),
+      },
+      providesTags: (_result, _error, args) => [lessonTag(args)],
+    }),
+    // previousLessonIds is the order the instructor started from; the API
+    // refuses the save if the section changed since, instead of overwriting it.
+    reorderLessons: builder.mutation({
+      query: ({ lessonIds, previousLessonIds, ...args }) => ({
+        url: `${lessonsUrl(args)}/order`,
+        method: "PUT",
+        body: { lessonIds, previousLessonIds },
+      }),
+      extraOptions: {
+        validate: (data) =>
+          typeof data?.changed === "boolean" && Array.isArray(data.lessons),
+      },
+      invalidatesTags: onSuccess((args) => [lessonTag(args)]),
+    }),
     getDeletion: builder.query({
       query: ({ deletionId }) => ({
         url: `${root}/deletions/${encodeURIComponent(deletionId)}`,
@@ -509,5 +536,7 @@ export const {
   useDeleteVideoMutation,
   usePrepareVideoUploadMutation,
   useProcessVideoMutation,
+  useGetLessonOrderQuery,
+  useReorderLessonsMutation,
 } = instructorCoursesApi;
 export default instructorCoursesApi;

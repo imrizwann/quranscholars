@@ -634,6 +634,25 @@
 .cw-lesson-metadata textarea {
   min-height: 80px;
 }
+/* Lesson count and "Reorder lessons", above the lessons of the selected section. */
+.cw-lesson-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.cw-lesson-count {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-label);
+}
+.cw-lesson-count strong {
+  color: var(--foreground);
+  font-weight: 650;
+}
 .cw-lesson {
   margin-top: 22px;
   border: 1px solid var(--border);
