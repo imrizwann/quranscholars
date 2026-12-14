@@ -37,6 +37,7 @@ const studio = {
   updateCourse: feedback("Saving course details…", "Course details saved"),
   updateSection: feedback("Saving section…", "Section updated"),
   updateLesson: feedback("Saving lesson…", "Lesson updated"),
+  reorderLessons: feedback("Saving lesson order…", "Lesson order saved"),
   updatePricing: feedback("Saving pricing…", "Pricing updated"),
   uploadThumbnail: feedback("Uploading course cover…", "Course cover updated"),
   saveSectionQuiz: feedback("Saving quiz…", "Quiz saved"),

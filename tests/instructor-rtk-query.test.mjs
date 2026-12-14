@@ -91,6 +91,10 @@ test("instructor RTK Query integration", async (t) => {
         };
       if (path.endsWith("/process"))
         return { status: "QUEUED", uploadId: "upload1" };
+      if (path.endsWith("/lessons/order"))
+        return request.method === "PUT"
+          ? { changed: true, lessons: [] }
+          : { lessons: [{ _id: "lesson1", title: "Lesson", position: 1 }] };
       if (request.method === "POST")
         return { courseId: "course1", sectionId: "section1", _id: "lesson1" };
       if (path.endsWith("/categories"))
@@ -203,6 +207,28 @@ test("instructor RTK Query integration", async (t) => {
             { ...target, page: 3 },
             "GET",
             `${root}/course1/sections/section1/lessons?page=3&limit=10`,
+          ],
+          [
+            "getLessonOrder",
+            { ...target, page: 3 },
+            "GET",
+            `${root}/course1/sections/section1/lessons/order`,
+          ],
+          [
+            "reorderLessons",
+            {
+              ...target,
+              lessonIds: ["lesson2", "lesson1"],
+              previousLessonIds: ["lesson1", "lesson2"],
+              order: 1,
+              ownerId: "forged",
+            },
+            "PUT",
+            `${root}/course1/sections/section1/lessons/order`,
+            {
+              lessonIds: ["lesson2", "lesson1"],
+              previousLessonIds: ["lesson1", "lesson2"],
+            },
           ],
           [
             "getDeletion",

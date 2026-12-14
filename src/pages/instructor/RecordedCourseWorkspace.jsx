@@ -11,6 +11,7 @@ import CoursePricingEditor from "@/features/instructor-courses/CoursePricingEdit
 import CoursePublishing from "@/features/instructor-courses/CoursePublishing.jsx";
 import CourseAvailability from "@/features/instructor-courses/CourseAvailability.jsx";
 import CurriculumLesson from "@/features/instructor-courses/CurriculumLesson.jsx";
+import LessonOrderDialog from "@/features/instructor-courses/LessonOrderDialog.jsx";
 import CurriculumActions from "@/features/instructor-courses/CurriculumActions.jsx";
 import {
   curriculumOrder,
@@ -45,6 +46,7 @@ import {
 } from "@/features/instructor-courses/WorkspaceParts.jsx";
 import {
   ArrowLeft,
+  ArrowUpDown,
   ChevronRight,
   ChevronDown,
   FileText,
@@ -218,9 +220,12 @@ function Workspace({ courseId }) {
   const [sectionOpen, setSectionOpen] = useState(true);
   const [quizOpen, setQuizOpen] = useState(false);
   const quizButton = useRef(null);
+  const [orderOpen, setOrderOpen] = useState(false);
+  const orderButton = useRef(null);
   useEffect(() => {
     setSectionOpen(true);
     setQuizOpen(false);
+    setOrderOpen(false);
     setSectionDetailsEditing(false);
   }, [selected?._id]);
   const [editingLessonId, setEditingLessonId] = useState(null);
@@ -253,6 +258,10 @@ function Workspace({ courseId }) {
   const [busy, updateBusy] = useState(false);
   const sectionItems = curriculumOrder(sections.data?.items);
   const lessonItems = curriculumOrder(lessons.data?.items);
+  const lessonTotal = lessons.data?.pagination?.total ?? lessonItems.length;
+  // Lessons are listed a page at a time; numbers continue across pages.
+  const firstLessonNumber =
+    (lessonPage - 1) * (lessons.data?.pagination?.limit || 10) + 1;
   useEffect(() => {
     if (!sections.data || sections.loading || editingRef.current) return;
     const next =
@@ -659,6 +668,12 @@ function Workspace({ courseId }) {
                             },
                           },
                           {
+                            label: "Reorder lessons",
+                            icon: ArrowUpDown,
+                            disabled: lessonTotal < 2,
+                            onClick: () => setOrderOpen(true),
+                          },
+                          {
                             label: "Manage quiz",
                             icon: ClipboardCheck,
                             onClick: () => setQuizOpen(true),
@@ -725,11 +740,38 @@ function Workspace({ courseId }) {
                         label="Loading lessons"
                         compact
                       />
+                      {lessonTotal > 0 && (
+                        <div className="cw-lesson-toolbar">
+                          <p className="cw-lesson-count">
+                            <strong>{lessonTotal}</strong>{" "}
+                            {lessonTotal === 1 ? "lesson" : "lessons"} in this
+                            section
+                          </p>
+                          {lessonTotal >= 2 && (
+                            <button
+                              ref={orderButton}
+                              type="button"
+                              className="cw-button cw-button-compact"
+                              disabled={
+                                busy ||
+                                sectionEditing ||
+                                Boolean(lessons.error) ||
+                                Boolean(course.error)
+                              }
+                              onClick={() => setOrderOpen(true)}
+                            >
+                              <ArrowUpDown size={15} aria-hidden="true" />
+                              Reorder lessons
+                            </button>
+                          )}
+                        </div>
+                      )}
                       {lessonItems.map((lesson, index) => (
                         <CurriculumLesson
                           key={lesson._id}
                           lesson={lesson}
                           index={index}
+                          number={firstLessonNumber + index}
                           protectedPublished={
                             liveContentLocked && lesson.published
                           }
@@ -795,6 +837,17 @@ function Workspace({ courseId }) {
                           Boolean(course.error)
                         }
                         onCreate={(fields) => create("lesson", fields)}
+                      />
+                      <LessonOrderDialog
+                        key={`order:${selected._id}`}
+                        open={orderOpen}
+                        onOpenChange={setOrderOpen}
+                        courseId={courseId}
+                        sectionId={selected._id}
+                        sectionTitle={selected.title}
+                        live={Boolean(data?.published)}
+                        onBusy={setBusy}
+                        returnFocus={orderButton}
                       />
                       <SectionQuizEditor
                         key={`quiz:${selected._id}`}
