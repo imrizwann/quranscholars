@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 import MarketingHero from "@/components/marketing/MarketingHero.jsx";
 import LegalDocument from "@/components/legal/LegalDocument.jsx";
 
-const LAST_UPDATED = "14 December 2026";
+const LAST_UPDATED = "15 December 2026";
 const EMAIL = "contact@darslearn.com";
 
 const summary = [
@@ -93,20 +93,30 @@ const sections = [
     id: "advertising",
     title: "Advertising on Facebook and Instagram",
     paragraphs: [
-      "We advertise DarsLearn on Facebook and Instagram, which are run by Meta Platforms. To learn whether our ads work and to show them to the right people, we use the Meta Pixel on our public pages and checkout, and Meta's Conversions API from our servers. The Pixel does not run inside your lessons. These tools share the following with Meta:",
+      "We advertise DarsLearn on Facebook and Instagram, which are run by Meta Platforms. To learn whether our ads work and to show them to the right people, we use the Meta Pixel on our public pages, such as the home page and course pages, and Meta's Conversions API from our servers. The Pixel does not run inside your lessons, your dashboard, or your certificates. These tools share the following with Meta:",
     ],
     items: [
       "Actions on DarsLearn: visiting our pages, signing up, starting a checkout, and completing a purchase, with the amount and currency.",
-      "Details that help Meta match these actions to a Facebook or Instagram account: your email address and phone number, scrambled with a one-way hash before they are sent, an account reference, your IP address, browser and device details, and Meta's cookies.",
+      "Details that help Meta match these actions to a Facebook or Instagram account: your email address, your country, and an account reference, each scrambled with a one-way hash before it is sent, plus your IP address, browser and device details, and Meta's cookies.",
     ],
     note: "We never send Meta your lessons, progress, notes, quiz results, certificates, messages, or card and bank details. Because the Pixel sees which of our pages you open, Meta can see the address of a course page you visit. Meta uses what it receives under its own privacy policy and may combine it with what it already knows about your accounts.",
   },
   {
     id: "advertising-choices",
     title: "Your advertising choices",
+    paragraphs: [
+      <>
+        The quickest way to opt out is the{" "}
+        <Link to="/ad-choices" className="cw-text-link">
+          Ad choices page
+        </Link>
+        , also linked at the bottom of every page. Your choice is saved on your
+        account and on that browser.
+      </>,
+    ],
     items: [
-      "In regions where the law requires us to ask for your consent first, these tools do not run until you agree.",
-      `Email ${EMAIL} at any time and we will stop sharing your account's actions with Meta. This does not affect your account or your courses.`,
+      "These tools never run for visitors in the European Union, the rest of the European Economic Area, the United Kingdom, or Switzerland, or when we cannot tell which country you are in.",
+      `You can also email ${EMAIL} and we will stop sharing your account's actions with Meta. This does not affect your account or your courses.`,
       "Change your ad settings in your Facebook or Instagram account.",
       "Clear or block Meta's cookies in your browser settings, or use a browser or extension that blocks ad trackers. DarsLearn works the same without them.",
     ],
@@ -125,7 +135,7 @@ const sections = [
       "We keep your account and learning information while your account is active. Purchase and payment records are kept for as long as accounting, tax, and other legal requirements need them, even after an account is deleted.",
       "Certificates are kept while your account is active. If a payment is refunded or disputed, its certificate is withdrawn and its public page no longer shows your details. Deleting your account removes your certificates and their public pages, and the stored PDF files are deleted. Copies you have already downloaded or shared are not affected.",
       "Records of which version of the Instructor Agreement an instructor accepted, and when, are kept as legal records even after an account is deleted. They contain only an account reference, the version and the date.",
-      "Advertising details linked to your account, such as the campaign you came from, are deleted when you delete your account. Information already sent to Meta is kept under Meta's own policy.",
+      "Advertising details linked to your account, such as the campaign you came from, are deleted when you delete your account. We keep our own record of each event sent to Meta for 14 days, to check that it was delivered, and then delete it automatically. Information already sent to Meta is kept under Meta's own policy.",
       "Some records may also be kept to resolve disputes or prevent misuse. When information is no longer needed, we delete or anonymise it.",
     ],
   },
@@ -168,6 +178,7 @@ const sections = [
     paragraphs: [
       "We use essential cookies and browser storage to keep you logged in, protect your account, and remember your preferences. If you block them, signing in and some features will stop working.",
       "We also use advertising cookies from Meta, such as _fbp and _fbc, to measure our ads, as explained in Advertising on Facebook and Instagram. Blocking these does not affect how DarsLearn works.",
+      "A cookie named dl_region remembers your country for 24 hours, so we know whether these advertising tools may run where you are. It is not used for anything else.",
     ],
   },
   {
