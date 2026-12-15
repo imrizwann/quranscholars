@@ -185,7 +185,15 @@ function CourseAbout({ course }) {
         <div>
           <span className="studio-label">Your instructor</span>
           <h2>{course.instructor.name}</h2>
-          {course.instructor.bio && <p>{course.instructor.bio}</p>}
+          {course.instructor.bio && (
+            <CourseDescription
+              key={course.instructor.id || course.instructor.name}
+              text={course.instructor.bio}
+              format="instructorBio"
+              textClassName="learning-instructor-bio"
+              buttonClassName="cw-button cw-button-compact mt-2"
+            />
+          )}
           <Link
             to={
               instructorProfileUrl(course.instructor) ||

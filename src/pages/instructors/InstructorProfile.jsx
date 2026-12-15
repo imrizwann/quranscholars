@@ -190,6 +190,7 @@ export default function InstructorProfile() {
             <CourseDescription
               key={item.id}
               text={item.bio}
+              format="instructorBio"
               textClassName="instructor-biography"
               buttonClassName="cw-button cw-button-compact instructor-read-more"
             />

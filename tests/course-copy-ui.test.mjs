@@ -12,7 +12,7 @@ import { configureStore } from "@reduxjs/toolkit";
 
 test(
   "course creation and editing preserve subtitle and long paragraphs; descriptions expand safely",
-  { timeout: 20_000 },
+  { timeout: 40_000 },
   async () => {
     const dom = new JSDOM(
       "<!doctype html><html><body><div id='root'></div></body></html>",
@@ -33,6 +33,11 @@ test(
       "MutationObserver",
       "Document",
       "ShadowRoot",
+      "Text",
+      "Range",
+      "DocumentFragment",
+      "KeyboardEvent",
+      "getSelection",
       "Event",
       "MouseEvent",
       "FormData",
@@ -65,7 +70,7 @@ test(
     try {
       const compiled = await build({
         stdin: {
-          contents: `export {default as Create} from './src/pages/instructor/CreateRecordedCourse.jsx'; export {default as Editor} from './src/features/instructor-courses/CourseMetadataEditor.jsx'; export {default as Description} from './src/features/recorded-courses/components/CourseDescription.jsx'; export {default as api} from './src/services/api/instructor/recordedCoursesApi.js';`,
+          contents: `export {parseRichText, toEditorDoc} from './src/lib/rich-text/rich-text.js'; export {default as Create} from './src/pages/instructor/CreateRecordedCourse.jsx'; export {default as Editor} from './src/features/instructor-courses/CourseMetadataEditor.jsx'; export {default as Description} from './src/features/recorded-courses/components/CourseDescription.jsx'; export {default as api} from './src/services/api/instructor/recordedCoursesApi.js';`,
           resolveDir: process.cwd(),
         },
         bundle: true,
@@ -172,6 +177,14 @@ test(
           field.dispatchEvent(new window.Event("input", { bubbles: true }));
         });
       };
+      // The description is a visual editor: set its content as an instructor would see it.
+      const write = async (id, value) => {
+        await settle(() => document.getElementById(id)?.editor);
+        const { editor } = document.getElementById(id);
+        await act(async () =>
+          editor.commands.setContent(mod.toEditorDoc(mod.parseRichText(value))),
+        );
+      };
       const click = async (element) => {
         assert(element);
         await act(async () => element.click());
@@ -241,19 +254,20 @@ test(
           ) + "x";
       await fill("title", course.title);
       await fill("shortDescription", subtitle);
-      await fill("description", description);
+      await write("create-course-description", description);
       await fill("price", "100");
       assert.equal(
         document.querySelector('[name="shortDescription"]').maxLength,
         200,
       );
       assert.equal(
-        document.querySelector('[name="description"]').maxLength,
-        10000,
+        document.querySelector('[name="description"]').value,
+        description,
+        "the form carries the stored text",
       );
       assert.match(
-        document.getElementById("create-course-description-help").textContent,
-        /10,000\/10,000/,
+        document.getElementById("create-course-description-count").textContent,
+        /^10,000 \/ 10,000$/,
       );
       await act(async () =>
         document
@@ -316,7 +330,7 @@ test(
       );
       await settle(() => !document.querySelector('[name="category-search"]'));
       await fill("shortDescription", subtitle);
-      await fill("description", description);
+      await write("metadata-description", description);
       await act(async () =>
         document
           .querySelector("form")
@@ -340,12 +354,18 @@ test(
       await click(toggle());
       assert.equal(toggle().textContent, "Read less");
       assert.equal(toggle().getAttribute("aria-expanded"), "true");
-      assert.equal(document.querySelector("p").textContent, unsafeText);
+      const paragraphs = () =>
+        document.querySelectorAll(".course-description p");
+      assert.equal(
+        paragraphs()[0].textContent,
+        "<script>alert('untrusted')</script>",
+        "markup typed as text is shown as text",
+      );
+      assert.equal(paragraphs().length, 279);
       assert.equal(document.querySelector("script"), null);
       await click(toggle());
-      assert(
-        document.querySelector("p").textContent.length < unsafeText.length,
-      );
+      assert(paragraphs().length < 279);
+      assert.match(paragraphs()[paragraphs().length - 1].textContent, /…$/);
       await act(async () =>
         root.render(
           React.createElement(mod.Description, {

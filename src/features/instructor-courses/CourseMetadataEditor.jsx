@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { descriptionStartsWithHeading } from "@/features/recorded-courses/model/courseText.js";
 import { Check, X } from "lucide-react";
 import AsyncButton from "@/components/ui/AsyncButton.jsx";
+import RichTextField from "@/components/rich-text/RichTextField.jsx";
 import SelectField from "@/components/ui/SelectField.jsx";
 import { useUpdateCourseMutation } from "@/services/api/instructor/recordedCoursesApi.js";
 import CourseCategorySelect from "./CourseCategorySelect.jsx";
@@ -166,25 +167,28 @@ export default function CourseMetadataEditor({
         </span>
         {feedback("shortDescription")}
       </label>
-      <label>
-        Description
-        <textarea
-          {...inputProps("description")}
+      <div className="rte-group">
+        <RichTextField
+          id="metadata-description"
+          label="Description"
+          format="courseDescription"
+          value={values.description}
+          onChange={(next) => change("description", next)}
+          disabled={busy}
           required
-          minLength={30}
-          maxLength={10000}
-          rows={6}
-          aria-describedby={[
+          invalid={Boolean(fieldErrors.description)}
+          describedBy={[
             "metadata-description-help",
             fieldErrors.description && "metadata-description-error",
           ]
             .filter(Boolean)
             .join(" ")}
+          placeholder="Introduce the course: who it is for, what learners will practise, and how it is taught."
         />
         <span id="metadata-description-help" className="cw-field-hint">
-          Use paragraphs for a clear course introduction, and start with the
-          text itself: the page adds its own heading. At least 30 characters.{" "}
-          {values.description.length.toLocaleString("en")}/10,000 characters.
+          Use short paragraphs, sub-headings and lists so learners can scan it.
+          Start with the text itself: the page adds its own heading. At least 30
+          characters.
         </span>
         {descriptionStartsWithHeading(values.description) && (
           <span className="cw-field-warning" role="status">
@@ -193,7 +197,7 @@ export default function CourseMetadataEditor({
           </span>
         )}
         {feedback("description")}
-      </label>
+      </div>
       <div className="cw-form-grid">
         <CourseCategorySelect
           value={category || values.category}

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { splitOutcomes } from "@/features/recorded-courses/model/courseText.js";
+import { richTextExcerpt } from "@/lib/rich-text/rich-text.js";
 import {
   ArrowRight,
   Check,
@@ -33,7 +34,8 @@ export default function CourseSpotlight({ course }) {
   const hasTeacher =
     instructor?.name && instructor.name !== "Instructor not listed";
   const profile = hasTeacher ? instructorProfileUrl(instructor) : null;
-  const summary = course.shortDescription || details?.description;
+  const summary =
+    course.shortDescription || richTextExcerpt(details?.description, 260);
 
   const stats = [
     course.totalLessons > 0 && {

@@ -6,13 +6,21 @@
 const GENERIC_HEADING =
   /^\s*(?:(?:full|complete)\s+)?(?:course\s+)?(?:description|overview|introduction|details)\s*:?\s*$|^\s*about\s+(?:this|the)\s+course\s*:?\s*$/i;
 
+// The words of a line, without heading or bold/italic markers ("### About this course").
+const lineWords = (line) =>
+  line
+    .replace(/^\s*#{1,6}\s+/, "")
+    .replace(/\*+/g, "")
+    .trim();
+const isGenericHeading = (line) => GENERIC_HEADING.test(lineWords(line));
+
 // Removes a generic heading on the first line when real text follows it.
 export function courseDescriptionText(text) {
   const lines = String(text ?? "").split(/\r?\n/);
   const first = lines.findIndex((line) => line.trim());
   if (
     first >= 0 &&
-    GENERIC_HEADING.test(lines[first]) &&
+    isGenericHeading(lines[first]) &&
     lines.slice(first + 1).some((line) => line.trim())
   )
     lines.splice(0, first + 1);
@@ -37,7 +45,7 @@ export function descriptionStartsWithHeading(text) {
     .find((line) => line.trim());
   return Boolean(
     first &&
-    GENERIC_HEADING.test(first) &&
+    isGenericHeading(first) &&
     courseDescriptionText(text) !== String(text ?? "").trim(),
   );
 }

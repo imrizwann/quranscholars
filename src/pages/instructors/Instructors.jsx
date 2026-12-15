@@ -16,6 +16,7 @@ import {
   QueryMessage,
 } from "@/features/instructor-courses/WorkspaceParts.jsx";
 import CatalogueHero from "@/components/marketing/CatalogueHero.jsx";
+import { richTextExcerpt } from "@/lib/rich-text/rich-text.js";
 import "./instructors.css";
 
 // The whole card opens the profile: the name link stretches over the card.
@@ -34,7 +35,11 @@ export function InstructorCard({ item }) {
           {item.title && <p>{item.title}</p>}
         </div>
       </div>
-      {item.bio && <p className="instructor-card-bio">{item.bio}</p>}
+      {item.bio && (
+        <p className="instructor-card-bio">
+          {richTextExcerpt(item.bio, 400, "instructorBio")}
+        </p>
+      )}
       <ul className="instructor-card-facts">
         <li>
           <BookOpen size={16} aria-hidden="true" />

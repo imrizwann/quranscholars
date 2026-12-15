@@ -1,0 +1,44 @@
+/* Formatted course descriptions and instructor bios. Inherits colour, size and line height
+   from the page, so it fits wherever it is placed. */
+.rich-text {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.rich-text > * + * {
+  margin-top: 0.75em;
+}
+.rich-text :is(h2, h3, h4, h5, h6) {
+  margin-top: 1.25em;
+  color: var(--foreground);
+  font-size: 1.0625em;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+}
+.rich-text > :is(h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+.rich-text :is(ul, ol) {
+  display: grid;
+  gap: 0.35em;
+  padding-inline-start: 1.35em;
+}
+.rich-text ul {
+  list-style: disc;
+}
+.rich-text ol {
+  list-style: decimal;
+}
+.rich-text li {
+  padding-inline-start: 0.2em;
+}
+.rich-text li::marker {
+  color: var(--primary);
+}
+.rich-text strong {
+  color: var(--foreground);
+  font-weight: 650;
+}
+.rich-text em {
+  font-style: italic;
+}

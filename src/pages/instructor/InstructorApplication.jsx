@@ -31,6 +31,9 @@ import FileTypeIcon, {
   FileTypeLabel,
 } from "@/components/files/FileTypeIcon.jsx";
 import { filePresentation } from "@/components/files/file-types.js";
+import RichTextField from "@/components/rich-text/RichTextField.jsx";
+import CourseDescription from "@/features/recorded-courses/components/CourseDescription.jsx";
+import { RICH_TEXT_FORMATS } from "@/lib/rich-text/rich-text.js";
 import "../onboarding/onboarding.css";
 import "./instructor-application.css";
 
@@ -42,8 +45,7 @@ const allowedTypes = [
   "image/webp",
 ];
 const fileSize = (bytes) => (bytes / 1024 / 1024).toFixed(1) + " MB";
-const BIO_MIN = 50;
-const BIO_MAX = 3000;
+const { min: BIO_MIN, max: BIO_MAX } = RICH_TEXT_FORMATS.instructorBio;
 
 export default function InstructorApplication() {
   const user = useSelector((state) => state.user.user);
@@ -106,7 +108,7 @@ function ApplicationPage({ user }) {
     application?.status === "rejected" &&
     editingRevision === (application.revision || 1);
   const [formError, setFormError] = useState("");
-  const [bioLength, setBioLength] = useState(0);
+  const [biography, setBiography] = useState("");
   const [dragging, setDragging] = useState(false);
   const errorRef = useRef(null);
   const fileRef = useRef(null);
@@ -150,6 +152,15 @@ function ApplicationPage({ user }) {
   async function handleSubmit(event) {
     event.preventDefault();
     if (!available || busy) return;
+    const bioLength = biography.trim().length;
+    if (bioLength < BIO_MIN || bioLength > BIO_MAX) {
+      showError(
+        bioLength < BIO_MIN
+          ? `Write a teaching biography of at least ${BIO_MIN} characters.`
+          : `Keep your teaching biography within ${BIO_MAX.toLocaleString("en")} characters.`,
+      );
+      return;
+    }
     if (!files.length && !retainedDocuments.length) {
       showError("Add at least one certificate to support your application.");
       return;
@@ -302,7 +313,7 @@ function ApplicationPage({ user }) {
                 setRetainedDocuments(
                   application.documents.map((_, index) => index),
                 );
-                setBioLength((application.biography || "").length);
+                setBiography(application.biography || "");
                 setEditingRevision(application.revision || 1);
                 requestAnimationFrame(() =>
                   document.getElementById("application-name")?.focus(),
@@ -512,41 +523,26 @@ function ApplicationPage({ user }) {
                         placeholder="Languages you can teach in"
                       />
                     </label>
-                    <label
-                      htmlFor="application-bio"
-                      className="application-wide"
-                    >
-                      Public teaching biography
-                      <textarea
+                    <div className="application-wide rte-group">
+                      <RichTextField
                         id="application-bio"
+                        label="Public teaching biography"
                         name="biography"
-                        defaultValue={revising ? application.biography : ""}
-                        onInput={(event) =>
-                          setBioLength(event.currentTarget.value.length)
-                        }
+                        format="instructorBio"
+                        value={biography}
+                        onChange={setBiography}
                         required
-                        minLength={BIO_MIN}
-                        maxLength={BIO_MAX}
-                        rows={5}
-                        aria-describedby="biography-help biography-count application-public-profile-help"
+                        disabled={!available || busy}
+                        minHeight="150px"
+                        describedBy="biography-help application-public-profile-help"
                         placeholder="Your background, teaching approach, and the learners you support"
                       />
-                      <span className="apply-field-foot">
-                        <span id="biography-help" className="application-help">
-                          Share your teaching background without personal
-                          contact details, home addresses, or document numbers.
-                        </span>
-                        <span
-                          id="biography-count"
-                          className={`apply-count${bioLength > 0 && bioLength < BIO_MIN ? " is-short" : ""}`}
-                          aria-live="polite"
-                        >
-                          {bioLength < BIO_MIN
-                            ? `${bioLength} / ${BIO_MIN} minimum`
-                            : `${bioLength.toLocaleString()} / ${BIO_MAX.toLocaleString()}`}
-                        </span>
+                      <span id="biography-help" className="application-help">
+                        Share your teaching background without personal contact
+                        details, home addresses, or document numbers. Bold and
+                        lists are available.
                       </span>
-                    </label>
+                    </div>
                   </div>
                 </fieldset>
                 <fieldset disabled={!available || busy}>
@@ -1021,7 +1017,14 @@ function ApplicationSummary({ application, canRevise, onRevise }) {
         </div>
         <div className="application-wide">
           <dt>Biography</dt>
-          <dd className="whitespace-pre-wrap">{application.biography}</dd>
+          <dd>
+            <CourseDescription
+              text={application.biography}
+              format="instructorBio"
+              textClassName="application-biography"
+              buttonClassName="cw-button cw-button-compact mt-2"
+            />
+          </dd>
         </div>
       </dl>
       <h2 className="mt-6">Submitted certificates</h2>

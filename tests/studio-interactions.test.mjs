@@ -41,7 +41,11 @@ test(
       "MutationObserver",
       "Document",
       "ShadowRoot",
+      "Text",
+      "Range",
+      "DocumentFragment",
       "Event",
+      "KeyboardEvent",
       "MouseEvent",
     ])
       expose(key, key === "window" ? dom.window : dom.window[key]);
@@ -315,11 +319,21 @@ test(
 
       await click(button("Course Details"));
       await click(button("Edit details"));
-      const description = document.querySelector(
-        'textarea[name="description"]',
+      // The description is a visual editor.
+      await settle(
+        () => document.getElementById("metadata-description")?.editor,
       );
       const draft = "An unsaved description that must survive curriculum work.";
-      await fill(description, draft);
+      await act(async () =>
+        document
+          .getElementById("metadata-description")
+          .editor.commands.setContent({
+            type: "doc",
+            content: [
+              { type: "paragraph", content: [{ type: "text", text: draft }] },
+            ],
+          }),
+      );
       await click(button("Curriculum"));
       await fill(sectionInput(), "Third section");
       await click(button("Add section"));
@@ -373,8 +387,11 @@ test(
         "Practise reciting the first short passage.",
       );
       await click(button("Course Details"));
+      await settle(
+        () => document.getElementById("metadata-description")?.editor,
+      );
       assert.equal(
-        document.querySelector('textarea[name="description"]').value,
+        document.getElementById("metadata-description").textContent,
         draft,
       );
       await click(button("Pricing"));

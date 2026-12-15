@@ -14,6 +14,7 @@ import {
   Plus,
 } from "lucide-react";
 import AsyncButton from "@/components/ui/AsyncButton.jsx";
+import RichTextField from "@/components/rich-text/RichTextField.jsx";
 import SelectField from "@/components/ui/SelectField.jsx";
 import CourseCategorySelect from "@/features/instructor-courses/CourseCategorySelect.jsx";
 import { coursePrice } from "@/features/instructor-courses/course-price.js";
@@ -110,14 +111,24 @@ export default function CreateRecordedCourse() {
       setError("Choose a course category.");
       return;
     }
-    const { lists, errors } = parseCourseMetadataLists(
+    const { lists, errors: listErrors } = parseCourseMetadataLists(
       learningDetails,
       courseLearningLists,
     );
+    const length = description.trim().length;
+    const errors = {
+      ...((length < 30 || length > 10000) && {
+        description: "Enter a description between 30 and 10,000 characters.",
+      }),
+      ...listErrors,
+    };
     setFieldErrors(errors);
     if (Object.keys(errors).length) {
       setError("");
-      event.currentTarget.elements.namedItem(Object.keys(errors)[0])?.focus();
+      const first = Object.keys(errors)[0];
+      if (first === "description")
+        document.getElementById("create-course-description")?.focus();
+      else event.currentTarget.elements.namedItem(first)?.focus();
       return;
     }
     saving.current = true;
@@ -211,29 +222,43 @@ export default function CreateRecordedCourse() {
                   characters.
                 </span>
               </label>
-              <label>
-                Description
-                <textarea
+              <div className="rte-group">
+                <RichTextField
+                  id="create-course-description"
+                  label="Description"
                   name="description"
+                  format="courseDescription"
                   value={description}
-                  onChange={(event) => setDescription(event.target.value)}
+                  onChange={setDescription}
                   placeholder="Introduce your course, explain your approach, and describe what learners can expect."
                   required
-                  minLength={30}
-                  maxLength={10000}
-                  rows={7}
-                  aria-describedby="create-course-description-help"
+                  invalid={Boolean(fieldErrors.description)}
+                  describedBy={[
+                    "create-course-description-help",
+                    fieldErrors.description &&
+                      "create-course-description-error",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
                   disabled={busy}
                 />
                 <span
                   id="create-course-description-help"
                   className="cw-field-hint"
                 >
-                  Use paragraphs for a clear course introduction. At least 30
-                  characters. {description.length.toLocaleString("en")}/10,000
-                  characters.
+                  Use short paragraphs, sub-headings and lists so learners can
+                  scan it. At least 30 characters.
                 </span>
-              </label>
+                {fieldErrors.description && (
+                  <span
+                    id="create-course-description-error"
+                    className="cw-field-error"
+                    role="alert"
+                  >
+                    {fieldErrors.description}
+                  </span>
+                )}
+              </div>
             </div>
           </section>
 

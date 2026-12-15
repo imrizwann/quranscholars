@@ -1,0 +1,203 @@
+/* Visual editor for course descriptions and instructor bios. */
+.rte-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.rte-label {
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  cursor: default;
+}
+.rte {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--input);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--foreground);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.rte:focus-within {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 18%, transparent);
+}
+.rte[data-invalid] {
+  border-color: var(--destructive);
+}
+.rte[data-invalid]:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--destructive) 16%, transparent);
+}
+.rte-field[data-disabled] .rte,
+.rte[data-loading] {
+  background: var(--muted);
+}
+
+/* ---------- Toolbar ---------- */
+.rte-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  min-height: 45px;
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--input);
+  background: color-mix(in srgb, var(--muted) 55%, var(--surface));
+}
+.rte-tool-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.rte-separator {
+  width: 1px;
+  height: 22px;
+  margin: 0 6px;
+  background: var(--input);
+}
+.rte-tool {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  color: var(--muted-foreground);
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+.rte-tool:hover:not([aria-disabled]) {
+  background: var(--accent);
+  color: var(--foreground);
+}
+.rte-tool[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+}
+.rte-tool[aria-disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+.rte .rte-tool:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+/* ---------- Writing area ---------- */
+.rte-body {
+  --rte-min-height: 180px;
+}
+.rte-content {
+  min-height: var(--rte-min-height);
+  max-height: min(60vh, 560px);
+  overflow-y: auto;
+  padding: 12px 14px;
+  font-size: var(--font-size-body);
+  font-weight: 400;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  outline: none;
+  cursor: text;
+}
+.rte .rte-content:focus-visible {
+  outline: none;
+}
+.rte-content-loading {
+  color: var(--muted-foreground);
+  white-space: pre-line;
+}
+.rte-content > * + * {
+  margin-top: 0.7em;
+}
+.rte-content h3 {
+  margin-top: 1.1em;
+  font-size: 1.0625em;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.rte-content > h3:first-child {
+  margin-top: 0;
+}
+.rte-content :is(ul, ol) {
+  display: grid;
+  gap: 0.3em;
+  padding-inline-start: 1.35em;
+}
+.rte-content ul {
+  list-style: disc;
+}
+.rte-content ol {
+  list-style: decimal;
+}
+.rte-content li::marker {
+  color: var(--primary);
+}
+.rte-content strong {
+  font-weight: 650;
+}
+.rte-content em {
+  font-style: italic;
+}
+.rte-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: inline-start;
+  height: 0;
+  color: var(--muted-foreground);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.rte-field[data-disabled] .rte-content {
+  cursor: not-allowed;
+  color: var(--muted-foreground);
+}
+
+/* ---------- Footer ---------- */
+.rte-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px 8px;
+  border-top: 1px solid color-mix(in srgb, var(--input) 60%, transparent);
+  color: var(--muted-foreground);
+  font-size: var(--font-size-caption, 0.75rem);
+}
+.rte-tip {
+  min-width: 0;
+}
+.rte-count {
+  margin-inline-start: auto;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rte-count[data-state="short"] {
+  color: #a3372c;
+}
+.rte-count[data-state="over"] {
+  color: var(--destructive);
+  font-weight: 600;
+}
+@media (max-width: 480px) {
+  .rte-tip {
+    display: none;
+  }
+  .rte-tool {
+    width: 38px;
+    height: 38px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rte,
+  .rte-tool {
+    transition: none;
+  }
+}
+
+/* An editor with its hint and messages below it. */
+.rte-group {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}

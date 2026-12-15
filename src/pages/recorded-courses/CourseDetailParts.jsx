@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { splitOutcomes } from "@/features/recorded-courses/model/courseText.js";
+import CourseDescription from "@/features/recorded-courses/components/CourseDescription.jsx";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import {
@@ -514,7 +515,13 @@ export function InstructorSection({ instructor }) {
         <div>
           <h3>{instructor.name}</h3>
           <p className="cd-instructor-role">{instructor.title}</p>
-          {instructor.bio && <p className="cd-description">{instructor.bio}</p>}
+          {instructor.bio && (
+            <CourseDescription
+              key={instructor.id || instructor.name}
+              text={instructor.bio}
+              format="instructorBio"
+            />
+          )}
           <SocialLinks
             name={instructor.name}
             links={instructor.socialLinks}

@@ -4,6 +4,7 @@ import ProfileAvatar from "@/features/profile/components/ProfileAvatar.jsx";
 import { instructorProfileUrl } from "@/features/profile/instructor-link.js";
 import { Reveal } from "./HomeShared.jsx";
 import { hasInstructor } from "./homeUtils.js";
+import { richTextExcerpt } from "@/lib/rich-text/rich-text.js";
 
 // Introduces the teacher of the featured course. Hidden when no teacher is listed.
 export default function HomeInstructor({ course }) {
@@ -31,7 +32,9 @@ export default function HomeInstructor({ course }) {
               <p className="home-instructor-role">{instructor.title}</p>
             )}
             {instructor.bio && (
-              <p className="home-instructor-bio">{instructor.bio}</p>
+              <p className="home-instructor-bio">
+                {richTextExcerpt(instructor.bio, 600, "instructorBio")}
+              </p>
             )}
             <div className="home-instructor-footer">
               <p className="home-instructor-teaches">
