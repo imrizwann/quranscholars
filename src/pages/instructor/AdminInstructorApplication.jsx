@@ -35,6 +35,9 @@ import FileTypeIcon, {
 } from "@/components/files/FileTypeIcon.jsx";
 import { filePresentation } from "@/components/files/file-types.js";
 import LoadingState from "@/components/feedback/LoadingState.jsx";
+import RichText from "@/components/rich-text/RichText.jsx";
+import AdminTeachingProfile from "./AdminTeachingProfile.jsx";
+import { parseRichText } from "@/lib/rich-text/rich-text.js";
 
 const REASON_LIMIT = 1000,
   REASON_MIN = 10;
@@ -314,7 +317,7 @@ function ApplicationReview({ id }) {
                 <p className="review-public-note">
                   <Info size={14} aria-hidden="true" />
                   {application.status === "approved"
-                    ? "Name, specialization, experience, languages and biography are shown on the public instructor profile."
+                    ? "These are the details approved at review. Instructors can edit their public profile afterwards; the live version is under Public profile."
                     : application.status === "rejected"
                       ? "These details were not published because the application was rejected."
                       : "Name, specialization, experience, languages and biography become public when approved."}
@@ -342,12 +345,21 @@ function ApplicationReview({ id }) {
                   </div>
                   <div className="application-wide">
                     <dt>Biography</dt>
-                    <dd className="whitespace-pre-wrap review-biography">
-                      {application.biography}
+                    <dd>
+                      <RichText
+                        className="review-biography"
+                        blocks={parseRichText(
+                          application.biography,
+                          "instructorBio",
+                        )}
+                      />
                     </dd>
                   </div>
                 </dl>
               </section>
+              {application.status === "approved" && (
+                <AdminTeachingProfile id={id} />
+              )}
               <section className="studio-panel">
                 <div className="studio-section-title">
                   <FileText size={20} />

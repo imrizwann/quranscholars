@@ -445,3 +445,55 @@
 .review-table th {
   position: relative;
 }
+
+/* ---------- Public profile: live version, history and restore ---------- */
+.teaching-admin {
+  scroll-margin-top: 96px;
+}
+.teaching-admin .application-summary-grid {
+  margin-top: 14px;
+}
+.teaching-admin-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--primary);
+}
+.teaching-admin-history {
+  margin-top: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.teaching-admin-history > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.teaching-admin-versions {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.teaching-admin-versions > li {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 12px 10px;
+}
+.teaching-admin-versions summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-height: 44px;
+  padding-top: 10px;
+  cursor: pointer;
+}
+.teaching-admin-versions summary span {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-label);
+}

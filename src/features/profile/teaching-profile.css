@@ -1,0 +1,37 @@
+/* The instructor's teaching profile form on the Profile page. */
+.teaching-form {
+  scroll-margin-top: 96px;
+}
+.teaching-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+  color: var(--foreground);
+  font-size: var(--font-size-label);
+  line-height: 1.55;
+}
+.teaching-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--primary);
+}
+.teaching-fields .teaching-wide {
+  grid-column: 1 / -1;
+}
+.teaching-hint {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-label);
+  font-weight: 400;
+  line-height: 1.5;
+}
+.teaching-error {
+  color: var(--destructive);
+  font-size: var(--font-size-label);
+  font-weight: 500;
+  line-height: 1.5;
+}

@@ -19,9 +19,23 @@ const isLinkSet = (links) =>
   SOCIAL_PLATFORM_KEYS.every(
     (key) => links[key] === null || typeof links[key] === "string",
   );
+// The editor's teaching details, checked before the form uses them.
+const isTeachingProfile = (data) =>
+  data &&
+  Number.isInteger(data.version) &&
+  data.version >= 0 &&
+  data.profile &&
+  ["specialization", "languages", "biography"].every(
+    (key) => typeof data.profile[key] === "string",
+  ) &&
+  Number.isInteger(data.profile.experienceYears);
 const instructorsApi = courseApi
   .enhanceEndpoints({
-    addTagTypes: ["PublicInstructor", "InstructorSocialLinks"],
+    addTagTypes: [
+      "PublicInstructor",
+      "InstructorSocialLinks",
+      "InstructorTeachingProfile",
+    ],
   })
   .injectEndpoints({
     endpoints: (builder) => ({
@@ -99,6 +113,56 @@ const instructorsApi = courseApi
         invalidatesTags: (result, _error, { userId }) =>
           result ? [{ type: "PublicInstructor", id: userId }] : [],
       }),
+      // The signed-in instructor's public teaching details.
+      getMyTeachingProfile: builder.query({
+        query: () => ({
+          url: "/api/instructor/profile/teaching",
+          timeout: 15_000,
+        }),
+        transformResponse: (response) => {
+          const data = unwrap(response);
+          if (!isTeachingProfile(data))
+            throw new Error("Invalid teaching profile");
+          return data;
+        },
+        providesTags: ["InstructorTeachingProfile"],
+        keepUnusedDataFor: 0,
+      }),
+      saveMyTeachingProfile: builder.mutation({
+        // userId only names the public profile to refresh; it is not sent.
+        query: (args) => {
+          const body = { ...args };
+          delete body.userId;
+          return {
+            url: "/api/instructor/profile/teaching",
+            method: "PUT",
+            body,
+            timeout: 15_000,
+          };
+        },
+        transformResponse: (response) => {
+          const data = unwrap(response);
+          if (!isTeachingProfile(data))
+            throw new Error("Invalid teaching profile");
+          return data;
+        },
+        async onQueryStarted(_args, { dispatch, queryFulfilled }) {
+          try {
+            const { data } = await queryFulfilled;
+            dispatch(
+              instructorsApi.util.upsertQueryData(
+                "getMyTeachingProfile",
+                undefined,
+                data,
+              ),
+            );
+          } catch {
+            /* The form shows the error. */
+          }
+        },
+        invalidatesTags: (result, _error, { userId }) =>
+          result ? [{ type: "PublicInstructor", id: userId }] : [],
+      }),
     }),
   });
 export const {
@@ -106,5 +170,7 @@ export const {
   useGetPublicInstructorQuery,
   useGetMySocialLinksQuery,
   useSaveMySocialLinksMutation,
+  useGetMyTeachingProfileQuery,
+  useSaveMyTeachingProfileMutation,
 } = instructorsApi;
 export default instructorsApi;

@@ -6,6 +6,20 @@ export function notificationPresentation(item) {
       category: "Instructor payout",
       attention: false,
     };
+  if (item.kind === "instructor.profile_updated")
+    return {
+      to: id(item.instructorId)
+        ? `/admin/instructor-applications/${item.instructorId}#public-profile`
+        : "/admin/instructor-applications",
+      category: "Instructor profile",
+      attention: false,
+    };
+  if (item.kind === "instructor.profile_restored")
+    return {
+      to: "/instructor/profile#teaching-profile",
+      category: "Your teaching profile",
+      attention: true,
+    };
   if (["instructor.approved", "instructor.rejected"].includes(item.kind))
     return {
       to: "/instructor/application",

@@ -97,92 +97,109 @@
   margin-top: 14px;
 }
 
-/* Editor */
-.social-form-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px 16px;
-}
-.social-form-head > div {
-  flex: 1 1 320px;
-  min-width: 0;
-}
-.social-count {
-  flex-shrink: 0;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
-  color: var(--primary);
-  font-size: var(--font-size-caption);
-  font-weight: 650;
-}
+/* Editor: one row per profile in use, the rest as "add" chips */
 .social-fields {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 18px;
+  gap: 10px;
   min-width: 0;
   margin: 16px 0 0;
   padding: 0;
   border: 0;
 }
+.social-fields:empty {
+  display: none;
+}
 .social-field {
   display: grid;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
+}
+.social-field-control {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--input);
+  border-radius: 8px;
+  background: var(--surface);
+  transition: border-color 160ms var(--ease-out-ui, ease);
+}
+.social-field-control:has(input:focus-visible) {
+  border-color: var(--ring);
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+.social-field[data-state="error"] .social-field-control {
+  border-color: var(--destructive);
 }
 .social-field-label {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 8px;
+  align-self: stretch;
+  width: 9.5rem;
+  padding: 0 12px;
+  border-inline-end: 1px solid var(--border);
+  border-start-start-radius: 7px;
+  border-end-start-radius: 7px;
+  background: color-mix(in srgb, var(--social-brand) 6%, var(--surface));
   font-size: var(--font-size-label);
   font-weight: 600;
+  cursor: text;
 }
-.social-field-icon {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--social-brand) 10%, var(--surface));
-}
-.social-field-icon svg {
+.social-field-label svg {
+  flex-shrink: 0;
   color: var(--social-brand);
 }
-.social-field-control {
-  position: relative;
+.social-field-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.social-field-control .profile-input {
-  width: 100%;
-  padding-right: 40px;
+.social-field-control input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 42px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-size: var(--font-size-body);
+  outline: none;
 }
-.social-field-clear {
-  position: absolute;
-  top: 50%;
-  right: 6px;
+.social-field-control input::placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.75;
+}
+.social-field-action {
   display: grid;
+  flex-shrink: 0;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
+  margin-inline-end: 4px;
   border: 0;
   border-radius: 6px;
   background: transparent;
   color: var(--muted-foreground);
   cursor: pointer;
-  transform: translateY(-50%);
 }
-.social-field-clear:hover:not(:disabled) {
+.social-field-action:hover:not(:disabled) {
   background: var(--muted);
   color: var(--foreground);
 }
-.social-field-clear:focus-visible {
+.social-field-action:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.social-field-action:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 1px;
 }
 .social-field-note {
-  min-height: 1.4em;
   margin: 0;
+  padding-inline-start: 2px;
   color: var(--muted-foreground);
   font-size: var(--font-size-caption);
   line-height: 1.45;
@@ -192,22 +209,63 @@
   color: var(--destructive);
   font-weight: 500;
 }
-.social-field-note a {
+
+.social-add {
+  margin-top: 16px;
+}
+.social-add-title {
+  margin: 0 0 8px;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+}
+.social-add ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.social-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  color: var(--primary);
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px 6px 9px;
+  border: 1px dashed var(--input);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: var(--font-size-label);
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    border-color 160ms var(--ease-out-ui, ease),
+    background-color 160ms var(--ease-out-ui, ease);
 }
-.social-field[data-state="set"] .social-field-label::after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--primary);
+.social-chip svg {
+  flex-shrink: 0;
+  color: var(--social-brand);
 }
+.social-chip .social-chip-plus {
+  color: var(--muted-foreground);
+}
+.social-chip:hover:not(:disabled) {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--social-brand) 45%, var(--border));
+  background: color-mix(in srgb, var(--social-brand) 6%, var(--surface));
+}
+.social-chip:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.social-chip:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .social-form-actions {
   display: flex;
   flex-wrap: wrap;
@@ -228,13 +286,25 @@
   font-weight: 600;
 }
 
-@media (max-width: 720px) {
-  .social-fields {
-    grid-template-columns: minmax(0, 1fr);
+/* Narrow screens: the icon alone names the row; the name stays for screen readers. */
+@media (max-width: 480px) {
+  .social-field-label {
+    width: auto;
+    padding: 0 11px;
+  }
+  .social-field-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .social-links a {
+  .social-links a,
+  .social-field-control,
+  .social-chip {
     transition: none;
   }
 }
