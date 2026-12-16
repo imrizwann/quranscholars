@@ -154,7 +154,8 @@ test(
     for (const secret of Object.values(secrets)) assert(!text.includes(secret));
     assert(text.includes(valid.VITE_API_URL));
     const html = output.find((item) => item.fileName === "index.html").source;
-    assert(html.includes(`${valid.VITE_PUBLIC_SITE_URL}/og-image.png`));
+    assert(html.includes(`${valid.VITE_PUBLIC_SITE_URL}/og-darslearn.png`));
+    assert(html.includes(`content="${valid.VITE_PUBLIC_SITE_URL}/"`));
     assert(!html.includes("%VITE_"));
     assert(!output.some((item) => item.fileName.endsWith(".map")));
     for (const item of output.filter((item) => item.type === "chunk")) {

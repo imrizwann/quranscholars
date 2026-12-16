@@ -83,7 +83,7 @@ export default function RouteMetadata() {
     )
       .replace(/\s+/g, " ")
       .slice(0, 220);
-    const image = course?.thumbnail || `${origin}/og-image.png`;
+    const image = course?.thumbnail || `${origin}/og-darslearn.png`;
     const canonical = new URL(pathname, origin).href;
     document.title = title;
     for (const [attribute, key, content] of [
@@ -114,6 +114,12 @@ export default function RouteMetadata() {
       }
       tag.setAttribute("content", content);
     }
+    // index.html describes the default share image (size, type, alt). Those
+    // details are wrong for a course thumbnail, so drop them when it is shown.
+    if (course?.thumbnail)
+      document.head
+        .querySelectorAll('meta[property^="og:image:"]')
+        .forEach((tag) => tag.remove());
     let link = document.head.querySelector('link[rel="canonical"]');
     if (!link) {
       link = document.createElement("link");
