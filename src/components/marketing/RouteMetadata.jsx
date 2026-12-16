@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useGetRecordedCourseBySlugQuery } from "@/features/recorded-courses/services/recordedCoursesRepository.js";
+import { siteOrigin } from "@/lib/site-origin.js";
 
 const names = {
   "/": "Quran & Islamic learning",
@@ -29,23 +30,6 @@ const names = {
   "/instructor/profile": "Profile",
   "/instructor/settings": "Settings",
 };
-function siteOrigin(value = import.meta.env.VITE_PUBLIC_SITE_URL) {
-  try {
-    const url = new URL(value);
-    if (
-      url.protocol === "https:" &&
-      !url.username &&
-      !url.password &&
-      url.pathname === "/" &&
-      !url.search &&
-      !url.hash
-    )
-      return url.origin;
-  } catch {
-    /* Development uses the current origin; production builds validate this value. */
-  }
-  return window.location.origin;
-}
 export default function RouteMetadata() {
   const { pathname } = useLocation();
   const match = /^\/courses\/([^/]+)\/?$/.exec(pathname);
@@ -83,7 +67,9 @@ export default function RouteMetadata() {
     )
       .replace(/\s+/g, " ")
       .slice(0, 220);
-    const image = course?.thumbnail || `${origin}/og-darslearn.png`;
+    // Both share images are 1200x630: the course's JPEG or the site default.
+    // The Vercel course-page function serves the same tags to link crawlers.
+    const image = course?.shareImage || `${origin}/og-darslearn.png`;
     const canonical = new URL(pathname, origin).href;
     document.title = title;
     for (const [attribute, key, content] of [
@@ -101,6 +87,18 @@ export default function RouteMetadata() {
       ["property", "og:site_name", "DarsLearn"],
       ["property", "og:url", canonical],
       ["property", "og:image", image],
+      [
+        "property",
+        "og:image:type",
+        course?.shareImage ? "image/jpeg" : "image/png",
+      ],
+      ["property", "og:image:width", "1200"],
+      ["property", "og:image:height", "630"],
+      [
+        "property",
+        "og:image:alt",
+        course?.title || "DarsLearn: a clear path to meaningful learning",
+      ],
       ["name", "twitter:card", "summary_large_image"],
       ["name", "twitter:title", title],
       ["name", "twitter:description", description],
@@ -114,12 +112,6 @@ export default function RouteMetadata() {
       }
       tag.setAttribute("content", content);
     }
-    // index.html describes the default share image (size, type, alt). Those
-    // details are wrong for a course thumbnail, so drop them when it is shown.
-    if (course?.thumbnail)
-      document.head
-        .querySelectorAll('meta[property^="og:image:"]')
-        .forEach((tag) => tag.remove());
     let link = document.head.querySelector('link[rel="canonical"]');
     if (!link) {
       link = document.createElement("link");

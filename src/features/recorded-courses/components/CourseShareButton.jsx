@@ -1,20 +1,18 @@
 import { useState } from "react";
 import { Share2 } from "lucide-react";
 import { toast } from "sonner";
+import { siteOrigin } from "@/lib/site-origin.js";
 
 export default function CourseShareButton({ course }) {
   const [busy, setBusy] = useState(false);
   async function share() {
     if (busy) return;
     setBusy(true);
-    // Public metadata is served directly by the API; frontend hosting needs no API proxy.
-    const apiOrigin = new URL(
-      import.meta.env.VITE_API_URL || "/",
-      window.location.origin,
-    );
+    // Share the course page itself: a clean darslearn.com address whose link
+    // preview (title, description, image) the website serves to crawlers.
     const url = new URL(
-      `/api/public/recorded-courses/${encodeURIComponent(course.slug)}/share`,
-      apiOrigin,
+      `/courses/${encodeURIComponent(course.slug)}`,
+      siteOrigin(),
     ).href;
     try {
       if (navigator.share) await navigator.share({ title: course.title, url });

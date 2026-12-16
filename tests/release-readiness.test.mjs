@@ -309,9 +309,8 @@ test("shared policy, admin operations, course metadata and sharing handle loadin
     );
     await render(React.createElement(mod.Share, { course }));
     await click("Share course");
-    assert.deepEqual(copies, [
-      "https://api.example.test/api/public/recorded-courses/recitation/share",
-    ]);
+    // The course page itself is shared; it carries its own link preview.
+    assert.deepEqual(copies, ["https://darslearn.com/courses/recitation"]);
     assert(notices.some((notice) => notice.args[0] === "Course link copied"));
   } finally {
     release?.();

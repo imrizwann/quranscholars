@@ -44,6 +44,24 @@ export const resolveCourseImage = (
   return `${baseUrl.replace(/\/+$/, "")}/${value.replace(/^\/+/, "")}`;
 };
 
+// The API serves each course's link-preview image at a path on its own origin.
+export const resolveShareImage = (
+  path,
+  baseUrl = import.meta.env?.VITE_API_URL,
+) => {
+  if (typeof path !== "string" || !/^\/api\/[^\s]*$/.test(path)) return null;
+  try {
+    const base = playbackUrl(baseUrl)
+      ? baseUrl
+      : typeof window !== "undefined"
+        ? window.location.origin
+        : null;
+    return base ? new URL(path, base).href : null;
+  } catch {
+    return null;
+  }
+};
+
 const adaptRecordedCourse = (record = {}) => {
   const sections = (Array.isArray(record.sections) ? record.sections : []).map(
     (section, index) => {
@@ -94,6 +112,7 @@ const adaptRecordedCourse = (record = {}) => {
       socialLinks: safeSocialLinks(record?.instructor?.socialLinks),
     },
     thumbnail: resolveCourseImage(record?.thumbnailUrl || record?.thumbnail),
+    shareImage: resolveShareImage(record?.shareImagePath),
     trailerVideo: trailerPlaybackSource(record)?.src || null,
     language: record?.language || "Not specified",
     level: record?.level || "Not specified",

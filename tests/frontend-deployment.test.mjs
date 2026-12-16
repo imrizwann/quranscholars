@@ -72,12 +72,17 @@ test("direct API requests preserve cookies, CSRF and playback while Vercel only 
     assert.equal(requests[0].headers.get("x-csrf-protection"), "1");
     assert.equal(requests[1].headers.get("x-csrf-protection"), "1");
     const config = JSON.parse(await readFile("vercel.json", "utf8"));
-    assert.equal(
-      config.rewrites.length,
-      1,
+    // No API proxy on the frontend host: besides the app fallback, rewrites only
+    // reach this project's own Vercel Functions (link previews and sitemap).
+    assert.deepEqual(
+      config.rewrites.map((rule) => [rule.source, rule.destination]),
+      [
+        ["/sitemap.xml", "/api/sitemap"],
+        ["/courses/:slug", "/api/course-page?slug=:slug"],
+        [config.rewrites.at(-1).source, "/index.html"],
+      ],
       "no API or sharing proxy remains on the frontend host",
     );
-    assert.equal(config.rewrites[0].destination, "/index.html");
     assert(!config.headers.some((rule) => rule.source === "/api/:path*"));
     const fallback = config.rewrites.at(-1);
     const spaPath = new RegExp(`^${fallback.source}$`);
