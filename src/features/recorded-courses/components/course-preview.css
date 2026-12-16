@@ -1,0 +1,205 @@
+/* "Preview this course" dialog. It renders in a portal, outside .course-detail,
+   so it relies only on the global theme variables. */
+.cpv-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background: rgb(6 20 17 / 0.72);
+}
+.cpv-dialog {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 111;
+  display: flex;
+  flex-direction: column;
+  width: calc(100% - 32px);
+  max-width: 1080px;
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.3);
+}
+.cpv-dialog :focus-visible {
+  outline: 2px solid var(--ring, #0f766e);
+  outline-offset: 2px;
+}
+.cpv-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.cpv-eyebrow {
+  color: var(--primary);
+  font-size: var(--font-size-caption);
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.cpv-title {
+  margin-top: 2px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.cpv-close {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.cpv-close:hover {
+  background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+  color: var(--foreground);
+}
+.cpv-close svg {
+  width: 20px;
+  height: 20px;
+}
+.cpv-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  min-height: 0;
+  overflow: hidden;
+}
+.cpv-stage {
+  align-self: start;
+  background: #061f1c;
+}
+.cpv-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--border);
+}
+.cpv-list-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  font-size: var(--font-size-label);
+  font-weight: 650;
+}
+.cpv-list-title span {
+  min-width: 24px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+  color: var(--primary);
+  font-size: var(--font-size-caption);
+  text-align: center;
+}
+.cpv-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  list-style: none;
+  padding: 0 8px 8px;
+}
+.cpv-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
+}
+.cpv-item:hover {
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+}
+.cpv-item[aria-current] {
+  background: color-mix(in srgb, var(--primary) 11%, var(--surface));
+}
+.cpv-item > svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  color: var(--primary);
+}
+.cpv-item-text {
+  flex: 1;
+  min-width: 0;
+}
+.cpv-item-text strong {
+  display: block;
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.cpv-item-text span {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-caption);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.cpv-item-duration {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-caption);
+  font-variant-numeric: tabular-nums;
+}
+.cpv-cta {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--border);
+}
+.cpv-cta p {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-label);
+  line-height: 1.5;
+}
+.cpv-cta .cw-button {
+  width: 100%;
+  min-height: 44px;
+  border-radius: var(--radius-button, 4px);
+}
+
+@media (max-width: 860px) {
+  .cpv-dialog {
+    max-height: calc(100dvh - 24px);
+    width: calc(100% - 24px);
+    overflow-y: auto;
+  }
+  .cpv-layout {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: visible;
+  }
+  .cpv-side {
+    border-left: 0;
+  }
+  .cpv-list {
+    overflow: visible;
+  }
+}
+@media (max-width: 480px) {
+  .cpv-header {
+    padding: 12px 14px;
+  }
+  .cpv-title {
+    font-size: 1rem;
+  }
+}

@@ -42,6 +42,24 @@ const lessonTag = ({ courseId, sectionId }) => ({
 
 const listTag = { type: "InstructorCourse", id: "LIST" };
 
+const previewTag = ({ courseId }) => ({
+  type: "InstructorPreviews",
+  id: courseId,
+});
+
+// The course's free preview lessons, as the API reports them.
+const isPreviewSummary = (data) =>
+  Number.isInteger(data?.limit) &&
+  data.limit > 0 &&
+  Array.isArray(data.lessons) &&
+  data.lessons.every(
+    (lesson) =>
+      hasId(lesson?._id) &&
+      hasId(lesson.sectionId) &&
+      typeof lesson.title === "string" &&
+      typeof lesson.live === "boolean",
+  );
+
 const videoTags = (args) =>
   args.lessonId ? [lessonTag(args), courseTag(args)] : [courseTag(args)];
 
@@ -104,6 +122,7 @@ const instructorCoursesApi = createApi({
     "InstructorQuiz",
     "InstructorQuizResults",
     "LessonResources",
+    "InstructorPreviews",
   ],
   // Private workspace data is retained only while a screen subscribes to it.
   keepUnusedDataFor: 0,
@@ -300,6 +319,44 @@ const instructorCoursesApi = createApi({
         lessonTag(args),
         courseTag(args),
       ],
+    }),
+    // Free preview lessons: visitors watch these before enrolling.
+    getPreviewLessons: builder.query({
+      query: (args) => ({ url: `${courseUrl(args)}/previews` }),
+      extraOptions: { validate: isPreviewSummary },
+      // Video and lesson changes invalidate the course, which can change `live`.
+      providesTags: (_result, _error, args) => [
+        previewTag(args),
+        courseTag(args),
+      ],
+    }),
+    setLessonPreview: builder.mutation({
+      query: ({ preview, ...args }) => ({
+        url: `${lessonUrl(args)}/preview`,
+        method: "PUT",
+        body: { preview },
+      }),
+      extraOptions: {
+        validate: (data) =>
+          hasId(data?.lesson?._id) &&
+          typeof data.lesson.isPreview === "boolean" &&
+          isPreviewSummary(data.previews),
+      },
+      async onQueryStarted(args, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(
+            instructorCoursesApi.util.upsertQueryData(
+              "getPreviewLessons",
+              { courseId: args.courseId },
+              data.previews,
+            ),
+          );
+        } catch {
+          /* The toggle shows the error. */
+        }
+      },
+      invalidatesTags: onSuccess((args) => [lessonTag(args)]),
     }),
     getCategories: builder.query({
       query: ({ page = 1, limit = 50, search = "" } = {}) => ({
@@ -538,5 +595,7 @@ export const {
   useProcessVideoMutation,
   useGetLessonOrderQuery,
   useReorderLessonsMutation,
+  useGetPreviewLessonsQuery,
+  useSetLessonPreviewMutation,
 } = instructorCoursesApi;
 export default instructorCoursesApi;

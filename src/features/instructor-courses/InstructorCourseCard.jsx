@@ -167,7 +167,7 @@ export default function InstructorCourseCard({ course, enrollments }) {
             <span className="cw-status">Enrollment paused</span>
           )}
           <span className="studio-course-trailer">
-            Trailer <VideoStatus video={course.trailerVideo} />
+            Introduction <VideoStatus video={course.trailerVideo} />
           </span>
           <div className="studio-course-actions">
             {live && course.slug && (

@@ -245,7 +245,7 @@ export default function VideoUploadPanel({
     (["UPLOADING", "UPLOADED", "FAILED"].includes(status) ||
       unconfirmedUploadId ||
       action === "process");
-  const subject = target.lessonId ? "lesson video" : "course trailer";
+  const subject = target.lessonId ? "lesson video" : "introduction video";
   const dropHandlers = locked
     ? {}
     : {
@@ -265,8 +265,12 @@ export default function VideoUploadPanel({
   const removeButton = (
     <AsyncButton
       className="cw-button cw-danger cw-button-compact"
-      aria-label={target.lessonId ? "Remove lesson video" : "Remove trailer"}
-      title={target.lessonId ? "Remove lesson video" : "Remove trailer"}
+      aria-label={
+        target.lessonId ? "Remove lesson video" : "Remove introduction video"
+      }
+      title={
+        target.lessonId ? "Remove lesson video" : "Remove introduction video"
+      }
       loading={deleting}
       loadingLabel="Removing"
       disabled={locked}
@@ -302,7 +306,7 @@ export default function VideoUploadPanel({
               aria-label={
                 target.lessonId
                   ? "Choose a lesson video"
-                  : "Choose a course trailer"
+                  : "Choose an introduction video"
               }
               ref={input}
               hidden

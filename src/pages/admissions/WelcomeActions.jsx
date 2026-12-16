@@ -19,7 +19,7 @@ export default function WelcomeActions({
     {
       title: "Explore Courses",
       description:
-        "Discover Quran, Tajweed, and Islamic studies courses. Watch trailers and find your starting point.",
+        "Discover Quran, Tajweed, and Islamic studies courses. Watch free previews and find your starting point.",
       icon: BookOpenCheck,
       to: "/courses",
       label: "Browse courses",

@@ -109,7 +109,7 @@ export const faqs = [
   {
     question: "Can I get a refund?",
     answer:
-      "Yes. You can request a refund within 7 days of purchase if you have not started the course. Watching the free trailer does not count.",
+      "Yes. You can request a refund within 7 days of purchase if you have not started the course. Watching the free introduction video or preview lessons does not count.",
   },
   {
     question: "What if I need help?",

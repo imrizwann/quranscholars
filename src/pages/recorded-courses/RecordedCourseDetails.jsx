@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, BookOpen } from "lucide-react";
 import AppLoader from "@/components/feedback/AppLoader.jsx";
@@ -7,6 +7,7 @@ import CourseReviews from "@/features/recorded-courses/components/CourseReviews.
 import PublicCourseCurriculum from "@/features/recorded-courses/components/PublicCourseCurriculum.jsx";
 import RecordedCourseCard from "@/features/recorded-courses/components/RecordedCourseCard.jsx";
 import CourseDescription from "@/features/recorded-courses/components/CourseDescription.jsx";
+import CoursePreviewDialog from "@/features/recorded-courses/components/CoursePreviewDialog.jsx";
 import {
   useGetRecordedCourseBySlugQuery,
   useGetRecordedCoursesQuery,
@@ -49,6 +50,15 @@ function CourseDetailsContent({
         }).format(date)
       : null;
   const hasOutcomes = course.outcomes.length > 0;
+  // { startId, open } while the preview dialog is shown or closing.
+  const [preview, setPreview] = useState(null);
+  const openPreview = (startId) => {
+    // Only one video plays at a time.
+    document
+      .querySelectorAll(".course-detail video")
+      .forEach((video) => video.pause());
+    setPreview({ startId, open: true });
+  };
 
   return (
     <main className="course-detail">
@@ -62,7 +72,11 @@ function CourseDetailsContent({
           catalogState={catalogState}
           updated={updated}
         />
-        <EnrollCard course={course} trailerSource={trailerSource} />
+        <EnrollCard
+          course={course}
+          trailerSource={trailerSource}
+          onPreview={openPreview}
+        />
 
         <div className="cd-main">
           <GlanceStrip course={course} />
@@ -93,7 +107,7 @@ function CourseDetailsContent({
               </ul>
             )}
           </section>
-          <PublicCourseCurriculum course={course} />
+          <PublicCourseCurriculum course={course} onPreview={openPreview} />
           <CourseCertificateSection />
           <Readiness course={course} />
           <InstructorSection instructor={course.instructor} />
@@ -139,6 +153,20 @@ function CourseDetailsContent({
         )}
       </div>
       <MobileEnrollBar course={course} />
+      {preview && (
+        <CoursePreviewDialog
+          key={preview.startId}
+          course={course}
+          startId={preview.startId}
+          open={preview.open}
+          onClose={() =>
+            setPreview((current) => current && { ...current, open: false })
+          }
+          onClosed={() =>
+            setPreview((current) => (current?.open ? current : null))
+          }
+        />
+      )}
     </main>
   );
 }

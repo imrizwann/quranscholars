@@ -3,6 +3,7 @@ import { Pencil, Trash2, VideoOff } from "lucide-react";
 import CollapsiblePanel from "@/components/ui/CollapsiblePanel.jsx";
 import CurriculumActions from "./CurriculumActions.jsx";
 import LessonTitleEditor from "./LessonTitleEditor.jsx";
+import LessonPreviewToggle from "./LessonPreviewToggle.jsx";
 import VideoUploadPanel from "./VideoUploadPanel.jsx";
 import { VideoStatus } from "./WorkspaceParts.jsx";
 import LessonResources from "@/features/recorded-courses/components/LessonResources.jsx";
@@ -96,6 +97,13 @@ export default function CurriculumLesson({
         showRemoveAction={false}
         onActivityChange={setActivity}
       />
+      {open && (
+        <LessonPreviewToggle
+          target={target}
+          video={lesson.video}
+          disabled={disabled || editing}
+        />
+      )}
       <LessonResources
         key={lesson._id}
         target={target}

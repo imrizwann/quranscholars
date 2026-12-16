@@ -25,6 +25,7 @@ import CourseEnrollment from "@/features/recorded-courses/components/CourseEnrol
 import CourseShareButton from "@/features/recorded-courses/components/CourseShareButton.jsx";
 import CourseRating from "@/features/recorded-courses/components/CourseRating.jsx";
 import CourseVideo from "@/features/recorded-courses/components/CourseVideo.jsx";
+import { coursePreviewItems } from "@/features/recorded-courses/model/coursePreview.js";
 import ProfileAvatar from "@/features/profile/components/ProfileAvatar.jsx";
 import { instructorProfileUrl } from "@/features/profile/instructor-link.js";
 import SocialLinks from "@/features/profile/components/SocialLinks.jsx";
@@ -144,33 +145,13 @@ function useCompactCard() {
     );
     observer.observe(hero);
     desktop.addEventListener("change", apply);
-    // Links to the preview scroll back up, where the full card shows it again.
-    const openPreview = (event) => {
-      const link = event.target.closest?.('a[href="#course-preview"]');
-      if (!link || !desktop.matches || !pastHero) return;
-      event.preventDefault();
-      const reduce = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-      // Focus once the preview has expanded again.
-      setTimeout(
-        () =>
-          document
-            .getElementById("course-preview")
-            ?.focus({ preventScroll: true }),
-        reduce ? 0 : 700,
-      );
-    };
-    document.addEventListener("click", openPreview);
     return () => {
       observer.disconnect();
       desktop.removeEventListener("change", apply);
-      document.removeEventListener("click", openPreview);
     };
   }, []);
   useEffect(() => {
-    // A hidden trailer must not keep playing.
+    // A hidden introduction video must not keep playing.
     if (compact)
       document
         .querySelectorAll("#course-preview video")
@@ -179,7 +160,24 @@ function useCompactCard() {
   return compact;
 }
 
-export function EnrollCard({ course, trailerSource }) {
+function FreeLessonsButton({ lessons, onPreview }) {
+  if (!lessons.length) return null;
+  return (
+    <button
+      type="button"
+      className="cd-preview-button"
+      onClick={() => onPreview(lessons[0].id)}
+    >
+      <PlayCircle aria-hidden="true" />
+      Watch {plural(lessons.length, "free lesson")}
+    </button>
+  );
+}
+
+export function EnrollCard({ course, trailerSource, onPreview }) {
+  const freeLessons = coursePreviewItems(course).filter(
+    (item) => item.kind === "lesson",
+  );
   const saving = savingPercent(course.price);
   const includes = [
     course.totalLessons > 0
@@ -227,16 +225,20 @@ export function EnrollCard({ course, trailerSource }) {
                     <CourseVideo
                       src={trailerSource}
                       poster={course.thumbnail}
-                      title={`${course.title} - course trailer`}
+                      title={`${course.title} - introduction`}
                     />
                   </div>
                   <div className="cd-media-caption">
                     <PlayCircle aria-hidden="true" />
                     <div>
-                      <h2 id="preview-heading">A first look at your course</h2>
-                      <p>Free preview. Watch it before you enroll.</p>
+                      <h2 id="preview-heading">Introduction video</h2>
+                      <p>Free. Watch it before you enroll.</p>
                     </div>
                   </div>
+                  <FreeLessonsButton
+                    lessons={freeLessons}
+                    onPreview={onPreview}
+                  />
                 </>
               ) : (
                 <>
@@ -254,17 +256,33 @@ export function EnrollCard({ course, trailerSource }) {
                       {course.title}
                     </span>
                   </div>
-                  <div className="cd-media-caption">
-                    <VideoOff aria-hidden="true" />
-                    <div>
-                      <h2 id="preview-heading">No trailer available</h2>
-                      <p>
-                        <a href="#course-curriculum">
-                          See the full lesson outline
-                        </a>
-                      </p>
+                  {freeLessons.length ? (
+                    <>
+                      <div className="cd-media-caption">
+                        <PlayCircle aria-hidden="true" />
+                        <div>
+                          <h2 id="preview-heading">Free preview lessons</h2>
+                          <p>Watch them before you enroll.</p>
+                        </div>
+                      </div>
+                      <FreeLessonsButton
+                        lessons={freeLessons}
+                        onPreview={onPreview}
+                      />
+                    </>
+                  ) : (
+                    <div className="cd-media-caption">
+                      <VideoOff aria-hidden="true" />
+                      <div>
+                        <h2 id="preview-heading">No introduction video yet</h2>
+                        <p>
+                          <a href="#course-curriculum">
+                            See the full lesson outline
+                          </a>
+                        </p>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </>
               )}
             </section>

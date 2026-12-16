@@ -489,7 +489,8 @@ export default function CreateRecordedCourse() {
               <li>
                 <Image size={15} aria-hidden="true" />
                 <span>
-                  <strong>Media</strong> Add your course cover and trailer.
+                  <strong>Media</strong> Add your course cover and introduction
+                  video.
                 </span>
               </li>
               <li>

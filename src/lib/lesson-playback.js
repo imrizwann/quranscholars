@@ -1,3 +1,11 @@
+// Options for every grant query: renew well before the 5-minute grant expires.
+export const PLAYBACK_GRANT_OPTIONS = {
+  pollingInterval: 120_000,
+  refetchOnFocus: true,
+  refetchOnReconnect: true,
+  refetchOnMountOrArgChange: true,
+};
+
 export function lessonPlaybackSource(data, now = Date.now()) {
   try {
     const url = new URL(data?.playbackUrl);

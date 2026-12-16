@@ -13,7 +13,7 @@ export default function MyLearning() {
     >
       {/* Post-MVP live-class switcher:
     <div className="studio-tabs" aria-label="Learning type">{[[false, "Recorded courses"], [true, "Live classes"]].map(([value, label]) => <button key={label} type="button" aria-pressed={live === value} onClick={() => setParams({ type: value ? "live-classes" : "courses" })}>{label}</button>)}</div>
-    {live ? <div className="studio-split"><WorkspaceEmpty icon={Radio} badge="Coming soon" title="Your classrooms, together" description="Your enrolled live classes will be available here when classroom enrollment is connected." to="/live-classes" action="Explore live classes" /><WorkspaceGuide title="Find the right course" items={[["Explore the curriculum", "See the sections and lesson titles before joining."], ["Meet your instructor", "Use the public trailer to get a feel for their teaching."], ["Learn at your pace", "Choose a course that fits your schedule and experience."]]} /></div> : <LearnerLibrary />}
+    {live ? <div className="studio-split"><WorkspaceEmpty icon={Radio} badge="Coming soon" title="Your classrooms, together" description="Your enrolled live classes will be available here when classroom enrollment is connected." to="/live-classes" action="Explore live classes" /><WorkspaceGuide title="Find the right course" items={[["Explore the curriculum", "See the sections and lesson titles before joining."], ["Meet your instructor", "Watch the free introduction and preview lessons to get a feel for their teaching."], ["Learn at your pace", "Choose a course that fits your schedule and experience."]]} /></div> : <LearnerLibrary />}
     */}
       <LearnerLibrary />
     </WorkspacePage>

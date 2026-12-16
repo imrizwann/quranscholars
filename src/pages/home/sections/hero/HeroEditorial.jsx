@@ -18,7 +18,7 @@ export default function HeroEditorial({ course, loading, error, retry }) {
       onClick={() => setTrailerOpen(true)}
     >
       <Play size={16} fill="currentColor" aria-hidden="true" />
-      Watch trailer
+      Watch introduction
     </button>
   ) : null;
 

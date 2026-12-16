@@ -52,7 +52,7 @@ export function HeroEmptyState() {
 export function TrailerPlayer({
   course,
   autoStart = false,
-  label = "Watch the course trailer",
+  label = "Watch the course introduction",
 }) {
   const [playing, setPlaying] = useState(autoStart);
   const source = useMemo(
@@ -69,14 +69,14 @@ export function TrailerPlayer({
         <Suspense
           fallback={
             <div className="home-trailer-loading" role="status">
-              <span className="sr-only">Loading trailer</span>
+              <span className="sr-only">Loading introduction video</span>
             </div>
           }
         >
           <VideoPlayer
             src={source}
             poster={course.thumbnail}
-            title={`${course.title} - course trailer`}
+            title={`${course.title} - course introduction`}
             autoPlay
           />
         </Suspense>
@@ -130,7 +130,7 @@ export function TrailerDialog({ course, open, onClose }) {
     <dialog
       ref={dialog}
       className="home-trailer-dialog"
-      aria-label={`${course.title} - course trailer`}
+      aria-label={`${course.title} - course introduction`}
       onClose={onClose}
       onClick={(event) => {
         if (event.target === dialog.current) onClose();
@@ -140,7 +140,7 @@ export function TrailerDialog({ course, open, onClose }) {
         type="button"
         className="home-trailer-dialog-close"
         onClick={onClose}
-        aria-label="Close trailer"
+        aria-label="Close introduction video"
       >
         <X size={20} aria-hidden="true" />
       </button>

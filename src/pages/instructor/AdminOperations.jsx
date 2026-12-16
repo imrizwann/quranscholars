@@ -372,7 +372,10 @@ export default function AdminOperations() {
   const videos = data
     ? [
         ...data.failedLessons.map((item) => ({ ...item, kind: "Lesson" })),
-        ...data.failedTrailers.map((item) => ({ ...item, kind: "Trailer" })),
+        ...data.failedTrailers.map((item) => ({
+          ...item,
+          kind: "Introduction",
+        })),
       ]
     : [];
 
@@ -652,7 +655,7 @@ export default function AdminOperations() {
               description="Videos that failed to prepare for playback. The course's instructor can retry or replace them in Course Studio."
             />
             {!videos.length ? (
-              <Empty>No failed lesson or trailer videos.</Empty>
+              <Empty>No failed lesson or introduction videos.</Empty>
             ) : (
               <ul className="ops-rows">
                 {videos.map((item) => (
@@ -660,8 +663,8 @@ export default function AdminOperations() {
                     <div className="ops-row-main">
                       <span className="ops-tag">{item.kind} video failed</span>
                       <strong>
-                        {item.kind === "Trailer"
-                          ? "Course trailer"
+                        {item.kind === "Introduction"
+                          ? "Introduction video"
                           : item.title}
                       </strong>
                       <CourseLine

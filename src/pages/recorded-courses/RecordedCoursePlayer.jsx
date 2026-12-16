@@ -884,7 +884,7 @@ export default function RecordedCoursePlayer() {
           <WorkspaceEmpty
             icon={LockKeyhole}
             title="Course access required"
-            description="Enroll in this course to watch its lessons. You can review the course outline and watch the trailer before joining."
+            description="Enroll in this course to watch its lessons. You can review the course outline and watch the free previews before joining."
             to={`/courses/${encodeURIComponent(course.slug)}`}
             action="View course details"
           />

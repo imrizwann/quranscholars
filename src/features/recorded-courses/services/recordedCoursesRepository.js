@@ -47,6 +47,24 @@ const recordedCoursesApi = courseApi.injectEndpoints({
       providesTags: ["Courses"],
       keepUnusedDataFor: 60,
     }),
+    // A free preview lesson's short-lived playback grant, open to every visitor.
+    getPreviewPlayback: builder.query({
+      query: ({ slug, lessonId }) =>
+        `/api/public/recorded-courses/${encodeURIComponent(slug)}/previews/${encodeURIComponent(lessonId)}/playback`,
+      transformResponse: (response) => {
+        const data = response?.data;
+        if (
+          response?.success !== true ||
+          typeof data?.playbackUrl !== "string" ||
+          typeof data.playbackToken !== "string" ||
+          typeof data.expiresAt !== "string"
+        )
+          throw new Error("Invalid preview playback response");
+        return data;
+      },
+      // Grants expire within minutes; never serve one from an old cache.
+      keepUnusedDataFor: 0,
+    }),
   }),
 });
 
@@ -54,4 +72,5 @@ export const {
   useGetRecordedCoursesQuery,
   useGetRecordedCourseBySlugQuery,
   useGetCoursePolicyQuery,
+  useGetPreviewPlaybackQuery,
 } = recordedCoursesApi;

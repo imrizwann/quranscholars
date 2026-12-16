@@ -160,7 +160,7 @@ export default function CoursePublishing({
             View course page
           </Link>
         ) : (
-          <span className="cw-muted">Your trailer is optional.</span>
+          <span className="cw-muted">Your introduction video is optional.</span>
         )}
         <AsyncButton
           className="cw-button cw-primary"
@@ -181,7 +181,7 @@ export default function CoursePublishing({
         title={
           course.published ? "Publish course updates?" : "Publish this course?"
         }
-        description="Your course details and trailer will be visible in the catalogue. New lessons will become available to enrolled learners. Saved lesson progress is retained; adding lessons can change overall course completion. Preview each video before continuing."
+        description="Your course details, introduction video and free preview lessons will be visible in the catalogue. New lessons will become available to enrolled learners. Saved lesson progress is retained; adding lessons can change overall course completion. Preview each video before continuing."
         confirmLabel="Publish course"
         busy={isLoading}
         confirmDisabled={!followsGuidelines}

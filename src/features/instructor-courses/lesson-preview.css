@@ -1,0 +1,138 @@
+/* Free preview switch on a studio lesson. */
+.lp-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.lp-toggle[data-on] {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+  background: color-mix(in srgb, var(--primary) 5%, var(--surface));
+}
+.lp-toggle > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--primary);
+}
+.lp-copy {
+  flex: 1;
+  min-width: 0;
+}
+.lp-copy strong {
+  display: block;
+  font-size: var(--font-size-label);
+  font-weight: 650;
+}
+.lp-copy p {
+  margin-top: 2px;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-caption);
+  line-height: 1.5;
+}
+.lp-copy .lp-error {
+  color: var(--destructive);
+}
+.lp-switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted-foreground);
+  font-size: var(--font-size-label);
+  font-weight: 700;
+  cursor: pointer;
+}
+.lp-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.lp-switch:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.lp-switch-track {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted-foreground) 30%, var(--surface));
+  transition: background-color 0.15s ease;
+}
+.lp-switch-track > span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+  transition: transform 0.15s ease;
+}
+.lp-switch[data-on] {
+  color: var(--primary);
+}
+.lp-switch[data-on] .lp-switch-track {
+  background: var(--primary);
+}
+.lp-switch[data-on] .lp-switch-track > span {
+  transform: translateX(16px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-switch-track,
+  .lp-switch-track > span {
+    transition: none;
+  }
+}
+
+/* Free preview summary on the studio Media tab. */
+.lp-summary-list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+.lp-summary-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.lp-summary-list li > svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+.lp-summary-list .lp-copy span {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-caption);
+}
+.lp-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+  color: var(--primary);
+  font-size: var(--font-size-caption);
+  font-weight: 650;
+}
+.lp-badge[data-tone="waiting"] {
+  background: color-mix(in srgb, var(--muted-foreground) 14%, var(--surface));
+  color: var(--muted-foreground);
+}
+.lp-summary-note {
+  margin-top: 12px;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-caption);
+  line-height: 1.5;
+}

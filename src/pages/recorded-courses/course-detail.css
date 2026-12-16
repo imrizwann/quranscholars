@@ -400,6 +400,30 @@
   text-underline-offset: 3px;
 }
 
+/* Opens the preview dialog at the first free lesson. */
+.cd-preview-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 20px;
+  border: 0;
+  border-bottom: 1px solid var(--cd-line);
+  background: #fff;
+  color: var(--primary);
+  font-size: var(--font-size-label);
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+.cd-preview-button:hover {
+  background: color-mix(in srgb, var(--primary) 6%, #fff);
+}
+.cd-preview-button svg {
+  width: 20px;
+  height: 20px;
+}
+
 .cd-card-body {
   padding: 22px 22px 20px;
 }
@@ -835,9 +859,13 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  width: 100%;
   padding: 16px 20px;
+  border: 0;
   background: color-mix(in srgb, var(--primary) 6%, #fff);
   color: var(--primary);
+  text-align: left;
+  cursor: pointer;
 }
 .cd-trailer-lesson:hover {
   background: color-mix(in srgb, var(--primary) 10%, #fff);
@@ -954,6 +982,23 @@
   width: 16px;
   height: 16px;
   color: #8d9a94;
+}
+.cd-lessons li[data-preview] > svg {
+  color: var(--primary);
+}
+.cd-lesson-preview {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--primary) 40%, #fff);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--primary);
+  font-size: var(--font-size-caption);
+  font-weight: 650;
+  cursor: pointer;
+}
+.cd-lesson-preview:hover {
+  background: color-mix(in srgb, var(--primary) 8%, #fff);
 }
 .cd-lesson-name {
   flex: 1;

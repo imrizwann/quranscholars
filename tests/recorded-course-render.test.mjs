@@ -104,6 +104,7 @@ test("API-backed catalog and detail render real DTO shapes, counts, errors and m
                       _id: "lesson-2",
                       title: "Practice recitation",
                       durationSeconds: null,
+                      previewable: true,
                     },
                   ],
                 },
@@ -210,7 +211,7 @@ test("API-backed catalog and detail render real DTO shapes, counts, errors and m
       detail,
       /Lifetime access|money.back guarantee|refund guaranteed/i,
     );
-    assert.match(detail, /No trailer available/);
+    assert.match(detail, /No introduction video yet/);
     assert.match(detail, /Learner reviews/);
     assert.match(detail, /No reviews yet/);
     assert.doesNotMatch(
@@ -232,7 +233,19 @@ test("API-backed catalog and detail render real DTO shapes, counts, errors and m
     );
     // Vidstack attaches data-media-player on the client; SSR emits our player class.
     assert.match(availableDetail, /class="qs-video-player/);
-    assert.match(availableDetail, /A first look at your course/);
+    assert.match(availableDetail, /Introduction video/);
+    assert.match(availableDetail, /Watch 1 free lesson</);
+    assert.match(
+      availableDetail,
+      /aria-label="Preview free lesson: Practice recitation"/,
+    );
+    assert.match(availableDetail, /1 free preview/);
+    assert.match(availableDetail, /One lesson is free to preview/);
+    // Learners never see the old "trailer" wording (class names may keep it).
+    assert.doesNotMatch(
+      availableDetail,
+      />[^<]*trailer|(?:label|title)="[^"]*trailer/i,
+    );
     assert.match(availableDetail, /Understanding the alphabet/);
     assert.match(availableDetail, /Locked lesson/);
     assert.match(availableDetail, /Expand all/);
@@ -242,7 +255,7 @@ test("API-backed catalog and detail render real DTO shapes, counts, errors and m
     assert.match(availableDetail, /A willingness to learn/);
     assert.match(availableDetail, /New learners/);
     assert.doesNotMatch(availableDetail, /role="dialog"|Invalid Date|NaN/);
-    assert.doesNotMatch(availableDetail, /No trailer available/);
+    assert.doesNotMatch(availableDetail, /No introduction video yet/);
     for (const [status, message] of [
       ["NOT_UPLOADED", "Choose a video"],
       ["PROCESSING", "Video is not ready yet"],

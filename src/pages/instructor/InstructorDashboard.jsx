@@ -130,7 +130,10 @@ function checklist(course) {
       label: "Cover image",
       done: Boolean(course.thumbnailUrl || course.thumbnail),
     },
-    { label: "Trailer", done: course.trailerVideo?.status === "COMPLETED" },
+    {
+      label: "Introduction video",
+      done: course.trailerVideo?.status === "COMPLETED",
+    },
     { label: "Lessons", done: Number(course.stats?.totalLessons) > 0 },
     {
       label: "Published",
@@ -235,7 +238,7 @@ export default function InstructorDashboard() {
       {noCourses ? (
         <WorkspaceEmpty
           title="Create your first course"
-          description="Start with a draft. Add sections, lessons and a trailer at your own pace, then publish when it is ready."
+          description="Start with a draft. Add sections, lessons and an introduction video at your own pace, then publish when it is ready."
           to="/instructor/courses/new"
           action="Create a course"
         />

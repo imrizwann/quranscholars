@@ -179,7 +179,7 @@ const faqs = [
   {
     question: "Can I see who teaches a course?",
     answer:
-      "Yes. Each course identifies its instructor. Read the course outline and instructor profile, and watch the trailer when available before enrolling.",
+      "Yes. Each course identifies its instructor. Read the course outline and instructor profile, and watch the free introduction video and preview lessons when available before enrolling.",
   },
 ];
 

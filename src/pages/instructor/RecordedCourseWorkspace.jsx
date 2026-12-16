@@ -11,6 +11,7 @@ import CoursePricingEditor from "@/features/instructor-courses/CoursePricingEdit
 import CoursePublishing from "@/features/instructor-courses/CoursePublishing.jsx";
 import CourseAvailability from "@/features/instructor-courses/CourseAvailability.jsx";
 import CurriculumLesson from "@/features/instructor-courses/CurriculumLesson.jsx";
+import PreviewLessonsSummary from "@/features/instructor-courses/PreviewLessonsSummary.jsx";
 import LessonOrderDialog from "@/features/instructor-courses/LessonOrderDialog.jsx";
 import CurriculumActions from "@/features/instructor-courses/CurriculumActions.jsx";
 import {
@@ -881,7 +882,7 @@ function Workspace({ courseId }) {
               />
               <CollapsiblePanel
                 className="cw-card cw-trailer"
-                label="course trailer"
+                label="introduction video"
                 actions={
                   <VideoStatus
                     video={data.trailerVideo}
@@ -894,9 +895,10 @@ function Workspace({ courseId }) {
                       <Video size={21} aria-hidden="true" />
                     </span>
                     <div>
-                      <h2>Course trailer</h2>
+                      <h2>Introduction video</h2>
                       <p className="cw-muted">
-                        Give learners a short introduction to your course.
+                        A short, free video on your course page. Show what
+                        learners will gain and how you teach.
                       </p>
                     </div>
                   </div>
@@ -918,6 +920,7 @@ function Workspace({ courseId }) {
                   onDelete={remove}
                 />
               </CollapsiblePanel>
+              <PreviewLessonsSummary courseId={courseId} />
             </Tabs.Panel>
             <Tabs.Panel value="pricing" keepMounted className="cw-studio-panel">
               <CoursePricingEditor
