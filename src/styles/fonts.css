@@ -1,16 +1,38 @@
+/* Web fonts are WOFF2 files made from the original TTFs in assets/fonts (kept as
+   the source). See assets/fonts/WEBFONTS.md before changing or rebuilding them. */
+
+/* Fallback only: draws characters Instrument Sans lacks (for example the rupee
+   sign, fractions and Vietnamese letters). Holds every letter, digit and space it
+   has, plus those extra characters, with only the weight and optical-size axes.
+   unicode-range lists exactly what the file contains, so Hindi or Arabic text
+   never downloads it. */
 @font-face {
   font-family: "Google Sans Flex";
-  src: url("../assets/fonts/Google_Sans_Flex/GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf")
-    format("truetype");
+  src: url("../assets/fonts/Google_Sans_Flex/google-sans-flex-fallback.woff2")
+    format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
+  unicode-range:
+    U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0, U+00A4, U+00A6,
+    U+00AA, U+00AC-00AD, U+00B1-00B3, U+00B5, U+00B9-00BA, U+00BC-00BE,
+    U+00C0-00D6, U+00D8-00F6, U+00F8-0107, U+010A-0113, U+0116-011B,
+    U+011E-0123, U+0126-012B, U+012E-0133, U+0136-0137, U+0139-0148,
+    U+014C-014D, U+0150-015B, U+015E-0165, U+0168-017E, U+0181, U+018A, U+018F,
+    U+0198-0199, U+01A0-01A1, U+01AF-01B0, U+01B3-01B4, U+01CD-01CE,
+    U+0218-021B, U+0237, U+0253, U+0257, U+0259, U+02BB-02BC, U+02C6-02C7,
+    U+02E3, U+0309, U+031B, U+0323, U+0335, U+0337, U+03BC, U+0E3F, U+1E44-1E45,
+    U+1E62-1E63, U+1E80-1E85, U+1E9E, U+1EA0-1EF9, U+2002-2006, U+2009-200B,
+    U+202F, U+2044, U+2070, U+2074-2079, U+207B, U+2080-2089, U+20A9, U+20B9,
+    U+20C1, U+221A, U+2248, U+2260, U+2264-2265, U+25CC, U+2780-2788,
+    U+278A-2792, U+E000-E006, U+FB00-FB04, U+1D6E1;
 }
 
+/* The main font: every glyph, axis and feature of the original, only compressed. */
 @font-face {
   font-family: "Instrument Sans";
-  src: url("../assets/fonts/Instrument_Sans/InstrumentSans-VariableFont_wdth,wght.ttf")
-    format("truetype");
+  src: url("../assets/fonts/Instrument_Sans/instrument-sans.woff2")
+    format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
