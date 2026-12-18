@@ -1334,8 +1334,10 @@
   flex: 1;
 }
 
+/* minmax(0, 1fr) keeps long titles inside the card; an auto column grew to their full width on phones. */
 .home-player-panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   padding: 18px;
 }
@@ -1359,12 +1361,15 @@
   line-clamp: 2;
 }
 .home-player-section {
+  display: -webkit-box;
   margin-top: 2px;
   overflow: hidden;
   color: var(--home-text);
   font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 .home-player-progress {
   display: grid;
@@ -1497,6 +1502,12 @@
   .home-experience-grid {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     gap: 72px;
+  }
+}
+/* On phones the offset backdrop read as a misaligned second card. */
+@media (max-width: 639px) {
+  .home-experience-visual::before {
+    display: none;
   }
 }
 

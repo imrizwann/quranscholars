@@ -192,6 +192,22 @@
   color: #c2410c;
   font-weight: 700;
 }
+/* A minimum width so narrow screens scroll the table sideways instead of
+   squeezing each column until words break letter by letter. */
+.mk-learners {
+  min-width: 800px;
+}
+/* Names and emails widen their column rather than breaking mid-word. */
+.mk-learners .mk-person {
+  overflow-wrap: break-word;
+}
+.mk-learners thead th:nth-child(1) {
+  width: 32%;
+}
+.mk-learners thead th:nth-child(3) {
+  width: 40%;
+}
+.mk-learners td:nth-child(2),
 .mk-learners td:last-child {
   white-space: nowrap;
 }
@@ -211,6 +227,7 @@
   color: #1559b8;
   font-size: 0.72rem;
   font-weight: 700;
+  white-space: nowrap;
 }
 .mk-failures {
   display: grid;

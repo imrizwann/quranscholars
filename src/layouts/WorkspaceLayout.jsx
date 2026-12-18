@@ -59,6 +59,28 @@ const adminLinks = [
   },
 ];
 
+// The desktop sidebar starts as icons only for instructors and admins (more room for
+// tables) and with labels for learners. Each workspace remembers its own choice.
+const sidebarKey = (type) => `darslearn:sidebar-collapsed:${type}`;
+
+function readSidebarCollapsed(type) {
+  const fallback = type !== "student";
+  try {
+    const stored = localStorage.getItem(sidebarKey(type));
+    return stored === null ? fallback : stored === "true";
+  } catch {
+    return fallback;
+  }
+}
+
+function saveSidebarCollapsed(type, value) {
+  try {
+    localStorage.setItem(sidebarKey(type), String(value));
+  } catch {
+    // Storage can be blocked (private mode); the sidebar still works for this visit.
+  }
+}
+
 function WorkspaceSidebar({
   instructor,
   admin,
@@ -99,7 +121,7 @@ function WorkspaceSidebar({
           aria-label="DarsLearn home"
           title={collapsed ? "DarsLearn home" : undefined}
         >
-          <Brand caption />
+          <Brand />
         </NavLink>
         {mobile && (
           <Dialog.Close
@@ -153,7 +175,10 @@ function WorkspaceSidebar({
 export default function WorkspaceLayout({ type = "student" }) {
   const instructor = type === "instructor";
   const admin = type === "admin";
-  const [collapsed, setCollapsed] = useState(false);
+  // Keyed by workspace: React can keep this layout mounted when moving between
+  // the learner, instructor and admin areas, so one shared value would carry over.
+  const [sidebarChoices, setSidebarChoices] = useState({});
+  const collapsed = sidebarChoices[type] ?? readSidebarCollapsed(type);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { pathname } = useLocation();
   const base = admin ? "/admin" : instructor ? "/instructor" : "/dashboard";
@@ -218,7 +243,14 @@ export default function WorkspaceLayout({ type = "student" }) {
               <SidebarToggle
                 className="workspace-desktop-toggle"
                 collapsed={collapsed}
-                onToggle={() => setCollapsed((value) => !value)}
+                onToggle={() => {
+                  const next = !collapsed;
+                  setSidebarChoices((choices) => ({
+                    ...choices,
+                    [type]: next,
+                  }));
+                  saveSidebarCollapsed(type, next);
+                }}
                 controls="workspace-desktop-navigation"
               />
               <Dialog.Trigger
