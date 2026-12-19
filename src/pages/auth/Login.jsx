@@ -11,6 +11,12 @@ import userAuthApi, {
 } from "@/services/api/user/userAuthApis.js";
 import { setUser } from "@/store/slices/userSlice.js";
 import { loginDestination } from "@/components/guards/loginDestination.js";
+import {
+  afterSignInState,
+  authLinkState,
+  buyingCourseTitle,
+  isSessionUser,
+} from "@/features/auth/checkout-return.js";
 import { userMessage } from "@/lib/user-messages.js";
 import AuthPage from "@/features/auth/components/AuthPage.jsx";
 import AuthInput from "@/features/auth/components/AuthInput.jsx";
@@ -37,6 +43,7 @@ export default function Login() {
     location = useLocation();
   const returnTo =
     typeof location.state?.from === "string" ? location.state.from : undefined;
+  const buying = buyingCourseTitle(location.state);
 
   async function submit(event) {
     event.preventDefault();
@@ -58,16 +65,14 @@ export default function Login() {
         email: email.trim().toLowerCase(),
         password,
       }).unwrap();
-      if (
-        !user?._id ||
-        !["user", "instructor", "admin"].includes(user.role) ||
-        !Number.isFinite(user.expires)
-      )
-        throw new Error("Invalid sign-in response");
+      if (!isSessionUser(user)) throw new Error("Invalid sign-in response");
       // Replace a cached anonymous session before mounting an authenticated guard.
       await dispatch(userAuthApi.util.upsertQueryData("me", undefined, user));
       dispatch(setUser(user));
-      navigate(loginDestination(user, returnTo), { replace: true });
+      navigate(loginDestination(user, returnTo), {
+        replace: true,
+        state: afterSignInState(location.state),
+      });
     } catch (failure) {
       setError(
         userMessage(failure, "We could not sign you in. Please try again."),
@@ -90,13 +95,17 @@ export default function Login() {
           "https://www.vecteezy.com/vector-art/10595807-young-muslim-woman-in-hijab-working-on-laptop-while-writing-plan-vector-illustration-free-download",
       }}
       title="Log in"
-      description="Continue your courses or open your teaching workspace."
+      description={
+        buying
+          ? `Log in to buy ${buying}. You'll go straight to payment next.`
+          : "Continue your courses or open your teaching workspace."
+      }
       footer={
         <>
           New to DarsLearn?{" "}
           <Link
             to="/register"
-            state={returnTo ? { from: returnTo } : undefined}
+            state={authLinkState(location.state)}
             className="font-semibold text-primary hover:underline"
           >
             Create an account
@@ -136,6 +145,7 @@ export default function Login() {
         disabled={isLoading}
         onBusyChange={setIsLoading}
         returnTo={returnTo}
+        returnState={afterSignInState(location.state)}
       />
       <form
         onSubmit={submit}

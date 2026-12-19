@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -21,6 +21,7 @@ import {
   saveCheckout,
 } from "@/features/payments/checkout-session.js";
 import { userMessage } from "@/lib/user-messages.js";
+import { buyReturnState } from "@/features/auth/checkout-return.js";
 import { enrollmentFailureMessage } from "@/features/payments/enrollment-feedback.js";
 import { openRazorpayCheckout } from "@/features/payments/razorpay-checkout.js";
 import {
@@ -43,24 +44,32 @@ export default function CourseEnrollment({ course }) {
         learning.
       </p>
     );
-  if (!user?._id)
+  if (!user?._id) {
+    // Buying starts with a quick sign-up; afterwards the learner comes back here
+    // and checkout opens by itself (see checkout-return.js).
+    const returnState = buyReturnState(
+      `/courses/${encodeURIComponent(course.slug)}${location.search}`,
+      course.title,
+    );
     return (
       <>
         <Link
           className="cw-button cw-primary cd-enrollment-action"
-          to="/login"
-          state={{
-            from: `/courses/${encodeURIComponent(course.slug)}${location.search}`,
-          }}
+          to="/register"
+          state={returnState}
         >
-          Log in to enroll
+          {course.price.current === 0 ? "Enroll for free" : "Buy course"}
           <ArrowRight size={16} />
         </Link>
         <p className="cd-enrollment-note">
-          Use your account to enroll and keep your learning in one place.
+          You&apos;ll create your account in the next step. Already have one?{" "}
+          <Link to="/login" state={returnState}>
+            Log in
+          </Link>
         </p>
       </>
     );
+  }
   return (
     <EnrollmentAction
       key={`${user._id}/${course.id}`}
@@ -94,6 +103,11 @@ function EnrollmentAction({ course, user }) {
   const [pollRevision, setPollRevision] = useState(0);
   const lock = useRef(false),
     mounted = useRef(true);
+  const location = useLocation(),
+    navigate = useNavigate();
+  const startCheckout = useRef(location.state?.startCheckout === true);
+  const arrivedAt = useRef(Date.now());
+  const joinRef = useRef(null);
   const status = useGetCoursePaymentStatusQuery(intentId, {
     skip: !intentId,
     pollingInterval: polling ? 5000 : 0,
@@ -312,6 +326,56 @@ function EnrollmentAction({ course, user }) {
       if (mounted.current) setCheckoutOpen(false);
     }
   }
+
+  // Signed in from the Buy button: open checkout once, exactly as if Buy was pressed,
+  // but only after fresh access data confirms this learner can and should buy.
+  useEffect(() => {
+    joinRef.current = join;
+  });
+  useEffect(() => {
+    if (!startCheckout.current || access.isFetching) return;
+    // Wait for an answer fetched after arriving here, never an older cached one.
+    const fresh =
+      access.isSuccess && access.fulfilledTimeStamp >= arrivedAt.current;
+    if (!fresh && !access.isError) return;
+    startCheckout.current = false;
+    // Drop the marker so a refresh or Back never opens checkout again.
+    navigate(`${location.pathname}${location.search}${location.hash}`, {
+      replace: true,
+      state: null,
+    });
+    const owner =
+      user.role === "instructor" &&
+      String(course.instructor.id) === String(user._id);
+    const data = access.currentData;
+    if (
+      access.isError ||
+      !data ||
+      data.canAccessCourse === true ||
+      owner ||
+      enrollmentOpen === false ||
+      intentId ||
+      (!free && data.checkoutAvailable !== true)
+    )
+      return;
+    joinRef.current();
+  }, [
+    access.isFetching,
+    access.isSuccess,
+    access.isError,
+    access.fulfilledTimeStamp,
+    access.currentData,
+    navigate,
+    location.pathname,
+    location.search,
+    location.hash,
+    user.role,
+    user._id,
+    course.instructor.id,
+    enrollmentOpen,
+    intentId,
+    free,
+  ]);
 
   if (active)
     return (

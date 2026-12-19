@@ -4,8 +4,20 @@ import {
   registerFieldErrors,
 } from "@/features/auth/auth-form-validation.js";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import { AlertCircle } from "lucide-react";
-import { useRegisterMutation } from "@/services/api/user/userAuthApis.js";
+import { toast } from "sonner";
+import userAuthApi, {
+  useRegisterMutation,
+} from "@/services/api/user/userAuthApis.js";
+import { setUser } from "@/store/slices/userSlice.js";
+import { loginDestination } from "@/components/guards/loginDestination.js";
+import {
+  afterSignInState,
+  authLinkState,
+  buyingCourseTitle,
+  isSessionUser,
+} from "@/features/auth/checkout-return.js";
 import { userMessage } from "@/lib/user-messages.js";
 import AuthPage from "@/features/auth/components/AuthPage.jsx";
 import AuthInput from "@/features/auth/components/AuthInput.jsx";
@@ -34,10 +46,12 @@ export default function Register() {
   const [isLoading, setIsLoading] = useState(false);
   const pending = useRef(false);
   const [register] = useRegisterMutation();
-  const navigate = useNavigate(),
+  const dispatch = useDispatch(),
+    navigate = useNavigate(),
     location = useLocation();
   const returnTo =
     typeof location.state?.from === "string" ? location.state.from : undefined;
+  const buying = buyingCourseTitle(location.state);
 
   async function submit(event) {
     event.preventDefault();
@@ -70,12 +84,32 @@ export default function Register() {
         );
         forgetAdSource();
       }
+      const session = result?.session;
+      if (isSessionUser(session)) {
+        // Signed in by the API: continue straight to where the learner was going.
+        await dispatch(
+          userAuthApi.util.upsertQueryData("me", undefined, session),
+        );
+        dispatch(setUser(session));
+        toast.success("Your account has been created", {
+          description:
+            result.verificationEmailSent === true
+              ? "We've sent a verification link to your email."
+              : undefined,
+        });
+        navigate(loginDestination(session, returnTo), {
+          replace: true,
+          state: afterSignInState(location.state),
+        });
+        return;
+      }
+      // Older API or a session that could not be started: the account exists, so log in.
       navigate("/login", {
         replace: true,
         state: {
           registrationComplete: true,
           verificationEmailSent: result.verificationEmailSent === true,
-          ...(returnTo && { from: returnTo }),
+          ...authLinkState(location.state),
         },
       });
     } catch (failure) {
@@ -106,13 +140,17 @@ export default function Register() {
           "https://www.vecteezy.com/vector-art/10837960-young-muslim-woman-in-hijab-smiling-and-pointing-finger-to-the-side-vector-illustration-free-download",
       }}
       title="Create your account"
-      description="Learn at your pace or apply to teach. Start with one account."
+      description={
+        buying
+          ? `Create your account to buy ${buying}. You'll go straight to payment next.`
+          : "Learn at your pace or apply to teach. Start with one account."
+      }
       footer={
         <>
           Already have an account?{" "}
           <Link
             to="/login"
-            state={returnTo ? { from: returnTo } : undefined}
+            state={authLinkState(location.state)}
             className="font-semibold text-primary hover:underline"
           >
             Log in
@@ -134,6 +172,7 @@ export default function Register() {
         disabled={isLoading}
         onBusyChange={setIsLoading}
         returnTo={returnTo}
+        returnState={afterSignInState(location.state)}
       />
       <form
         onSubmit={submit}

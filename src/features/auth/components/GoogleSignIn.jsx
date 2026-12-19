@@ -21,15 +21,21 @@ export default function GoogleSignIn(props) {
   ) : null;
 }
 
-function GoogleSignInEnabled({ clientId, disabled, onBusyChange, returnTo }) {
+function GoogleSignInEnabled({
+  clientId,
+  disabled,
+  onBusyChange,
+  returnTo,
+  returnState,
+}) {
   const store = useStore(),
     navigate = useNavigate(),
     id = useId();
   const container = useRef(null),
     pending = useRef(false),
     alive = useRef(false);
-  const props = useRef({ disabled, onBusyChange, returnTo });
-  props.current = { disabled, onBusyChange, returnTo };
+  const props = useRef({ disabled, onBusyChange, returnTo, returnState });
+  props.current = { disabled, onBusyChange, returnTo, returnState };
   const [attempt, setAttempt] = useState(0),
     [ready, setReady] = useState(false);
   const [error, setError] = useState(""),
@@ -70,6 +76,7 @@ function GoogleSignInEnabled({ clientId, disabled, onBusyChange, returnTo }) {
       setPassword("");
       navigate(loginDestination(user, props.current.returnTo), {
         replace: true,
+        state: props.current.returnState,
       });
     } catch (failure) {
       if (!alive.current) return;
