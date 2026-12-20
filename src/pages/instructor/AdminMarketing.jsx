@@ -15,6 +15,7 @@ import {
 import { WorkspacePage } from "@/components/lms/WorkspaceUI.jsx";
 import AsyncButton from "@/components/ui/AsyncButton.jsx";
 import CustomSelect from "@/components/ui/CustomSelect.jsx";
+import TableScroll from "@/components/ui/TableScroll.jsx";
 import LoadingState from "@/components/feedback/LoadingState.jsx";
 import PersonEmail from "@/features/emails/PersonEmail.jsx";
 import { emailReason } from "@/features/emails/email-reasons.js";
@@ -473,6 +474,7 @@ function Learners() {
             <CustomSelect
               key={name}
               label={label}
+              popupClassName="mk-filter-menu"
               options={options}
               value={filters[name]}
               onChange={(value) => {
@@ -502,11 +504,12 @@ function Learners() {
       )}
       {data && data.learners.length > 0 && (
         <>
-          <div className="mk-table-wrap">
-            <table className="mk-table mk-learners">
+          <TableScroll label="Registered users" className="mk-learners-wrap">
+            <table className="mk-learners">
               <thead>
                 <tr>
-                  <th scope="col">Person</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Email</th>
                   <th scope="col">Status</th>
                   <th scope="col">Joined</th>
                   <th scope="col">Source</th>
@@ -517,13 +520,9 @@ function Learners() {
               <tbody>
                 {data.learners.map((learner) => (
                   <tr key={learner._id}>
-                    <th scope="row">
-                      <span className="mk-person">
-                        <strong>{learner.name || "No name"}</strong>
-                        <span className="mk-muted">{learner.email}</span>
-                      </span>
-                    </th>
-                    <td data-label="Status">
+                    <th scope="row">{learner.name || "No name"}</th>
+                    <td>{learner.email}</td>
+                    <td>
                       {STATUS_LABELS[learner.status] && (
                         <span
                           className="mk-status"
@@ -533,21 +532,21 @@ function Learners() {
                         </span>
                       )}
                     </td>
-                    <td data-label="Joined">{date(learner.joinedAt)}</td>
-                    <td data-label="Source">
+                    <td>{date(learner.joinedAt)}</td>
+                    <td>
                       <Source source={learner.source} />
                     </td>
-                    <td data-label="Last email">
+                    <td>
                       <LastEmail person={learner} emails={data.emails} />
                     </td>
-                    <td data-label="Ad measurement">
+                    <td>
                       <LearnerToggle learner={learner} />
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
           <nav className="mk-pages" aria-label="Registered user pages">
             <button
               type="button"

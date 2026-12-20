@@ -192,30 +192,63 @@
   color: #c2410c;
   font-weight: 700;
 }
-/* A minimum width so narrow screens scroll the table sideways instead of
-   squeezing each column until words break letter by letter. */
-.mk-learners {
-  min-width: 1040px;
+/* Registered users: a framed table that scrolls sideways on narrow screens,
+   with the name kept in view so every row stays identifiable. */
+.mk-learners-wrap {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
 }
-/* Names and emails widen their column rather than breaking mid-word. */
-.mk-learners .mk-person {
-  overflow-wrap: break-word;
+.mk-learners-wrap > .mk-learners {
+  width: 100%;
+  min-width: max-content;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--font-size-label);
 }
-.mk-learners thead th:nth-child(1) {
-  width: 24%;
-}
-.mk-learners thead th:nth-child(4) {
-  width: 22%;
-}
-.mk-learners thead th:nth-child(5) {
-  width: 19%;
-}
-.mk-learners td:nth-child(2),
-.mk-learners td:nth-child(3),
-.mk-learners td:last-child {
+.mk-learners th,
+.mk-learners td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--foreground);
+  text-align: left;
   white-space: nowrap;
 }
-.mk-person,
+.mk-learners-wrap .mk-learners :is(th, td) {
+  vertical-align: middle;
+}
+.mk-learners thead th {
+  padding-block: 10px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+.mk-learners tbody th {
+  font-weight: 600;
+}
+.mk-learners th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 130px;
+  max-width: 220px;
+  border-right: 1px solid var(--border);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.mk-learners tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.mk-learners tbody tr:hover > * {
+  background: var(--muted);
+}
+/* Long campaign names and landing pages wrap instead of stretching the table. */
+.mk-learners .mk-source {
+  width: max-content;
+  max-width: 260px;
+  white-space: normal;
+}
 .mk-source {
   display: flex;
   flex-direction: column;
@@ -336,6 +369,32 @@
 .mk-filters .qs-select-trigger:hover {
   background: color-mix(in srgb, var(--muted-foreground) 14%, var(--surface));
 }
+/* The open menus match the compact controls. They render outside the page
+   section, so they are styled by their own class. */
+.qs-select-popup.mk-filter-menu {
+  width: max-content;
+  min-width: max(var(--anchor-width), 148px);
+  border-radius: 10px;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.05),
+    0 8px 24px rgb(0 0 0 / 0.1);
+}
+.mk-filter-menu .qs-select-list {
+  display: grid;
+  gap: 2px;
+}
+.mk-filter-menu .qs-select-option {
+  min-height: 32px;
+  padding: 5px 10px;
+  font-size: var(--font-size-label);
+  cursor: pointer;
+}
+.mk-filter-menu .qs-select-option[data-highlighted] {
+  background: color-mix(in srgb, var(--muted-foreground) 8%, var(--surface));
+}
+.mk-filter-menu .qs-select-option[data-selected] {
+  background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+}
 .mk-search {
   display: flex;
   flex: 1 1 260px;
@@ -390,49 +449,22 @@
     width: 100%;
     height: 40px;
   }
+  .mk-filter-menu .qs-select-option {
+    min-height: 40px;
+  }
   .mk-search {
     min-height: 40px;
   }
   .mk-search input {
     font-size: 16px;
   }
-  /* Each registered user becomes a card, so nothing is hidden sideways. */
-  .mk-learners {
-    display: block;
-    min-width: 0;
+  .mk-learners th,
+  .mk-learners td {
+    padding-inline: 12px;
   }
-  .mk-learners thead {
-    display: none;
-  }
-  .mk-learners tbody {
-    display: grid;
-    gap: 12px;
-  }
-  .mk-learners tbody tr {
-    display: grid;
-    gap: 10px;
-    padding: 14px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-  }
-  .mk-learners tbody th,
-  .mk-learners tbody td {
-    padding: 0;
-    border: 0;
-  }
-  .mk-learners tbody td {
-    display: grid;
-    grid-template-columns: 108px minmax(0, 1fr);
-    align-items: start;
-    gap: 10px;
-  }
-  .mk-learners tbody td::before {
-    color: var(--muted-foreground);
-    content: attr(data-label);
-  }
-  .mk-learners .mk-status,
-  .mk-learners .mk-switch {
-    justify-self: start;
+  .mk-learners th:first-child {
+    min-width: 112px;
+    max-width: 136px;
   }
   .mk-head {
     flex-wrap: wrap;

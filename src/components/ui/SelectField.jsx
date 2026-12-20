@@ -52,6 +52,7 @@ export default function SelectField({
   description,
   className,
   triggerClassName,
+  popupClassName,
   menuAlign = "left",
   labelPlacement = "above",
   "aria-label": ariaLabel,
@@ -144,7 +145,9 @@ export default function SelectField({
             alignItemWithTrigger={false}
             className="qs-select-positioner"
           >
-            <Select.Popup className="qs-popup-motion qs-select-popup">
+            <Select.Popup
+              className={cn("qs-popup-motion qs-select-popup", popupClassName)}
+            >
               <Select.List className="qs-select-list">
                 {items.length ? (
                   items.map((option) => (
