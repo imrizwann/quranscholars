@@ -17,6 +17,7 @@ import {
   CircleDollarSign,
   GraduationCap,
   LayoutDashboard,
+  Mail,
   Megaphone,
   Settings,
   ShieldCheck,
@@ -52,6 +53,7 @@ const adminLinks = [
   { to: "/admin/operations", label: "Operations", icon: ShieldCheck },
   { to: "/admin/revenue", label: "Revenue & payouts", icon: CircleDollarSign },
   { to: "/admin/marketing", label: "Marketing", icon: Megaphone },
+  { to: "/admin/emails", label: "Emails", icon: Mail },
   {
     to: "/admin/instructor-applications",
     label: "Instructor applications",

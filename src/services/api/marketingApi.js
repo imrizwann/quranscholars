@@ -63,9 +63,19 @@ const marketingAdminApi = revenueApi
         providesTags: ["Marketing"],
       }),
       getMarketingLearners: builder.query({
-        query: ({ page = 1, search = "" } = {}) => ({
+        // Filters set to "all" and the default order are left out.
+        query: ({ page = 1, search = "", sort, ...filters } = {}) => ({
           url: "/api/admin/marketing/learners",
-          params: { page, ...(search.trim() && { search: search.trim() }) },
+          params: {
+            page,
+            ...(search.trim() && { search: search.trim() }),
+            ...(sort === "oldest" && { sort }),
+            ...Object.fromEntries(
+              ["status", "source", "emailed"]
+                .filter((name) => filters[name] && filters[name] !== "all")
+                .map((name) => [name, filters[name]]),
+            ),
+          },
           timeout: 15_000,
         }),
         transformResponse: (response) => {

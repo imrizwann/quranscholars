@@ -120,6 +120,7 @@ test("the Pixel runs only on public pages, never on lessons, dashboards, admin, 
     "/verify-email",
     "/share/courses/x",
     "/ad-choices",
+    "/email-preferences",
     "/courses/a/b",
     undefined,
   ])

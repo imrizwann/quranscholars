@@ -11,6 +11,7 @@ const names = {
   "/course-policy": "Refund & cancellation policy",
   "/privacy": "Privacy policy",
   "/ad-choices": "Ad choices",
+  "/email-preferences": "Email preferences",
   "/get-started": "Get started",
   "/login": "Log in",
   "/register": "Create your account",
@@ -44,7 +45,7 @@ export default function RouteMetadata() {
   // Learner names on certificate pages must stay out of search engines.
   const verifyPage = /^\/verify(?:\/|$)/.test(pathname);
   const privatePage =
-    /^\/(?:learn|dashboard|admin|instructor|profile|login|register|forgot-password|reset-password|verify-email|account-deleted)(?:\/|$)/.test(
+    /^\/(?:learn|dashboard|admin|instructor|profile|login|register|forgot-password|reset-password|verify-email|email-preferences|account-deleted)(?:\/|$)/.test(
       pathname,
     );
   useEffect(() => {

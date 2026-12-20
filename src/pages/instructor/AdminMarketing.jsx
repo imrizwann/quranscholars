@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import {
   AlertTriangle,
@@ -13,7 +14,10 @@ import {
 } from "lucide-react";
 import { WorkspacePage } from "@/components/lms/WorkspaceUI.jsx";
 import AsyncButton from "@/components/ui/AsyncButton.jsx";
+import CustomSelect from "@/components/ui/CustomSelect.jsx";
 import LoadingState from "@/components/feedback/LoadingState.jsx";
+import PersonEmail from "@/features/emails/PersonEmail.jsx";
+import { emailReason } from "@/features/emails/email-reasons.js";
 import { userMessage } from "@/lib/user-messages.js";
 import { ensureRegion } from "@/features/marketing/ad-tracking.js";
 import {
@@ -340,11 +344,91 @@ function LearnerToggle({ learner }) {
   );
 }
 
+const STATUS_LABELS = {
+  registered: "Registered",
+  checkout: "Checkout not finished",
+  purchased: "Purchased",
+  refunded: "Refunded",
+};
+const option = ([value, label]) => ({ value, label });
+const FILTERS = [
+  {
+    name: "status",
+    label: "Status",
+    options: [["all", "Everyone"], ...Object.entries(STATUS_LABELS)].map(
+      option,
+    ),
+  },
+  {
+    name: "source",
+    label: "Source",
+    options: [
+      ["all", "Any"],
+      ["meta", "Meta ads"],
+      ["other", "Other links"],
+      ["none", "Not recorded"],
+    ].map(option),
+  },
+  {
+    name: "emailed",
+    label: "Emailed",
+    options: [
+      ["all", "Any"],
+      ["yes", "Yes"],
+      ["no", "No"],
+    ].map(option),
+  },
+  {
+    name: "sort",
+    label: "Sort",
+    options: [
+      ["newest", "Newest first"],
+      ["oldest", "Oldest first"],
+    ].map(option),
+  },
+];
+const NO_FILTERS = {
+  status: "all",
+  source: "all",
+  emailed: "all",
+  sort: "newest",
+};
+
+function LastEmail({ person, emails }) {
+  // Buyers are never offered these emails, so there is nothing to explain.
+  const bought = ["purchased", "refunded"].includes(person.status);
+  return (
+    <span className="mk-source">
+      {person.lastEmail && (
+        <span className="mk-muted">
+          {person.lastEmail.label}, {date(person.lastEmail.at)}
+        </span>
+      )}
+      {!bought &&
+        emails?.on &&
+        (person.emailBlocked ? (
+          <span className="mk-muted">{emailReason(person.emailBlocked)}</span>
+        ) : (
+          <PersonEmail person={person} types={emails.types} />
+        ))}
+      {!person.lastEmail && (bought || !emails?.on) && (
+        <span className="mk-muted">None</span>
+      )}
+    </span>
+  );
+}
+
 function Learners() {
   const [page, setPage] = useState(1);
   const [draft, setDraft] = useState("");
   const [search, setSearch] = useState("");
-  const query = useGetMarketingLearnersQuery({ page, search });
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const query = useGetMarketingLearnersQuery({ page, search, ...filters });
+  const filtered =
+    Boolean(search) ||
+    Object.keys(filters).some(
+      (name) => name !== "sort" && filters[name] !== NO_FILTERS[name],
+    );
   const data = query.currentData;
   function submit(event) {
     event.preventDefault();
@@ -358,35 +442,62 @@ function Learners() {
           <Users size={18} />
         </span>
         <div>
-          <h2 id="mk-learners">Learners and where they came from</h2>
+          <h2 id="mk-learners">Registered users and where they came from</h2>
           <p>
-            Source is the ad or campaign link a learner arrived from before
-            signing up. It is saved only when ad measurement was allowed.
+            Everyone who created an account, whether or not they bought a
+            course. Source is the ad or campaign link they arrived from, saved
+            only when ad measurement was allowed.
           </p>
         </div>
       </div>
-      <form className="mk-search" role="search" onSubmit={submit}>
-        <label htmlFor="mk-search-input" className="sr-only">
-          Search learners by name or email
-        </label>
-        <Search size={16} aria-hidden="true" />
-        <input
-          id="mk-search-input"
-          type="search"
-          value={draft}
-          maxLength={80}
-          placeholder="Search by name or email"
-          onChange={(event) => setDraft(event.target.value)}
-        />
-        <button type="submit" className="cw-button">
-          Search
-        </button>
-      </form>
-      {query.error && <QueryError query={query} label="Learners" />}
-      {!data && !query.error && <LoadingState label="Loading learners" />}
+      <div className="mk-toolbar">
+        <form className="mk-search" role="search" onSubmit={submit}>
+          <label htmlFor="mk-search-input" className="sr-only">
+            Search registered users by name or email
+          </label>
+          <Search size={16} aria-hidden="true" />
+          <input
+            id="mk-search-input"
+            type="search"
+            value={draft}
+            maxLength={80}
+            placeholder="Search by name or email"
+            onChange={(event) => setDraft(event.target.value)}
+          />
+          <button type="submit" className="cw-button">
+            Search
+          </button>
+        </form>
+        <div className="mk-filters">
+          {FILTERS.map(({ name, label, options }) => (
+            <CustomSelect
+              key={name}
+              label={label}
+              options={options}
+              value={filters[name]}
+              onChange={(value) => {
+                setPage(1);
+                setFilters((current) => ({ ...current, [name]: value }));
+              }}
+            />
+          ))}
+        </div>
+      </div>
+      {data?.emails && !data.emails.on && (
+        <p className="mk-muted">
+          To send an email from this table, turn on All optional emails on the{" "}
+          <Link to="/admin/emails">Emails page</Link>.
+        </p>
+      )}
+      {query.error && <QueryError query={query} label="Registered users" />}
+      {!data && !query.error && (
+        <LoadingState label="Loading registered users" />
+      )}
       {data && data.learners.length === 0 && (
         <p className="mk-muted mk-empty">
-          {search ? "No learners match this search." : "No learners yet."}
+          {filtered
+            ? "Nobody matches this search and these filters."
+            : "Nobody has registered yet."}
         </p>
       )}
       {data && data.learners.length > 0 && (
@@ -395,9 +506,11 @@ function Learners() {
             <table className="mk-table mk-learners">
               <thead>
                 <tr>
-                  <th scope="col">Learner</th>
+                  <th scope="col">Person</th>
+                  <th scope="col">Status</th>
                   <th scope="col">Joined</th>
                   <th scope="col">Source</th>
+                  <th scope="col">Last email</th>
                   <th scope="col">Ad measurement</th>
                 </tr>
               </thead>
@@ -406,15 +519,28 @@ function Learners() {
                   <tr key={learner._id}>
                     <th scope="row">
                       <span className="mk-person">
-                        <strong>{learner.name || "Learner"}</strong>
+                        <strong>{learner.name || "No name"}</strong>
                         <span className="mk-muted">{learner.email}</span>
                       </span>
                     </th>
-                    <td>{date(learner.joinedAt)}</td>
-                    <td>
+                    <td data-label="Status">
+                      {STATUS_LABELS[learner.status] && (
+                        <span
+                          className="mk-status"
+                          data-status={learner.status}
+                        >
+                          {STATUS_LABELS[learner.status]}
+                        </span>
+                      )}
+                    </td>
+                    <td data-label="Joined">{date(learner.joinedAt)}</td>
+                    <td data-label="Source">
                       <Source source={learner.source} />
                     </td>
-                    <td>
+                    <td data-label="Last email">
+                      <LastEmail person={learner} emails={data.emails} />
+                    </td>
+                    <td data-label="Ad measurement">
                       <LearnerToggle learner={learner} />
                     </td>
                   </tr>
@@ -422,7 +548,7 @@ function Learners() {
               </tbody>
             </table>
           </div>
-          <nav className="mk-pages" aria-label="Learner pages">
+          <nav className="mk-pages" aria-label="Registered user pages">
             <button
               type="button"
               className="cw-button"
@@ -432,7 +558,8 @@ function Learners() {
               <ChevronLeft size={16} aria-hidden="true" /> Previous
             </button>
             <span>
-              Page {data.page} of {data.pages} · {data.total} learners
+              Page {data.page} of {data.pages} · {data.total}{" "}
+              {data.total === 1 ? "person" : "people"}
             </span>
             <button
               type="button"
@@ -466,7 +593,7 @@ export default function AdminMarketing() {
     <WorkspacePage
       eyebrow="Administration"
       title="Marketing"
-      description="Meta ad measurement for Facebook and Instagram, and where learners came from."
+      description="Meta ad measurement for Facebook and Instagram, and where registered users came from."
     >
       {overview.error && <QueryError query={overview} label="Marketing" />}
       {!overview.currentData && !overview.error && (

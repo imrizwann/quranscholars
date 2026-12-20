@@ -6,6 +6,7 @@ import LoadingState from "@/components/feedback/LoadingState.jsx";
 import CourseReviews from "@/features/recorded-courses/components/CourseReviews.jsx";
 import PublicCourseCurriculum from "@/features/recorded-courses/components/PublicCourseCurriculum.jsx";
 import RecordedCourseCard from "@/features/recorded-courses/components/RecordedCourseCard.jsx";
+import { coursePreviewItems } from "@/features/recorded-courses/model/coursePreview.js";
 import CourseDescription from "@/features/recorded-courses/components/CourseDescription.jsx";
 import CoursePreviewDialog from "@/features/recorded-courses/components/CoursePreviewDialog.jsx";
 import {
@@ -58,7 +59,14 @@ function CourseDetailsContent({
   const [view] = useState(() => courseView(course));
   useEffect(() => openCourseView(view), [view]);
   // { startId, open } while the preview dialog is shown or closing.
-  const [preview, setPreview] = useState(null);
+  // Our emails link to #free-lesson, which opens the first free lesson.
+  const { hash } = useLocation();
+  const [preview, setPreview] = useState(() => {
+    const lesson =
+      hash === "#free-lesson" &&
+      coursePreviewItems(course).find((item) => item.kind === "lesson");
+    return lesson ? { startId: lesson.id, open: true } : null;
+  });
   const openPreview = (startId) => {
     // Only one video plays at a time.
     document
