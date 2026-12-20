@@ -45,21 +45,25 @@
   color: var(--primary);
 }
 
-/* Switches */
+/* Switches, in the same soft grey as the search box and filters. The whole box
+   can be pressed. */
 .mk-switch {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 4px 10px 4px 4px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
+  min-height: 32px;
+  padding: 0 10px 0 7px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--muted-foreground) 8%, var(--surface));
   color: var(--muted-foreground);
   font-size: var(--font-size-label);
   font-weight: 700;
   cursor: pointer;
+}
+.mk-switch:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--muted-foreground) 14%, var(--surface));
 }
 .mk-switch:disabled {
   cursor: not-allowed;
@@ -71,18 +75,18 @@
 }
 .mk-switch-track {
   position: relative;
-  width: 40px;
-  height: 24px;
+  width: 32px;
+  height: 18px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--muted-foreground) 30%, var(--surface));
   transition: background-color 0.15s ease;
 }
 .mk-switch-track > span {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
@@ -95,10 +99,11 @@
   background: var(--primary);
 }
 .mk-switch[data-on] .mk-switch-track > span {
-  transform: translateX(16px);
+  transform: translateX(14px);
 }
 .mk-switch-small {
-  min-height: 34px;
+  min-height: 28px;
+  font-size: 0.75rem;
 }
 
 /* Setup and notes */
@@ -398,6 +403,7 @@
 .mk-search {
   display: flex;
   flex: 1 1 260px;
+  min-width: 0;
   align-items: center;
   gap: 8px;
   min-height: 34px;
@@ -461,6 +467,9 @@
   .mk-learners th,
   .mk-learners td {
     padding-inline: 12px;
+  }
+  .mk-switch {
+    min-height: 36px;
   }
   .mk-learners th:first-child {
     min-width: 112px;

@@ -462,7 +462,7 @@ function Learners() {
             type="search"
             value={draft}
             maxLength={80}
-            placeholder="Search by name or email"
+            placeholder="Name or email"
             onChange={(event) => setDraft(event.target.value)}
           />
           <button type="submit" className="cw-button">
