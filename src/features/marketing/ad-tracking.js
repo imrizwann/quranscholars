@@ -190,6 +190,37 @@ export function trackPixelEvent(name, eventId, data) {
   window.fbq("track", name, data || {}, { eventID: eventId });
 }
 
+// "Course viewed" lets Meta find people interested in a course who did not buy.
+// Only the course ID and its public price are sent, never its name.
+export function courseView(course) {
+  const { current, currency } = course?.price || {};
+  return {
+    sent: false,
+    data: {
+      ...(course?.id && { content_ids: [course.id], content_type: "product" }),
+      ...(Number.isFinite(current) && currency && { value: current, currency }),
+    },
+  };
+}
+
+// The course and the API's decision load separately, in either order. The view
+// waits here until both are ready and is dropped when the visitor leaves.
+let currentView = null;
+
+export function sendCourseView() {
+  if (!pixelActive() || !currentView || currentView.sent) return;
+  currentView.sent = true;
+  window.fbq("track", "ViewContent", currentView.data);
+}
+
+export function openCourseView(view) {
+  currentView = view;
+  sendCourseView();
+  return () => {
+    if (currentView === view) currentView = null;
+  };
+}
+
 // Purchase must be counted once even if the payment page re-renders or reloads.
 export function trackPurchaseOnce(intentId, data) {
   if (!pixelActive() || !intentId) return;

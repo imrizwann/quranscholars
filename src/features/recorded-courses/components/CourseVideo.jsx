@@ -8,6 +8,7 @@ const CourseVideo = ({
   title,
   unavailableTitle = "Preview unavailable",
   unavailableMessage = "Video preview is not available yet.",
+  ...playerProps
 }) =>
   src ? (
     <VideoPlayer
@@ -15,6 +16,7 @@ const CourseVideo = ({
       src={src}
       poster={poster}
       title={title}
+      {...playerProps}
     />
   ) : (
     <div

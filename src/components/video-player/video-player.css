@@ -86,6 +86,11 @@
 .player-center-controls {
   pointer-events: auto;
 }
+/* Seeking, volume and settings do nothing until the video has been requested. */
+.qs-video-player[data-load-on-play]:not([data-can-load])
+  .player-bottom-controls {
+  display: none;
+}
 .player-top-controls {
   position: absolute;
   inset: 0 0 auto;

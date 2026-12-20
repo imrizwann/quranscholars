@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { splitOutcomes } from "@/features/recorded-courses/model/courseText.js";
 import CourseDescription from "@/features/recorded-courses/components/CourseDescription.jsx";
 import { Link } from "react-router-dom";
@@ -174,7 +174,12 @@ function FreeLessonsButton({ lessons, onPreview }) {
   );
 }
 
-export function EnrollCard({ course, trailerSource, onPreview }) {
+export function EnrollCard({
+  course,
+  trailerSource,
+  onPreview,
+  previewOpen = false,
+}) {
   const freeLessons = coursePreviewItems(course).filter(
     (item) => item.kind === "lesson",
   );
@@ -189,6 +194,7 @@ export function EnrollCard({ course, trailerSource, onPreview }) {
     "Certificate of completion",
   ].filter(Boolean);
   const compact = useCompactCard();
+  const introduction = useRef(null);
 
   return (
     <aside className="cd-sidebar" aria-label="Course enrollment and details">
@@ -226,6 +232,14 @@ export function EnrollCard({ course, trailerSource, onPreview }) {
                       src={trailerSource}
                       poster={course.thumbnail}
                       title={`${course.title} - introduction`}
+                      loadOnPlay
+                      playerRef={introduction}
+                      onPlay={() => {
+                        // It was still loading when the card collapsed or a
+                        // free lesson opened, so it must not start now.
+                        if (compact || previewOpen)
+                          introduction.current?.pause();
+                      }}
                     />
                   </div>
                   <div className="cd-media-caption">

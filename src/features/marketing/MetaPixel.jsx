@@ -6,6 +6,7 @@ import {
   ensureRegion,
   isTrackablePath,
   rememberAdSource,
+  sendCourseView,
   setPixel,
   trackPageView,
 } from "./ad-tracking.js";
@@ -47,6 +48,11 @@ export default function MetaPixel() {
     lastPage.current = pathname;
     trackPageView();
   }, [pixelId, trackable, pathname]);
+  // A course that loaded before this decision is reported now. After a login the
+  // decision is re-checked, and a view already sent is not repeated.
+  useEffect(() => {
+    if (pixelId && trackable) sendCourseView();
+  }, [pixelId, trackable]);
   useEffect(() => {
     if (!trackable) lastPage.current = null;
   }, [trackable]);

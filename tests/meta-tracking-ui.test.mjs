@@ -217,6 +217,69 @@ test("Pixel: no automatic form tracking, matching event IDs, Purchase once, and 
   );
 });
 
+test("ViewContent: once per course visit, whichever loads first, without the course name", async () => {
+  installDom();
+  const tracking = await bundle(
+    "export * from './src/features/marketing/ad-tracking.js';",
+  );
+  const views = () =>
+    (window.fbq?.queue || [])
+      .map((args) => [...args])
+      .filter((call) => call[1] === "ViewContent");
+  const course = {
+    id: "course1",
+    title: "Learn Quran with Tajweed",
+    price: { original: 1499, sale: 599, current: 599, currency: "INR" },
+  };
+
+  // The course loads before the API's decision: the view waits for it.
+  const view = tracking.courseView(course);
+  let leave = tracking.openCourseView(view);
+  assert.equal(window.fbq, undefined);
+  tracking.setPixel("123456789012345");
+  tracking.sendCourseView();
+  assert.deepEqual(views(), [
+    [
+      "track",
+      "ViewContent",
+      {
+        content_ids: ["course1"],
+        content_type: "product",
+        value: 599,
+        currency: "INR",
+      },
+    ],
+  ]);
+
+  // Strict Mode remounts and the re-check after login must not repeat it.
+  leave();
+  leave = tracking.openCourseView(view);
+  tracking.setPixel(null);
+  tracking.setPixel("123456789012345");
+  tracking.sendCourseView();
+  assert.equal(views().length, 1);
+  leave();
+
+  // The decision is already known: a new visit is sent straight away.
+  leave = tracking.openCourseView(tracking.courseView(course));
+  assert.equal(views().length, 2);
+  leave();
+
+  // Opted out: nothing is sent, and a view left behind is never sent later.
+  tracking.setPixel(null);
+  leave = tracking.openCourseView(tracking.courseView(course));
+  leave();
+  tracking.setPixel("123456789012345");
+  tracking.sendCourseView();
+  assert.equal(views().length, 2);
+
+  assert.deepEqual(tracking.courseView({ id: "free", price: {} }).data, {
+    content_ids: ["free"],
+    content_type: "product",
+  });
+  assert.deepEqual(tracking.courseView(undefined).data, {});
+});
+
 test("Vercel region function signs the visitor's country in the API's format", async () => {
   const secret = "region-secret-for-tests-with-32-characters";
   const previous = { ...process.env };

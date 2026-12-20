@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CaptionButton,
   Captions,
@@ -45,8 +45,18 @@ const configureProvider = (provider) => {
   }
 };
 
-const PlayerStatus = ({ errorMessage, onRetry }) => {
+// Safari allows sound only close to a tap, and a slow connection can outlast
+// that. Calling load() on the still empty video during the tap keeps it allowed.
+const allowPlaybackAfterLoading = ({ target }) => {
+  const video = (target?.el ?? target)
+    ?.closest?.("[data-media-player]")
+    ?.querySelector("video");
+  if (video?.networkState === 0) video.load();
+};
+
+const PlayerStatus = ({ errorMessage, onRetry, loadOnPlay }) => {
   const waiting = useMediaState("waiting");
+  const canLoad = useMediaState("canLoad");
   const canPlay = useMediaState("canPlay");
   const error = useMediaState("error");
   if (error)
@@ -62,6 +72,7 @@ const PlayerStatus = ({ errorMessage, onRetry }) => {
         </button>
       </div>
     );
+  if (loadOnPlay && !canLoad) return null;
   if (!canPlay || waiting)
     return (
       <div
@@ -78,11 +89,14 @@ const PlayerStatus = ({ errorMessage, onRetry }) => {
   return null;
 };
 
-const PlayerCenterControl = () => {
+const PlayerCenterControl = ({ loadOnPlay }) => {
+  const canLoad = useMediaState("canLoad");
   const canPlay = useMediaState("canPlay");
   const waiting = useMediaState("waiting");
   const error = useMediaState("error");
-  if (!canPlay || waiting || error) return null;
+  // Nothing has loaded yet, so the button is what starts the download.
+  const notStarted = loadOnPlay && !canLoad;
+  if (!notStarted && (!canPlay || waiting || error)) return null;
   return (
     <div className="player-center-controls">
       <PlayerPlayButton large />
@@ -114,8 +128,17 @@ const VideoPlayer = ({
   onPlay,
   onPause,
   onRetry,
+  // Show only the poster and download nothing until the visitor presses play.
+  loadOnPlay = false,
 }) => {
   const [attempt, setAttempt] = useState(0);
+  // "Try again" is already a request to play, so it loads straight away.
+  const waitForPlay = loadOnPlay && attempt === 0;
+  // On its first render the player writes a <source> tag, and browsers with
+  // built-in HLS start downloading from it. Giving the address after that
+  // render avoids it.
+  const [rendered, setRendered] = useState(false);
+  useEffect(() => setRendered(true), []);
   const [failedPoster, setFailedPoster] = useState(null);
   const sourceKey = typeof src === "string" ? src : src?.src;
   return (
@@ -125,10 +148,12 @@ const VideoPlayer = ({
       className={`qs-video-player ${className}`}
       style={{ "--player-aspect-ratio": aspectRatio }}
       title={title}
-      src={src}
+      src={waitForPlay && !rendered ? undefined : src}
       viewType="video"
       streamType="on-demand"
-      load="visible"
+      load={waitForPlay ? "play" : "visible"}
+      data-load-on-play={waitForPlay || undefined}
+      onMediaPlayRequest={waitForPlay ? allowPlaybackAfterLoading : undefined}
       preload="metadata"
       onProviderChange={(provider) => {
         configureProvider(provider);
@@ -173,6 +198,7 @@ const VideoPlayer = ({
       </MediaProvider>
       <Captions className="player-captions" />
       <PlayerStatus
+        loadOnPlay={waitForPlay}
         errorMessage={errorMessage}
         onRetry={() => {
           onRetry?.();
@@ -194,7 +220,7 @@ const VideoPlayer = ({
         <Controls.Group className="player-top-controls">
           <span className="player-title">{title}</span>
         </Controls.Group>
-        <PlayerCenterControl />
+        <PlayerCenterControl loadOnPlay={waitForPlay} />
         <Controls.Group className="player-bottom-controls">
           <PlayerTimeSlider thumbnails={thumbnails} />
           <div className="player-control-row">

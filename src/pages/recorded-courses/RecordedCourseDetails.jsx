@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, BookOpen } from "lucide-react";
 import AppLoader from "@/components/feedback/AppLoader.jsx";
@@ -12,6 +12,10 @@ import {
   useGetRecordedCourseBySlugQuery,
   useGetRecordedCoursesQuery,
 } from "@/features/recorded-courses/services/recordedCoursesRepository.js";
+import {
+  courseView,
+  openCourseView,
+} from "@/features/marketing/ad-tracking.js";
 import {
   CourseCertificateSection,
   CourseFaq,
@@ -50,6 +54,9 @@ function CourseDetailsContent({
         }).format(date)
       : null;
   const hasOutcomes = course.outcomes.length > 0;
+  // One "course viewed" ad event per visit, not again when the course refreshes.
+  const [view] = useState(() => courseView(course));
+  useEffect(() => openCourseView(view), [view]);
   // { startId, open } while the preview dialog is shown or closing.
   const [preview, setPreview] = useState(null);
   const openPreview = (startId) => {
@@ -76,6 +83,7 @@ function CourseDetailsContent({
           course={course}
           trailerSource={trailerSource}
           onPreview={openPreview}
+          previewOpen={Boolean(preview)}
         />
 
         <div className="cd-main">

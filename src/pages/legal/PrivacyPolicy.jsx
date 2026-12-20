@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 import MarketingHero from "@/components/marketing/MarketingHero.jsx";
 import LegalDocument from "@/components/legal/LegalDocument.jsx";
 
-const LAST_UPDATED = "15 December 2026";
+const LAST_UPDATED = "20 December 2026";
 const EMAIL = "contact@darslearn.com";
 
 const summary = [
@@ -96,7 +96,7 @@ const sections = [
       "We advertise DarsLearn on Facebook and Instagram, which are run by Meta Platforms. To learn whether our ads work and to show them to the right people, we use the Meta Pixel on our public pages, such as the home page and course pages, and Meta's Conversions API from our servers. The Pixel does not run inside your lessons, your dashboard, or your certificates. These tools share the following with Meta:",
     ],
     items: [
-      "Actions on DarsLearn: visiting our pages, signing up, starting a checkout, and completing a purchase, with the amount and currency.",
+      "Actions on DarsLearn: visiting our pages, viewing a course, signing up, starting a checkout, and completing a purchase, with the price or amount and currency.",
       "Details that help Meta match these actions to a Facebook or Instagram account: your email address, your country, and an account reference, each scrambled with a one-way hash before it is sent, plus your IP address, browser and device details, and Meta's cookies.",
     ],
     note: "We never send Meta your lessons, progress, notes, quiz results, certificates, messages, or card and bank details. Because the Pixel sees which of our pages you open, Meta can see the address of a course page you visit. Meta uses what it receives under its own privacy policy and may combine it with what it already knows about your accounts.",
