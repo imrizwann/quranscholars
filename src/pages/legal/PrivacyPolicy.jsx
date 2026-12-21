@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 import MarketingHero from "@/components/marketing/MarketingHero.jsx";
 import LegalDocument from "@/components/legal/LegalDocument.jsx";
 
-const LAST_UPDATED = "20 December 2026";
+const LAST_UPDATED = "21 December 2026";
 const EMAIL = "contact@darslearn.com";
 
 const summary = [
@@ -44,6 +44,7 @@ const sections = [
       "For instructors: application details (name, email, teaching background, languages) and documents submitted for review, course content, the social profile links you add, earnings and payout records, and which version of the Instructor Agreement you accepted and when.",
       "Technical information such as device and browser type, IP address, login sessions, and error logs.",
       "Advertising details: if you reach DarsLearn from one of our ads or campaign links, the campaign source and name in that link and Meta's click reference, plus the advertising cookies described below.",
+      "Visit statistics for our public pages, such as the home page and course pages: the page opened, the website the visit came from, the country, the type of device and browser, and how fast the page loaded. We use them as totals, not to identify you.",
     ],
   },
   {
@@ -60,6 +61,7 @@ const sections = [
       "Review instructor applications and pay instructors their earnings.",
       "Prevent fraud, account sharing, and misuse, and meet our legal obligations.",
       "Improve reliability, accessibility, and the learning experience.",
+      "Count visits to our public pages, to see which pages and links bring people to DarsLearn.",
       "Measure how well our Facebook and Instagram ads work, show them to people likely to be interested, avoid showing them to existing learners, and reach people similar to our learners.",
     ],
   },
@@ -87,6 +89,7 @@ const sections = [
       "Background processing: Redis Cloud",
       "Email delivery: Resend",
       "Login with Google, if you choose it: Google",
+      "Visit statistics: Cloudflare Web Analytics",
       "Advertising measurement: Meta Platforms (Facebook and Instagram)",
     ],
     note: "We do not sell personal information. We may disclose information when the law requires it, or when needed to protect learners, instructors, or the platform.",
@@ -182,6 +185,7 @@ const sections = [
       "We use essential cookies and browser storage to keep you logged in, protect your account, and remember your preferences. If you block them, signing in and some features will stop working.",
       "We also use advertising cookies from Meta, such as _fbp and _fbc, to measure our ads, as explained in Advertising on Facebook and Instagram. Blocking these does not affect how DarsLearn works.",
       "A cookie named dl_region remembers your country for 24 hours, so we know whether these advertising tools may run where you are. It is not used for anything else.",
+      "Our visit statistics from Cloudflare Web Analytics do not use cookies or browser storage. They do not run inside your lessons, your dashboard, or your certificates.",
     ],
   },
   {

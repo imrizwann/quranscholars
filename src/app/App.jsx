@@ -13,6 +13,7 @@ import AppToaster from "@/components/feedback/AppToaster.jsx";
 import RouteMetadata from "@/components/marketing/RouteMetadata.jsx";
 import FormLabelBehavior from "@/components/forms/FormLabelBehavior.jsx";
 import MetaPixel from "@/features/marketing/MetaPixel.jsx";
+import VisitorAnalytics from "@/features/analytics/VisitorAnalytics.jsx";
 function App() {
   useMeQuery();
   useSessionRenewal();
@@ -31,6 +32,7 @@ function App() {
       <FormLabelBehavior />
       <RouteMetadata />
       <MetaPixel />
+      <VisitorAnalytics />
       <AppToaster />
       <WebSocketClient />
       <div>
