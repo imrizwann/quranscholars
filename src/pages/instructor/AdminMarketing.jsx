@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import {
   AlertTriangle,
+  ArrowUpDown,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -411,8 +412,8 @@ const FILTERS = [
     label: "Emailed",
     options: [
       ["all", "Any"],
-      ["yes", "Yes"],
-      ["no", "No"],
+      ["yes", "Already emailed"],
+      ["no", "Not emailed"],
     ].map(option),
   },
   {
@@ -452,6 +453,52 @@ function LastEmail({ person, emails }) {
         <span className="mk-muted">None</span>
       )}
     </span>
+  );
+}
+
+// One row of filters. An unused filter shows its name and a used one shows the
+// choice, so it is clear at a glance how the list is narrowed.
+function LearnerFilters({ filters, onChange }) {
+  const narrowed = Object.keys(filters).some(
+    (name) => name !== "sort" && filters[name] !== NO_FILTERS[name],
+  );
+  return (
+    <div className="mk-filters" role="group" aria-label="Filter and sort">
+      {FILTERS.map(({ name, label, options }) => {
+        const used = filters[name] !== NO_FILTERS[name];
+        const chosen = options.find((item) => item.value === filters[name]);
+        const sort = name === "sort";
+        return (
+          <CustomSelect
+            key={name}
+            label={label}
+            aria-label={`${label}: ${chosen.label}`}
+            className={sort ? "mk-sort" : undefined}
+            triggerClassName={used ? "mk-used" : undefined}
+            popupClassName="mk-filter-menu"
+            triggerContent={
+              <span className="mk-filter-name">
+                {sort && <ArrowUpDown size={14} aria-hidden="true" />}
+                <span>{sort || used ? chosen.label : label}</span>
+              </span>
+            }
+            options={options}
+            value={filters[name]}
+            onChange={(value) => onChange({ ...filters, [name]: value })}
+          />
+        );
+      })}
+      {narrowed && (
+        <button
+          type="button"
+          className="mk-clear"
+          aria-label="Clear filters"
+          onClick={() => onChange({ ...NO_FILTERS, sort: filters.sort })}
+        >
+          Clear
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -506,21 +553,13 @@ function Learners() {
             Search
           </button>
         </form>
-        <div className="mk-filters">
-          {FILTERS.map(({ name, label, options }) => (
-            <CustomSelect
-              key={name}
-              label={label}
-              popupClassName="mk-filter-menu"
-              options={options}
-              value={filters[name]}
-              onChange={(value) => {
-                setPage(1);
-                setFilters((current) => ({ ...current, [name]: value }));
-              }}
-            />
-          ))}
-        </div>
+        <LearnerFilters
+          filters={filters}
+          onChange={(next) => {
+            setPage(1);
+            setFilters(next);
+          }}
+        />
       </div>
       {data?.emails && !data.emails.on && (
         <p className="mk-muted">

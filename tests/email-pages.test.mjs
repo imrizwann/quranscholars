@@ -457,10 +457,17 @@ test(
         /Checkout not finished.*They unsubscribed/,
       );
       assert.deepEqual(
-        ["Status", "Source", "Emailed", "Sort"].map((name) =>
-          Boolean(document.querySelector(`[aria-label="${name}"]`)),
-        ),
-        [true, true, true, true],
+        [...document.querySelectorAll(".mk-filters button")].map((item) => [
+          item.getAttribute("aria-label"),
+          item.textContent.trim(),
+        ]),
+        [
+          ["Status: Everyone", "Status"],
+          ["Source: Any", "Source"],
+          ["Emailed: Any", "Emailed"],
+          ["Sort: Newest first", "Newest first"],
+        ],
+        "unused filters show their name, and there is nothing to clear",
       );
 
       await page.click(page.button("Send email to Person 1"));

@@ -397,6 +397,37 @@
 .mk-filters .qs-select-trigger:hover {
   background: color-mix(in srgb, var(--muted-foreground) 14%, var(--surface));
 }
+.mk-filters .qs-select-trigger:focus-visible,
+.mk-clear:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.mk-filters .qs-select-trigger.mk-used {
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  color: var(--primary);
+}
+.mk-filter-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mk-sort .qs-select-trigger > :last-child {
+  display: none;
+}
+.mk-clear {
+  min-height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  cursor: pointer;
+}
+.mk-clear:hover {
+  color: var(--foreground);
+}
 /* The open menus match the compact controls. They render outside the page
    section, so they are styled by their own class. */
 .qs-select-popup.mk-filter-menu {
@@ -465,10 +496,27 @@
   }
 }
 @media (max-width: 640px) {
+  /* One row as wide as the table. It slides sideways if a long choice needs
+     more room. */
   .mk-filters {
-    display: grid;
-    grid-template-columns: 1fr;
+    flex-wrap: nowrap;
+    gap: 4px;
     width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    /* Keeps a focused filter clear of the Clear button. */
+    scroll-padding-right: 56px;
+    scrollbar-width: none;
+  }
+  .mk-filters > * {
+    flex: 1 0 auto;
+  }
+  .mk-filters > .mk-sort,
+  .mk-filters > .mk-clear {
+    flex-grow: 0;
+  }
+  .mk-sort .qs-select-trigger:not(.mk-used) .mk-filter-name > span {
+    display: none;
   }
   .mk-search {
     flex-basis: 100%;
@@ -477,6 +525,28 @@
   .mk-filters .qs-select-trigger {
     width: 100%;
     height: 40px;
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .mk-filter-name {
+    font-size: 0.8125rem;
+  }
+  .mk-filters .qs-select-trigger svg {
+    width: 14px;
+    height: 14px;
+  }
+  .mk-sort .qs-select-trigger {
+    justify-content: center;
+    min-width: 36px;
+  }
+  /* Stays in view while the row slides under it. */
+  .mk-clear {
+    position: sticky;
+    right: 0;
+    min-height: 40px;
+    border-radius: 0;
+    background: var(--surface);
+    font-size: 0.8125rem;
   }
   .mk-filter-menu .qs-select-option {
     min-height: 40px;

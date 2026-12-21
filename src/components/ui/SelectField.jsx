@@ -30,6 +30,7 @@ export function SelectOption({ value, label, description, disabled = false }) {
   );
 }
 
+// triggerContent replaces the label and value inside the button; pass an aria-label with it.
 // onChange receives the option value, not a DOM event. `name` supports FormData.
 // Options may be strings or { value, label, description?, disabled? } objects.
 export default function SelectField({
@@ -53,6 +54,7 @@ export default function SelectField({
   className,
   triggerClassName,
   popupClassName,
+  triggerContent,
   menuAlign = "left",
   labelPlacement = "above",
   "aria-label": ariaLabel,
@@ -120,16 +122,18 @@ export default function SelectField({
             triggerClassName,
           )}
         >
-          <span className="min-w-0 truncate">
-            {label && labelPlacement === "inline" && (
-              <span className="mr-1.5 text-xs font-bold text-muted-foreground">
-                {label}:
-              </span>
-            )}
-            <Select.Value
-              placeholder={loading ? "Loading options" : placeholder}
-            />
-          </span>
+          {triggerContent || (
+            <span className="min-w-0 truncate">
+              {label && labelPlacement === "inline" && (
+                <span className="mr-1.5 text-xs font-bold text-muted-foreground">
+                  {label}:
+                </span>
+              )}
+              <Select.Value
+                placeholder={loading ? "Loading options" : placeholder}
+              />
+            </span>
+          )}
           {loading ? (
             <Spinner size={16} label="Loading options" />
           ) : (
