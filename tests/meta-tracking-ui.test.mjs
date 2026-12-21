@@ -343,7 +343,9 @@ test(
       "export {default as AdminMarketing} from './src/pages/instructor/AdminMarketing.jsx'; export {default as revenueApi} from './src/services/api/revenueApi.js';",
     );
     const puts = [];
+    const reads = [];
     let optedOut = false;
+    let refuse = false;
     globalThis.fetch = async (request) => {
       const url = new URL(request.url);
       assert.equal(url.origin, "https://api.example.test");
@@ -354,6 +356,8 @@ test(
         optedOut = body.optOut;
         return Response.json({ success: true, data: { optOut: body.optOut } });
       }
+      reads.push(url.pathname);
+      if (refuse) return Response.json({}, { status: 503 });
       if (url.pathname === "/api/admin/marketing")
         return Response.json({
           success: true,
@@ -481,6 +485,30 @@ test(
           .getAttribute("aria-checked"),
         "false",
       );
+      // Each refresh button asks only for its own section.
+      for (const [label, path] of [
+        ["Refresh server events", "/api/admin/marketing"],
+        ["Refresh registered users", "/api/admin/marketing/learners"],
+      ]) {
+        const button = document.querySelector(`[aria-label="${label}"]`);
+        reads.length = 0;
+        await act(async () => {
+          button.click();
+          button.click();
+        });
+        await settle();
+        assert.deepEqual(reads, [path]);
+        assert.equal(button.disabled, false);
+      }
+      // A failed refresh keeps what was already on the page.
+      refuse = true;
+      await act(async () =>
+        document
+          .querySelector('[aria-label="Refresh registered users"]')
+          .click(),
+      );
+      await settle();
+      assert.match(document.body.textContent, /aisha@example\.test/);
     } finally {
       await act(async () => root.unmount());
       globalThis.fetch = previousFetch;

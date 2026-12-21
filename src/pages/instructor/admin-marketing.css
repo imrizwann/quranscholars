@@ -311,18 +311,41 @@
   font-size: 0.75rem;
   white-space: nowrap;
 }
-.mk-search .cw-button {
+.mk-search .cw-button,
+.mk-refresh .cw-button {
   min-height: 28px;
   padding: 3px 12px;
   font-size: 0.75rem;
 }
 .cw-button.mk-send,
-.mk-search .cw-button {
+.mk-search .cw-button,
+.mk-refresh .cw-button {
   background: color-mix(in srgb, var(--muted-foreground) 10%, var(--surface));
 }
 .cw-button.mk-send:hover,
-.mk-search .cw-button:hover {
+.mk-search .cw-button:hover,
+.mk-refresh .cw-button:hover {
   background: color-mix(in srgb, var(--muted-foreground) 18%, var(--surface));
+}
+.mk-head > .mk-refresh {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.mk-refresh .cw-button {
+  gap: 6px;
+}
+.mk-refresh .cw-button[aria-busy] svg {
+  animation: mk-spin 0.8s linear infinite;
+}
+@keyframes mk-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 .mk-compose {
   display: grid;
@@ -478,10 +501,21 @@
   .mk-head {
     flex-wrap: wrap;
   }
+  /* On its own line under the description, so the text keeps its width. */
+  .mk-head > .mk-refresh {
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+  .mk-refresh .cw-button {
+    min-height: 36px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .mk-switch-track,
   .mk-switch-track > span {
     transition: none;
+  }
+  .mk-refresh .cw-button[aria-busy] svg {
+    animation: none;
   }
 }

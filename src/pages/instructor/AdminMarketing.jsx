@@ -8,6 +8,7 @@ import {
   ChevronRight,
   CircleAlert,
   Megaphone,
+  RefreshCw,
   Search,
   Send,
   Users,
@@ -68,6 +69,40 @@ function QueryError({ query, label }) {
       >
         Try again
       </AsyncButton>
+    </div>
+  );
+}
+
+// Fetches one section again, keeping the page, search and filters as they are.
+function RefreshButton({ query, label }) {
+  async function refresh() {
+    const result = await query.refetch();
+    if (result.isError)
+      toast.error(
+        userMessage(result.error, `${label} could not be refreshed.`),
+      );
+  }
+  return (
+    <div className="mk-refresh">
+      {query.fulfilledTimeStamp && (
+        <span>
+          Updated{" "}
+          {new Intl.DateTimeFormat(undefined, { timeStyle: "medium" }).format(
+            query.fulfilledTimeStamp,
+          )}
+        </span>
+      )}
+      <button
+        type="button"
+        className="cw-button"
+        aria-label={`Refresh ${label.toLowerCase()}`}
+        aria-busy={query.isFetching || undefined}
+        disabled={query.isFetching}
+        onClick={refresh}
+      >
+        <RefreshCw size={14} aria-hidden="true" />
+        <span>Refresh</span>
+      </button>
     </div>
   );
 }
@@ -227,7 +262,7 @@ function TrackingSwitch({ overview }) {
   );
 }
 
-function Delivery({ overview }) {
+function Delivery({ overview, query }) {
   return (
     <section className="studio-panel mk-panel" aria-labelledby="mk-delivery">
       <div className="mk-head">
@@ -241,6 +276,7 @@ function Delivery({ overview }) {
             Meta removes duplicates of the same action sent by the Pixel.
           </p>
         </div>
+        <RefreshButton query={query} label="Server events" />
       </div>
       <div className="mk-table-wrap">
         <table className="mk-table">
@@ -450,6 +486,7 @@ function Learners() {
             only when ad measurement was allowed.
           </p>
         </div>
+        <RefreshButton query={query} label="Registered users" />
       </div>
       <div className="mk-toolbar">
         <form className="mk-search" role="search" onSubmit={submit}>
@@ -601,7 +638,7 @@ export default function AdminMarketing() {
       {overview.currentData && (
         <div className="mk-grid">
           <TrackingSwitch overview={overview.currentData} />
-          <Delivery overview={overview.currentData} />
+          <Delivery overview={overview.currentData} query={overview} />
         </div>
       )}
       <Learners />
