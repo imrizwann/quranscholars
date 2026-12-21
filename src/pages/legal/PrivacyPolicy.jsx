@@ -38,6 +38,7 @@ const sections = [
       "Account details: your name, email address, and password (stored only as a secure hash), or your Google account if you log in with Google, plus a profile photo if you add one.",
       "Profile details you choose to add, such as gender, city, state, country, and preferred language.",
       "Learning activity: your enrollments, the lessons you watch and your progress, quiz attempts and results, private notes, and course reviews.",
+      "Questions you ask an instructor about a lesson, and the replies.",
       "Certificates you create: the name you enter, the course and instructor, your completion date, and a certificate ID.",
       "Purchase records: the course, amount, payment status, and the payment reference from our payment provider. Card and bank details are entered with the payment provider, not stored by DarsLearn.",
       "Messages you send us through the contact form or by email.",
@@ -58,6 +59,7 @@ const sections = [
       "Send essential emails, such as purchase confirmations and important account notices.",
       "Send a reminder if you start paying for a course and do not finish. Every reminder has an unsubscribe link.",
       "After you register, send a few emails about our courses, such as an invitation to watch a free lesson. You can unsubscribe from them in any of these emails.",
+      "Deliver your questions to your instructor and the replies to you, and tell you about a new message by email. You can unsubscribe from these emails.",
       "Review instructor applications and pay instructors their earnings.",
       "Prevent fraud, account sharing, and misuse, and meet our legal obligations.",
       "Improve reliability, accessibility, and the learning experience.",
@@ -74,6 +76,8 @@ const sections = [
       "Instructor profiles (name, photo, biography, and teaching details) are shown publicly on course pages.",
       "Certificates: anyone who has a certificate's link or ID can see the name you entered, the course, the instructor, and the completion and issue dates. We ask search engines not to list these pages. Creating a certificate is optional.",
       "Your notes are private to you.",
+      "Questions about a lesson are private between you and the instructor of the course. Our team opens a conversation only when needed, for example after a complaint.",
+      "If you allow it, your instructor can share a question and its answer, without your name, with the other learners of the course. You can take this back at any time, and the shared copy is removed.",
     ],
   },
   {
@@ -138,6 +142,7 @@ const sections = [
     title: "How long we keep information",
     paragraphs: [
       "We keep your account and learning information while your account is active. Purchase and payment records are kept for as long as accounting, tax, and other legal requirements need them, even after an account is deleted.",
+      "Your questions about lessons, with the replies and any shared copy, are deleted when you delete the question or your account.",
       "Certificates are kept while your account is active. If a payment is refunded or disputed, its certificate is withdrawn and its public page no longer shows your details. Deleting your account removes your certificates and their public pages, and the stored PDF files are deleted. Copies you have already downloaded or shared are not affected.",
       "Records of which version of the Instructor Agreement an instructor accepted, and when, are kept as legal records even after an account is deleted. They contain only an account reference, the version and the date.",
       "Advertising details linked to your account, such as the campaign you came from, are deleted when you delete your account. We keep our own record of each event sent to Meta for 14 days, to check that it was delivered, and then delete it automatically. Information already sent to Meta is kept under Meta's own policy.",

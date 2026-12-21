@@ -26,6 +26,17 @@ export function notificationPresentation(item) {
       category: "Instructor application",
       attention: item.kind === "instructor.rejected",
     };
+  if (["question.asked", "question.answered"].includes(item.kind)) {
+    const page =
+      item.kind === "question.asked"
+        ? "/instructor/questions"
+        : "/dashboard/questions";
+    return {
+      to: id(item.questionId) ? `${page}?question=${item.questionId}` : page,
+      category: "Questions",
+      attention: false,
+    };
+  }
   if (item.kind === "enrollment.active")
     return {
       to:

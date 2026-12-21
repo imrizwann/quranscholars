@@ -1,10 +1,11 @@
 @import "../../features/instructor-courses/course-workspace.css";
-.studio-page {
-  max-width: 1440px;
-  padding: 32px clamp(18px, 3vw, 42px) 56px;
+/* Side padding matches .workspace-topbar, so content lines up with the header. */
+.dashboard-page.studio-page {
+  max-width: 1860px;
+  padding: 22px 24px 32px;
 }
 .studio-page .dashboard-heading {
-  margin-bottom: 30px;
+  margin-bottom: 22px;
   align-items: start;
 }
 .studio-page .dashboard-heading h1 {
@@ -708,12 +709,6 @@
   }
 }
 @media (max-width: 600px) {
-  .dashboard-page.studio-page {
-    padding: 24px 18px 40px;
-  }
-  .studio-page .dashboard-heading {
-    margin-bottom: 24px;
-  }
   .studio-search {
     padding: 14px;
     gap: 10px;
@@ -757,10 +752,12 @@
 .studio-search > button {
   flex-shrink: 0;
 }
-@media (max-width: 600px) {
+@media (max-width: 639px) {
   .dashboard-page.studio-page {
     padding: 20px 16px 32px;
   }
+}
+@media (max-width: 600px) {
   .studio-page .dashboard-heading {
     gap: 12px;
     margin-bottom: 20px;

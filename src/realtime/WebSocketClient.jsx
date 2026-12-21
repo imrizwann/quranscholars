@@ -26,6 +26,22 @@ export default function WebSocketClient() {
       return;
     }
     const items = configuration.currentData?.items || [];
+    if (!configuration.currentData) return;
+    // A new question or reply also refreshes the question pages that are open. The
+    // first look at the inbox is not news: those pages have just loaded.
+    const question = items.find((item) => item.kind.startsWith("question."));
+    const questionKey = `${user._id}:${question?._id}`;
+    if (reconciled.current.question !== questionKey) {
+      if (reconciled.current.question)
+        dispatch(
+          notificationsApi.util.invalidateTags([
+            "Question",
+            "QuestionList",
+            "QuestionSummary",
+          ]),
+        );
+      reconciled.current.question = questionKey;
+    }
     for (const category of ["instructor.", "enrollment."]) {
       const item = items.find((item) => item.kind.startsWith(category));
       const key = item && `${user._id}:${item._id}`;

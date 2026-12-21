@@ -134,6 +134,37 @@
   background: var(--ws-green);
   border-color: var(--ws-green);
 }
+/* New questions or replies. With icons only, it sits on the corner of the icon. */
+.workspace-nav-link {
+  position: relative;
+}
+.workspace-nav-count {
+  min-width: 20px;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.workspace-nav-link.is-active .workspace-nav-count {
+  background: var(--primary-foreground);
+  color: var(--primary);
+}
+.workspace-desktop-sidebar[data-collapsed="true"] .workspace-nav-count {
+  position: absolute;
+  top: 3px;
+  left: 24px;
+  min-width: 16px;
+  padding: 0 4px;
+  border: 0;
+  font-size: 0.625rem;
+  line-height: 16px;
+}
 .workspace-sidebar-footer {
   margin: 0 24px;
   padding: 22px 0;
@@ -158,7 +189,7 @@
 }
 .workspace-topbar {
   min-height: var(--workspace-header-height);
-  padding: 7px 28px;
+  padding: 7px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -502,9 +533,7 @@
   top: 12px;
 }
 .dashboard-page {
-  max-width: 1480px;
   margin: auto;
-  padding: 38px;
 }
 .dashboard-heading {
   display: flex;
@@ -1047,23 +1076,12 @@
 .dashboard-quick-links > a:hover strong {
   text-decoration: underline;
 }
-@media (min-width: 1600px) {
-  .dashboard-page {
-    padding-top: 48px;
-  }
-}
 @media (max-width: 1279px) {
   .workspace-shell {
     --sidebar-expanded-width: 222px;
   }
   .workspace-brand-row {
     padding-inline: 15px;
-  }
-  .workspace-topbar {
-    padding-inline: 26px;
-  }
-  .dashboard-page {
-    padding: 28px 26px;
   }
   .dashboard-heading {
     align-items: start;
@@ -1130,9 +1148,6 @@
   .workspace-breadcrumb > span,
   .workspace-breadcrumb > svg {
     display: none;
-  }
-  .dashboard-page {
-    padding: 26px 18px;
   }
   .dashboard-heading {
     flex-direction: column;

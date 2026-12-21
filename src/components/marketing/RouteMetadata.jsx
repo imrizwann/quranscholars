@@ -21,11 +21,13 @@ const names = {
   // Signed-in pages; a course or certificate page sets its own title once it loads.
   "/dashboard": "Dashboard",
   "/dashboard/learning": "My learning",
+  "/dashboard/questions": "Questions",
   "/dashboard/purchases": "Purchases",
   "/dashboard/certificates": "Certificates",
   "/instructor/dashboard": "Instructor dashboard",
   "/instructor/courses": "My courses",
   "/instructor/students": "Students",
+  "/instructor/questions": "Questions",
   "/instructor/earnings": "Earnings",
   "/instructor/analytics": "Analytics",
   "/instructor/profile": "Profile",

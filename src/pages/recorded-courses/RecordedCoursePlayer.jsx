@@ -14,6 +14,7 @@ import {
   Globe2,
   GraduationCap,
   ListVideo,
+  MessageCircleQuestionMark,
   LockKeyhole,
   NotebookPen,
   MessageSquare,
@@ -27,6 +28,7 @@ import ProtectedLessonVideo from "@/features/recorded-courses/components/Protect
 import { CourseReviewEditor } from "@/features/recorded-courses/components/CourseReviews.jsx";
 import LearningCurriculum from "@/features/recorded-courses/components/LearningCurriculum.jsx";
 import LessonNotes from "@/features/recorded-courses/components/LessonNotes.jsx";
+import LessonQuestions from "@/features/questions/LessonQuestions.jsx";
 import SectionQuizPanel from "@/features/recorded-courses/components/SectionQuizPanel.jsx";
 import LessonResources from "@/features/recorded-courses/components/LessonResources.jsx";
 import CourseDescription from "@/features/recorded-courses/components/CourseDescription.jsx";
@@ -294,8 +296,9 @@ function LearningWorkspaceBody({
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get("tab") || "overview";
   const tab =
-    ["overview", "notes", "course", "reviews", "quiz"].includes(requestedTab) &&
-    !(requestedTab === "reviews" && course.canManage)
+    ["overview", "notes", "questions", "course", "reviews", "quiz"].includes(
+      requestedTab,
+    ) && !(requestedTab === "reviews" && course.canManage)
       ? requestedTab
       : "overview";
   const setTab = useCallback(
@@ -659,6 +662,10 @@ function LearningWorkspaceBody({
                 <NotebookPen size={16} aria-hidden="true" />
                 My notes
               </Tabs.Tab>
+              <Tabs.Tab value="questions">
+                <MessageCircleQuestionMark size={16} aria-hidden="true" />
+                Questions
+              </Tabs.Tab>
               <Tabs.Tab value="course">
                 <GraduationCap size={16} aria-hidden="true" />
                 <span className="learning-tab-full">About course</span>
@@ -701,6 +708,15 @@ function LearningWorkspaceBody({
                     }}
                   />
                 }
+              />
+            </Tabs.Panel>
+            <Tabs.Panel value="questions">
+              <LessonQuestions
+                key={`${userId}/${course.id}/${lesson.id}`}
+                userId={userId}
+                courseId={course.id}
+                lesson={lesson}
+                owner={course.canManage}
               />
             </Tabs.Panel>
             <Tabs.Panel value="course">

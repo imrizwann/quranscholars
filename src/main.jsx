@@ -89,6 +89,21 @@ const StudentDashboard = lazy(
 const StudentSectionPage = lazy(
   () => import("@/pages/dashboard/StudentSectionPage.jsx"),
 );
+const LearnerQuestions = lazy(() =>
+  import("@/pages/account/QuestionPages.jsx").then((m) => ({
+    default: m.LearnerQuestions,
+  })),
+);
+const InstructorQuestions = lazy(() =>
+  import("@/pages/account/QuestionPages.jsx").then((m) => ({
+    default: m.InstructorQuestions,
+  })),
+);
+const AdminQuestions = lazy(() =>
+  import("@/pages/account/QuestionPages.jsx").then((m) => ({
+    default: m.AdminQuestions,
+  })),
+);
 const InstructorDashboard = lazy(() =>
   import("@/pages/instructor/InstructorPages.jsx").then((m) => ({
     default: m.InstructorDashboard,
@@ -264,6 +279,7 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <StudentDashboard /> },
           { path: "learning", element: <MyLearning /> },
+          { path: "questions", element: <LearnerQuestions /> },
           { path: "progress", element: <StudentSectionPage /> },
           { path: "certificates", element: <Certificates /> },
           { path: "certificates/:code", element: <CertificateView /> },
@@ -311,6 +327,7 @@ const router = createBrowserRouter([
             element: <Navigate to="/instructor/courses" replace />,
           },
           { path: "students", element: <InstructorSectionPage /> },
+          { path: "questions", element: <InstructorQuestions /> },
           ...["assignments", "resources", "reviews"].map((path) => ({
             path,
             element: <Navigate to="/instructor/courses" replace />,
@@ -477,6 +494,15 @@ const router = createBrowserRouter([
           </AdminRoute>
         ),
         children: [{ index: true, element: <AdminMarketing /> }],
+      },
+      {
+        path: "/admin/questions",
+        element: (
+          <AdminRoute>
+            <WorkspaceLayout type="admin" />
+          </AdminRoute>
+        ),
+        children: [{ index: true, element: <AdminQuestions /> }],
       },
       {
         path: "/admin/emails",

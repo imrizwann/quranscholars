@@ -1,0 +1,729 @@
+/* ==========================================================================
+   Lesson questions: the inbox, one conversation, and the tab under a lesson
+   ========================================================================== */
+
+:is(.qa-inbox, .qa-lesson, .qa-dialog) {
+  --qa-soft: color-mix(in srgb, var(--muted-foreground) 8%, var(--surface));
+  --qa-softer: color-mix(in srgb, var(--muted-foreground) 4%, var(--surface));
+}
+
+/* Small shared parts */
+.qa-muted {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-label);
+  line-height: 1.6;
+}
+.qa-error {
+  color: #9f2d20;
+  font-size: var(--font-size-label);
+  line-height: 1.5;
+}
+.qa-status,
+.qa-new {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.qa-status {
+  background: color-mix(in srgb, var(--muted-foreground) 12%, var(--surface));
+  color: var(--foreground);
+}
+.qa-status[data-status="waiting"] {
+  background: color-mix(in srgb, #b45309 12%, var(--surface));
+  color: #92400e;
+}
+.qa-status[data-status="answered"] {
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  color: var(--primary);
+}
+.qa-new {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.cw-button.qa-quiet {
+  min-height: 30px;
+  margin-right: 0;
+  padding: 3px 12px;
+  background: color-mix(in srgb, var(--muted-foreground) 10%, var(--surface));
+  font-size: 0.8125rem;
+}
+.cw-button.qa-quiet:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--muted-foreground) 18%, var(--surface));
+}
+.qa-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.qa-icon-button:hover {
+  background: var(--qa-soft);
+  color: var(--foreground);
+}
+.qa-empty {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 180px;
+  height: 100%;
+  padding: 28px 20px;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-label);
+  text-align: center;
+}
+.qa-empty strong {
+  color: var(--foreground);
+  font-size: 0.9375rem;
+}
+.qa-empty > svg {
+  color: var(--primary);
+}
+.qa-empty .cw-button {
+  margin-top: 6px;
+}
+.qa-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--foreground);
+  font-size: var(--font-size-label);
+  line-height: 1.5;
+  cursor: pointer;
+}
+.qa-check input {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: var(--primary);
+}
+.qa-check small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+/* The inbox: list and conversation in one frame */
+.qa-inbox {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  height: clamp(480px, calc(100dvh - 276px), 900px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.qa-side,
+.qa-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.qa-side {
+  border-right: 1px solid var(--border);
+}
+.qa-side-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.qa-filters {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.qa-segments {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--qa-soft);
+}
+.qa-segments button {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 8px;
+  border-radius: 7px;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.qa-segments button[aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  color: var(--foreground);
+}
+.qa-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.qa-course .qs-select-trigger {
+  min-height: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border-color: transparent;
+  border-radius: 8px;
+  background: var(--qa-soft);
+  font-size: var(--font-size-label);
+}
+.qa-list > li + li {
+  border-top: 1px solid var(--border);
+}
+.qa-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  width: 100%;
+  padding: 12px 14px;
+  border-left: 3px solid transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.qa-row:hover {
+  background: var(--qa-softer);
+}
+.qa-row[aria-current] {
+  border-left-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+}
+.qa-row-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.qa-row-top strong {
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-unread] :is(.qa-row-top strong, .qa-row-text) {
+  color: var(--foreground);
+  font-weight: 700;
+}
+.qa-row-top time {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.qa-row-lesson {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qa-row-text {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-label);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.qa-row-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 3px;
+}
+.qa-more {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 12px;
+}
+
+/* One conversation */
+.qa-thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.qa-back {
+  display: none;
+}
+.qa-thread-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.qa-thread-head > div:first-child:not(.qa-thread-actions) {
+  min-width: 0;
+}
+.qa-thread-head h2 {
+  color: var(--foreground);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.qa-thread-head p {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.qa-thread-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+}
+.qa-thread-actions .qa-status {
+  margin-right: 4px;
+}
+.qa-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px;
+  background: var(--qa-softer);
+  scrollbar-width: thin;
+}
+.qa-messages ol {
+  display: grid;
+  gap: 12px;
+}
+.qa-message {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+}
+.qa-message > div {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.qa-message[data-from="instructor"] > div {
+  border-color: color-mix(in srgb, var(--primary) 22%, var(--border));
+  background: color-mix(in srgb, var(--primary) 5%, var(--surface));
+}
+.qa-message-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.qa-message-head strong {
+  color: var(--foreground);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.qa-message-head time {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+.qa-message-text {
+  margin-top: 3px;
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.qa-earlier {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.qa-thread-foot {
+  display: grid;
+  gap: 12px;
+  padding: 12px 18px 14px;
+  border-top: 1px solid var(--border);
+}
+.qa-sharing {
+  display: grid;
+  gap: 8px;
+}
+.qa-share-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted-foreground);
+}
+.qa-share-row p {
+  flex: 1 1 220px;
+  font-size: var(--font-size-label);
+  line-height: 1.5;
+}
+.qa-share-row > svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+.qa-shared-copy {
+  color: var(--foreground);
+  font-size: var(--font-size-label);
+  line-height: 1.6;
+}
+.qa-shared-copy summary {
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+.qa-shared-copy p {
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.qa-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--qa-soft);
+  color: var(--foreground);
+  font-size: var(--font-size-label);
+  line-height: 1.5;
+}
+.qa-note svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+/* Writing */
+.qa-box {
+  display: grid;
+  gap: 10px;
+}
+.qa-box textarea,
+.qa-field textarea {
+  display: block;
+  width: 100%;
+  min-height: 74px;
+  max-height: 260px;
+  padding: 10px 12px;
+  border: 1px solid var(--input);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  resize: vertical;
+  /* Grows with the text where the browser can do it. */
+  field-sizing: content;
+}
+.qa-box-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cw-button.qa-send {
+  margin-right: 0;
+}
+.qa-reply {
+  position: relative;
+}
+.cw-button.qa-done {
+  position: absolute;
+  bottom: 3px;
+  left: 0;
+}
+.qa-reply:has(.qa-done) .qa-box-foot > .qa-muted {
+  margin-left: 150px;
+}
+.qa-dialog {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.qa-dialog:empty {
+  display: none;
+}
+.qa-field label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--foreground);
+  font-size: var(--font-size-label);
+  font-weight: 600;
+}
+
+/* The Questions tab under a lesson */
+.qa-lesson {
+  display: grid;
+  gap: 26px;
+  padding: 24px;
+}
+.qa-lesson > * + * {
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.qa-ask {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.qa-ask > .qa-box {
+  width: 100%;
+  margin-top: 4px;
+}
+.qa-private {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-label);
+  line-height: 1.5;
+}
+.qa-private svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.qa-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 12px;
+}
+.qa-section-head a {
+  color: var(--primary);
+  font-size: var(--font-size-label);
+  font-weight: 600;
+}
+.qa-own .qa-list {
+  display: grid;
+  gap: 10px;
+}
+.qa-own .qa-list > li + li {
+  border-top: 1px solid var(--border);
+}
+.qa-own .qa-empty {
+  min-height: 90px;
+}
+.qa-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.qa-item-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px 12px;
+  width: 100%;
+  padding: 11px 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.qa-item-head:hover {
+  background: var(--qa-softer);
+}
+.qa-item-head .qa-row-text {
+  color: var(--foreground);
+}
+.qa-item-head .qa-row-foot {
+  margin-top: 0;
+}
+.qa-item-head > svg,
+.qa-class summary > svg {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+  transition: transform 0.15s ease;
+}
+.qa-item-head[aria-expanded="true"] > svg,
+.qa-class details[open] summary > svg {
+  transform: rotate(180deg);
+}
+.qa-thread[data-embedded] {
+  border-top: 1px solid var(--border);
+}
+.qa-thread[data-embedded] .qa-messages {
+  overflow: visible;
+  padding: 14px;
+}
+.qa-thread[data-embedded] .qa-thread-head {
+  justify-content: flex-end;
+  padding: 6px 14px;
+  border-bottom: 0;
+  background: var(--qa-softer);
+}
+.qa-thread[data-embedded] .qa-thread-foot {
+  padding: 12px 14px;
+}
+.qa-class h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.qa-class h2 svg {
+  color: var(--primary);
+}
+.qa-class ul {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.qa-class li + li {
+  border-top: 1px solid var(--border);
+}
+.qa-class summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5;
+  list-style: none;
+  cursor: pointer;
+}
+.qa-class summary::-webkit-details-marker {
+  display: none;
+}
+.qa-class summary > span {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.qa-class summary > svg {
+  margin-top: 4px;
+}
+.qa-class details p {
+  padding: 0 14px 14px;
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.qa-class .cw-button {
+  margin-top: 10px;
+}
+
+:is(
+  .qa-row,
+  .qa-item-head,
+  .qa-segments button,
+  .qa-icon-button,
+  .qa-back
+):focus-visible,
+:is(.qa-class, .qa-shared-copy) summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* Phones and small tablets: the list, or one conversation */
+@media (max-width: 860px) {
+  .qa-inbox {
+    display: block;
+    height: auto;
+    min-height: 300px;
+  }
+  .qa-side {
+    border-right: 0;
+  }
+  .qa-inbox[data-open] .qa-side,
+  .qa-inbox:not([data-open]) .qa-main {
+    display: none;
+  }
+  .qa-inbox .qa-messages {
+    overflow: visible;
+    padding: 14px;
+  }
+  .qa-back {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--primary);
+    font-size: var(--font-size-label);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .qa-thread-head {
+    padding: 12px 14px;
+  }
+  .qa-thread-foot {
+    padding: 12px 14px 14px;
+  }
+}
+@media (max-width: 640px) {
+  .qa-lesson {
+    padding: 20px 16px;
+  }
+  /* Comfortable to tap, and no zoom on iPhone when typing. */
+  .qa-segments button,
+  .cw-button.qa-quiet {
+    min-height: 36px;
+  }
+  .qa-icon-button {
+    width: 38px;
+    height: 38px;
+  }
+  .qa-box textarea,
+  .qa-field textarea {
+    font-size: 16px;
+  }
+  .qa-item-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .qa-item-head .qa-row-foot {
+    grid-row: 2;
+  }
+  .qa-item-head > svg {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .qa-message {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .qa-message > .profile-avatar-badge {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qa-item-head > svg,
+  .qa-class summary > svg {
+    transition: none;
+  }
+}

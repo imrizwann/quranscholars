@@ -19,17 +19,25 @@ import {
   LayoutDashboard,
   Mail,
   Megaphone,
+  MessageCircleQuestionMark,
   Settings,
   ShieldCheck,
   UserRound,
   Users,
   X,
 } from "lucide-react";
+import { useGetQuestionSummaryQuery } from "@/services/api/questionsApi.js";
 import "./workspace.css";
 
 const studentLinks = [
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard, end: true },
   { to: "/dashboard/learning", label: "My learning", icon: BookOpen },
+  {
+    to: "/dashboard/questions",
+    label: "Questions",
+    icon: MessageCircleQuestionMark,
+    questions: "learner",
+  },
   { to: "/dashboard/progress", label: "Progress", icon: BarChart3 },
   { to: "/dashboard/certificates", label: "Certificates", icon: Award },
   { to: "/dashboard/purchases", label: "Purchases", icon: CircleDollarSign },
@@ -42,6 +50,12 @@ const instructorLinks = [
   { to: "/instructor/courses", label: "Courses", icon: BookOpen },
   // { to: "/instructor/live-classes", label: "Live classes", icon: Radio },
   { to: "/instructor/students", label: "Students", icon: Users },
+  {
+    to: "/instructor/questions",
+    label: "Questions",
+    icon: MessageCircleQuestionMark,
+    questions: "instructor",
+  },
   // { to: "/instructor/assignments", label: "Assignments", icon: ClipboardCheck },
   // { to: "/instructor/resources", label: "Resources", icon: Library },
   { to: "/instructor/earnings", label: "Earnings", icon: CircleDollarSign },
@@ -52,6 +66,11 @@ const instructorLinks = [
 const adminLinks = [
   { to: "/admin/operations", label: "Operations", icon: ShieldCheck },
   { to: "/admin/revenue", label: "Revenue & payouts", icon: CircleDollarSign },
+  {
+    to: "/admin/questions",
+    label: "Questions",
+    icon: MessageCircleQuestionMark,
+  },
   { to: "/admin/marketing", label: "Marketing", icon: Megaphone },
   { to: "/admin/emails", label: "Emails", icon: Mail },
   {
@@ -83,6 +102,22 @@ function saveSidebarCollapsed(type, value) {
   }
 }
 
+// Unread replies for a learner, waiting questions for an instructor.
+function QuestionCount({ role }) {
+  const { currentData } = useGetQuestionSummaryQuery(role);
+  const count =
+    (role === "learner" ? currentData?.unread : currentData?.waiting) || 0;
+  if (!count) return null;
+  return (
+    <b className="workspace-nav-count">
+      <span className="sr-only">
+        {role === "learner" ? "New replies: " : "Waiting: "}
+      </span>
+      {count > 99 ? "99+" : count}
+    </b>
+  );
+}
+
 function WorkspaceSidebar({
   instructor,
   admin,
@@ -98,12 +133,12 @@ function WorkspaceSidebar({
       ? instructorLinks
       : studentLinks;
   const role = admin ? "Admin" : instructor ? "Instructor" : "Learner";
-  const renderLink = ({ icon: Icon, ...link }) => (
+  const renderLink = ({ icon: Icon, questions, ...link }) => (
     <NavLink
       key={link.to}
       {...link}
       onClick={onNavigate}
-      aria-label={link.label}
+      aria-label={questions ? undefined : link.label}
       title={collapsed ? link.label : undefined}
       className={({ isActive }) =>
         `workspace-nav-link${isActive || (instructor && pathname === "/instructor" && link.label === "Overview") ? " is-active" : ""}`
@@ -111,6 +146,7 @@ function WorkspaceSidebar({
     >
       <Icon size={18} aria-hidden="true" />
       <span>{link.label}</span>
+      {questions && <QuestionCount role={questions} />}
     </NavLink>
   );
   return (

@@ -132,7 +132,7 @@ function Notifications() {
                 <Bell size={24} aria-hidden="true" />
                 <strong>You’re all caught up</strong>
                 <p>
-                  Application decisions, course updates, and enrollments will
+                  Replies to questions, course updates, and enrollments will
                   appear here.
                 </p>
               </div>
