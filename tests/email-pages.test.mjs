@@ -446,8 +446,12 @@ test(
       page = await mount(Page, api);
       const text = page.text();
       assert.match(text, /Registered users and where they came from/);
-      assert.match(text, /Page 1 of 1 · 3 people/);
-      assert.deepEqual(queries, ["?page=1"], "default filters are left out");
+      assert.match(text, /Showing 1-3 of 3 people/);
+      assert.deepEqual(
+        queries,
+        ["?page=1&pageSize=20"],
+        "default filters are left out",
+      );
       const rows = [...document.querySelectorAll("tbody tr")];
       assert.match(rows[0].textContent, /Registered.*Send email/);
       assert.match(rows[1].textContent, /Purchased.*Offer of help, /);
@@ -499,7 +503,7 @@ test(
         search.dispatchEvent(new dom.window.Event("input", { bubbles: true })),
       );
       await page.click(page.button("Search"));
-      assert.equal(queries.at(-1), "?page=1&search=person");
+      assert.equal(queries.at(-1), "?page=1&pageSize=20&search=person");
       assert.match(
         page.text(),
         /turn on All optional emails on the Emails page/,

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import {
@@ -23,6 +23,7 @@ import PersonEmail from "@/features/emails/PersonEmail.jsx";
 import { emailReason } from "@/features/emails/email-reasons.js";
 import { userMessage } from "@/lib/user-messages.js";
 import { ensureRegion } from "@/features/marketing/ad-tracking.js";
+import { pageButtons } from "@/lib/page-buttons.js";
 import {
   useGetMarketingLearnersQuery,
   useGetMarketingOverviewQuery,
@@ -502,25 +503,130 @@ function LearnerFilters({ filters, onChange }) {
   );
 }
 
+const PAGE_SIZES = [20, 50, 100].map((size) => ({
+  value: String(size),
+  label: String(size),
+}));
+
+function LearnerPages({ data, pageSize, busy, onPage, onPageSize }) {
+  // An older API reply has no size; use the one that was asked for.
+  const size = data.pageSize || pageSize;
+  const first = data.total ? (data.page - 1) * size + 1 : 0;
+  const last = first ? first + data.learners.length - 1 : 0;
+  const people = data.total === 1 ? "person" : "people";
+  return (
+    <div className="mk-pages">
+      <p className="mk-range" aria-live="polite">
+        Showing{" "}
+        <strong>
+          {first}-{last}
+        </strong>{" "}
+        of <strong>{data.total}</strong> {people}
+      </p>
+      <div className="mk-page-tools">
+        <div className="mk-page-size">
+          <span aria-hidden="true">Rows per page</span>
+          <CustomSelect
+            label="Rows per page"
+            aria-label={`Rows per page: ${size}`}
+            popupClassName="mk-filter-menu"
+            menuAlign="right"
+            triggerContent={<span className="mk-filter-name">{size}</span>}
+            options={PAGE_SIZES}
+            value={String(size)}
+            onChange={(value) => onPageSize(Number(value))}
+          />
+        </div>
+        {data.pages > 1 && (
+          <nav className="mk-page-nav" aria-label="Registered user pages">
+            <button
+              type="button"
+              className="mk-page-button"
+              aria-label="Previous page"
+              disabled={data.page <= 1 || busy}
+              onClick={() => onPage(data.page - 1)}
+            >
+              <ChevronLeft size={16} aria-hidden="true" />
+            </button>
+            {pageButtons(data.page, data.pages).map((item) =>
+              typeof item === "number" ? (
+                <button
+                  key={item}
+                  type="button"
+                  className="mk-page-button"
+                  aria-label={`Page ${item}`}
+                  aria-current={item === data.page ? "page" : undefined}
+                  disabled={busy && item !== data.page}
+                  onClick={() => item !== data.page && onPage(item)}
+                >
+                  {item}
+                </button>
+              ) : (
+                <span key={item} className="mk-page-gap" aria-hidden="true">
+                  ...
+                </span>
+              ),
+            )}
+            <button
+              type="button"
+              className="mk-page-button"
+              aria-label="Next page"
+              disabled={data.page >= data.pages || busy}
+              onClick={() => onPage(data.page + 1)}
+            >
+              <ChevronRight size={16} aria-hidden="true" />
+            </button>
+          </nav>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Learners() {
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const [draft, setDraft] = useState("");
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState(NO_FILTERS);
-  const query = useGetMarketingLearnersQuery({ page, search, ...filters });
+  const section = useRef(null);
+  const query = useGetMarketingLearnersQuery({
+    page,
+    pageSize,
+    search,
+    ...filters,
+  });
   const filtered =
     Boolean(search) ||
     Object.keys(filters).some(
       (name) => name !== "sort" && filters[name] !== NO_FILTERS[name],
     );
-  const data = query.currentData;
+  // While another page loads, the table keeps showing the last one, dimmed.
+  const data = query.currentData ?? (query.isFetching ? query.data : undefined);
+  const stale = !query.currentData && Boolean(data);
+  // Fewer people than before (for example after a refresh) can leave the
+  // current page empty; go to the last page that has people.
+  const lastPage = query.currentData?.pages;
+  useEffect(() => {
+    if (lastPage && page > lastPage) setPage(lastPage);
+  }, [lastPage, page]);
+  function goTo(next) {
+    setPage(next);
+    // The buttons are below the table, so bring its first row into view.
+    const top = section.current?.getBoundingClientRect().top;
+    if (top < 0) section.current.scrollIntoView({ block: "start" });
+  }
   function submit(event) {
     event.preventDefault();
     setPage(1);
     setSearch(draft.trim().slice(0, 80));
   }
   return (
-    <section className="studio-panel mk-panel" aria-labelledby="mk-learners">
+    <section
+      ref={section}
+      className="studio-panel mk-panel"
+      aria-labelledby="mk-learners"
+    >
       <div className="mk-head">
         <span className="mk-icon" aria-hidden="true">
           <Users size={18} />
@@ -580,8 +686,11 @@ function Learners() {
       )}
       {data && data.learners.length > 0 && (
         <>
-          <TableScroll label="Registered users" className="mk-learners-wrap">
-            <table className="mk-learners">
+          <TableScroll
+            label="Registered users"
+            className={`mk-learners-wrap${stale ? " mk-stale" : ""}`}
+          >
+            <table className="mk-learners" aria-busy={stale || undefined}>
               <thead>
                 <tr>
                   <th scope="col">Name</th>
@@ -623,28 +732,16 @@ function Learners() {
               </tbody>
             </table>
           </TableScroll>
-          <nav className="mk-pages" aria-label="Registered user pages">
-            <button
-              type="button"
-              className="cw-button"
-              disabled={page <= 1 || query.isFetching}
-              onClick={() => setPage((value) => Math.max(1, value - 1))}
-            >
-              <ChevronLeft size={16} aria-hidden="true" /> Previous
-            </button>
-            <span>
-              Page {data.page} of {data.pages} · {data.total}{" "}
-              {data.total === 1 ? "person" : "people"}
-            </span>
-            <button
-              type="button"
-              className="cw-button"
-              disabled={page >= data.pages || query.isFetching}
-              onClick={() => setPage((value) => value + 1)}
-            >
-              Next <ChevronRight size={16} aria-hidden="true" />
-            </button>
-          </nav>
+          <LearnerPages
+            data={data}
+            pageSize={pageSize}
+            busy={query.isFetching}
+            onPage={goTo}
+            onPageSize={(size) => {
+              setPageSize(size);
+              setPage(1);
+            }}
+          />
         </>
       )}
     </section>

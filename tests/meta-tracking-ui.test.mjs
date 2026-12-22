@@ -412,7 +412,7 @@ test(
             },
           ],
           page: 1,
-          pageSize: 25,
+          pageSize: 20,
           total: 1,
           pages: 1,
         },
@@ -466,6 +466,12 @@ test(
         "campaign values are rendered as text, never HTML",
       );
       assert.match(text, /Campaign: launch/);
+      assert.match(text, /Showing 1-1 of 1 person/);
+      assert.equal(
+        document.querySelector('[aria-label="Registered user pages"]'),
+        null,
+        "no page buttons when everyone fits on one page",
+      );
       assert.match(text, /Meta ad click/);
       const toggle = document.querySelector(
         '[aria-label="Ad measurement for Aisha"]',
@@ -509,6 +515,116 @@ test(
       );
       await settle();
       assert.match(document.body.textContent, /aisha@example\.test/);
+    } finally {
+      await act(async () => root.unmount());
+      globalThis.fetch = previousFetch;
+      dom.window.close();
+    }
+  },
+);
+
+test(
+  "registered users: 20 per page, page buttons, and the count of who is shown",
+  { timeout: 30_000 },
+  async () => {
+    const dom = installDom();
+    const previousFetch = globalThis.fetch;
+    const { AdminMarketing, revenueApi, pageButtons } = await bundle(
+      "export {default as AdminMarketing} from './src/pages/instructor/AdminMarketing.jsx'; export {pageButtons} from './src/lib/page-buttons.js'; export {default as revenueApi} from './src/services/api/revenueApi.js';",
+    );
+    assert.deepEqual(pageButtons(1, 1), [1]);
+    assert.deepEqual(pageButtons(1, 3), [1, 2, 3]);
+    assert.deepEqual(pageButtons(1, 9), [1, 2, "gap-9", 9]);
+    assert.deepEqual(pageButtons(5, 9), [1, "gap-4", 4, 5, 6, "gap-9", 9]);
+    assert.deepEqual(pageButtons(3, 9), [1, 2, 3, 4, "gap-9", 9]);
+    assert.deepEqual(pageButtons(9, 9), [1, "gap-8", 8, 9]);
+    const asked = [];
+    globalThis.fetch = async (request) => {
+      const url = new URL(request.url);
+      if (url.pathname === "/api/admin/marketing")
+        return Response.json({}, { status: 503 });
+      const page = Number(url.searchParams.get("page"));
+      const pageSize = Number(url.searchParams.get("pageSize"));
+      asked.push([page, pageSize]);
+      const total = 45;
+      const first = (page - 1) * pageSize;
+      return Response.json({
+        success: true,
+        data: {
+          learners: Array.from(
+            { length: Math.max(0, Math.min(pageSize, total - first)) },
+            (_, index) => ({
+              _id: String(first + index + 1).padStart(24, "0"),
+              name: `Person ${first + index + 1}`,
+              email: `person${first + index + 1}@example.test`,
+              joinedAt: "2026-12-10T00:00:00.000Z",
+              adTrackingOptOut: false,
+              source: null,
+            }),
+          ),
+          page,
+          pageSize,
+          total,
+          pages: Math.ceil(total / pageSize),
+        },
+      });
+    };
+    const store = configureStore({
+      reducer: {
+        user: () => ({ user: { _id: "admin1", role: "admin" } }),
+        [revenueApi.reducerPath]: revenueApi.reducer,
+      },
+      middleware: (defaults) => defaults().concat(revenueApi.middleware),
+    });
+    const { createRoot } = await import("react-dom/client");
+    const root = createRoot(document.getElementById("root"));
+    const settle = async () => {
+      for (let i = 0; i < 20; i++)
+        await act(() => new Promise((r) => setTimeout(r, 10)));
+    };
+    const rows = () =>
+      [...document.querySelectorAll(".mk-learners tbody th")].map(
+        (cell) => cell.textContent,
+      );
+    const button = (label) =>
+      document.querySelector(`.mk-page-nav [aria-label="${label}"]`);
+    try {
+      await act(async () =>
+        root.render(
+          React.createElement(
+            Provider,
+            { store },
+            React.createElement(
+              MemoryRouter,
+              null,
+              React.createElement(AdminMarketing),
+            ),
+          ),
+        ),
+      );
+      await settle();
+      assert.deepEqual(asked, [[1, 20]]);
+      assert.equal(rows().length, 20);
+      assert.equal(rows()[0], "Person 1");
+      assert.match(document.body.textContent, /Showing 1-20 of 45 people/);
+      assert.equal(button("Page 1").getAttribute("aria-current"), "page");
+      assert.ok(button("Page 3"), "the last page has a button");
+      assert.equal(button("Previous page").disabled, true);
+      await act(async () => button("Next page").click());
+      await settle();
+      assert.deepEqual(asked.at(-1), [2, 20]);
+      assert.equal(rows()[0], "Person 21");
+      assert.match(document.body.textContent, /Showing 21-40 of 45 people/);
+      await act(async () => button("Page 3").click());
+      await settle();
+      assert.equal(rows().length, 5);
+      assert.match(document.body.textContent, /Showing 41-45 of 45 people/);
+      assert.equal(button("Next page").disabled, true);
+      assert.equal(button("Page 3").getAttribute("aria-current"), "page");
+      assert.match(
+        document.querySelector('[aria-label^="Rows per page"]').textContent,
+        /20/,
+      );
     } finally {
       await act(async () => root.unmount());
       globalThis.fetch = previousFetch;

@@ -64,10 +64,17 @@ const marketingAdminApi = revenueApi
       }),
       getMarketingLearners: builder.query({
         // Filters set to "all" and the default order are left out.
-        query: ({ page = 1, search = "", sort, ...filters } = {}) => ({
+        query: ({
+          page = 1,
+          pageSize,
+          search = "",
+          sort,
+          ...filters
+        } = {}) => ({
           url: "/api/admin/marketing/learners",
           params: {
             page,
+            ...(pageSize && { pageSize }),
             ...(search.trim() && { search: search.trim() }),
             ...(sort === "oldest" && { sort }),
             ...Object.fromEntries(

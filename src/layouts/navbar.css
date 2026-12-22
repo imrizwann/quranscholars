@@ -432,6 +432,10 @@
   }
 }
 @media (max-width: 767px) {
+  /* On phones "Get started" and "Log in" live in the side menu only. */
+  .navbar-auth-links {
+    display: none;
+  }
   .navbar-inner[data-search-open] .navbar-logo {
     opacity: 0;
     visibility: hidden;

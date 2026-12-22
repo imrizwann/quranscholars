@@ -480,14 +480,99 @@
 .mk-search:focus-within {
   border-color: var(--primary);
 }
+/* Below the table: the count on the left, rows per page and page buttons on
+   the right, all in the same soft grey as the toolbar. */
 .mk-pages {
+  --mk-control: color-mix(in srgb, var(--muted-foreground) 8%, var(--surface));
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 10px 16px;
   color: var(--muted-foreground);
   font-size: var(--font-size-label);
+}
+.mk-range {
+  margin: 0;
+}
+.mk-range strong {
+  color: var(--foreground);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mk-page-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.mk-page-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.mk-page-size .qs-select-trigger {
+  width: auto;
+  min-height: 34px;
+  height: 34px;
+  padding: 0 10px;
+  gap: 6px;
+  border-color: transparent;
+  border-radius: 8px;
+  background: var(--mk-control);
+  font-size: var(--font-size-label);
+}
+.mk-page-size .qs-select-trigger:hover {
+  background: color-mix(in srgb, var(--muted-foreground) 14%, var(--surface));
+}
+.mk-page-size .qs-select-trigger:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.mk-page-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.mk-page-button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--mk-control);
+  color: var(--foreground);
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.mk-page-button:hover:not(:disabled, [aria-current]) {
+  background: color-mix(in srgb, var(--muted-foreground) 14%, var(--surface));
+}
+.mk-page-button[aria-current] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  cursor: default;
+}
+.mk-page-button:disabled:not([aria-current]) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.mk-page-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.mk-page-gap {
+  min-width: 20px;
+  text-align: center;
+}
+/* The last page stays on screen, dimmed, while the next one loads. */
+.mk-learners-wrap.mk-stale {
+  opacity: 0.55;
+  transition: opacity 0.15s;
 }
 
 @media (max-width: 900px) {
