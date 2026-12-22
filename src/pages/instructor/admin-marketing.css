@@ -481,9 +481,16 @@
   border-color: var(--primary);
 }
 /* Below the table: the count on the left, rows per page and page buttons on
-   the right, all in the same soft grey as the toolbar. */
+   the right. Classic bordered controls on white, with a modern finish:
+   rounded corners, a hairline shadow and the brand color for the current page. */
 .mk-pages {
-  --mk-control: color-mix(in srgb, var(--muted-foreground) 8%, var(--surface));
+  --mk-pager-border: var(--border);
+  --mk-pager-hover: color-mix(
+    in srgb,
+    var(--muted-foreground) 7%,
+    var(--surface)
+  );
+  --mk-pager-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -504,53 +511,79 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 16px;
+  gap: 10px 20px;
 }
 .mk-page-size {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   white-space: nowrap;
 }
 .mk-page-size .qs-select-trigger {
   width: auto;
+  min-width: 68px;
   min-height: 34px;
   height: 34px;
-  padding: 0 10px;
-  gap: 6px;
-  border-color: transparent;
+  padding: 0 8px 0 12px;
+  gap: 8px;
+  justify-content: space-between;
+  border: 1px solid var(--mk-pager-border);
   border-radius: 8px;
-  background: var(--mk-control);
+  background: var(--surface);
+  box-shadow: var(--mk-pager-shadow);
+  color: var(--foreground);
   font-size: var(--font-size-label);
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
 }
 .mk-page-size .qs-select-trigger:hover {
-  background: color-mix(in srgb, var(--muted-foreground) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--muted-foreground) 35%, var(--border));
+  background: var(--mk-pager-hover);
+}
+.mk-page-size .qs-select-trigger[data-popup-open] {
+  border-color: var(--primary);
 }
 .mk-page-size .qs-select-trigger:focus-visible {
   outline: 2px solid var(--ring);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
+.mk-page-size .qs-select-trigger svg {
+  color: var(--muted-foreground);
+}
+/* One joined group of page buttons, divided by thin lines. */
 .mk-page-nav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--mk-pager-border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--mk-pager-shadow);
+  overflow: hidden;
+}
+.mk-page-nav > * + * {
+  border-left: 1px solid var(--mk-pager-border);
 }
 .mk-page-button {
   display: inline-grid;
   place-items: center;
-  min-width: 34px;
-  height: 34px;
-  padding: 0 8px;
-  border-radius: 8px;
-  background: var(--mk-control);
+  min-width: 36px;
+  height: 32px;
+  padding: 0 10px;
+  background: transparent;
   color: var(--foreground);
   font-size: var(--font-size-label);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
 .mk-page-button:hover:not(:disabled, [aria-current]) {
-  background: color-mix(in srgb, var(--muted-foreground) 14%, var(--surface));
+  background: var(--mk-pager-hover);
+  color: var(--primary);
 }
 .mk-page-button[aria-current] {
   background: var(--primary);
@@ -558,16 +591,23 @@
   cursor: default;
 }
 .mk-page-button:disabled:not([aria-current]) {
-  opacity: 0.45;
+  color: color-mix(in srgb, var(--muted-foreground) 55%, var(--surface));
   cursor: not-allowed;
 }
+/* The group clips outside outlines, so the focus ring sits inside. */
 .mk-page-button:focus-visible {
   outline: 2px solid var(--ring);
-  outline-offset: 2px;
+  outline-offset: -3px;
+}
+.mk-page-button[aria-current]:focus-visible {
+  outline-color: var(--primary-foreground);
 }
 .mk-page-gap {
-  min-width: 20px;
-  text-align: center;
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  color: var(--muted-foreground);
+  letter-spacing: 1px;
 }
 /* The last page stays on screen, dimmed, while the next one loads. */
 .mk-learners-wrap.mk-stale {
