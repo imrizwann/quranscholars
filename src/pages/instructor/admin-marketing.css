@@ -491,6 +491,11 @@
     var(--surface)
   );
   --mk-pager-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  --mk-pager-grey: color-mix(
+    in srgb,
+    var(--muted-foreground) 8%,
+    var(--surface)
+  );
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -529,7 +534,7 @@
   justify-content: space-between;
   border: 1px solid var(--mk-pager-border);
   border-radius: 8px;
-  background: var(--surface);
+  background: var(--mk-pager-grey);
   box-shadow: var(--mk-pager-shadow);
   color: var(--foreground);
   font-size: var(--font-size-label);
@@ -540,7 +545,7 @@
 }
 .mk-page-size .qs-select-trigger:hover {
   border-color: color-mix(in srgb, var(--muted-foreground) 35%, var(--border));
-  background: var(--mk-pager-hover);
+  background: color-mix(in srgb, var(--muted-foreground) 13%, var(--surface));
 }
 .mk-page-size .qs-select-trigger[data-popup-open] {
   border-color: var(--primary);
