@@ -237,3 +237,66 @@ test("temporary course/playback reads retry, while failed writes and permission 
     await unlink(output);
   }
 });
+
+test("a page waits when the API asks for a short pause, and never repeats a write", async (t) => {
+  const output = resolve("tests", `pause-fixture-${randomUUID()}.mjs`);
+  const compiled = await build({
+    entryPoints: ["src/services/api/base-query.js"],
+    bundle: true,
+    write: false,
+    format: "esm",
+    platform: "node",
+    packages: "external",
+    define: {
+      "import.meta.env": JSON.stringify({
+        VITE_API_URL: "https://api.example",
+      }),
+    },
+  });
+  await writeFile(output, compiled.outputFiles[0].text);
+  const originalFetch = globalThis.fetch;
+  const originalTimeout = globalThis.setTimeout;
+  const waits = [];
+  let calls, refusals, retryAfter;
+  t.after(async () => {
+    globalThis.fetch = originalFetch;
+    globalThis.setTimeout = originalTimeout;
+    await unlink(output);
+  });
+  globalThis.fetch = async () => {
+    calls++;
+    if (refusals-- > 0)
+      return Response.json(
+        { message: "Please wait" },
+        { status: 429, headers: { "Retry-After": retryAfter } },
+      );
+    return Response.json({ ok: true });
+  };
+  globalThis.setTimeout = (work, ms, ...rest) => {
+    waits.push(ms);
+    return originalTimeout(work, 0, ...rest);
+  };
+  const { apiBaseQuery } = await import(pathToFileURL(output));
+  const ask = async (args, wait, times = 1) => {
+    calls = 0;
+    waits.length = 0;
+    refusals = times;
+    retryAfter = wait;
+    const controller = new AbortController();
+    return apiBaseQuery(
+      args,
+      { signal: controller.signal, getState: () => ({}), dispatch() {} },
+      {},
+    );
+  };
+  const page = await ask("/api/courses", "7");
+  assert.deepEqual([page.data, calls], [{ ok: true }, 2]);
+  assert(waits.some((ms) => ms >= 7000 && ms < 8000));
+  // Only one more try, no long waits, and no repeated writes.
+  const busy = await ask("/api/courses", "7", 5);
+  assert.deepEqual([busy.error.status, calls], [429, 2]);
+  const long = await ask("/api/courses", "600");
+  assert.deepEqual([long.error.status, calls], [429, 1]);
+  const write = await ask({ url: "/api/questions", method: "POST" }, "7");
+  assert.deepEqual([write.error.status, calls], [429, 1]);
+});

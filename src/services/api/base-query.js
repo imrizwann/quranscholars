@@ -2,7 +2,7 @@ import { fetchBaseQuery, retry } from "@reduxjs/toolkit/query/react";
 import { transientRetryOptions } from "./transient-retry.js";
 
 // Shared by API slices only; direct storage uploads must use their own request.
-const rawBaseQuery = fetchBaseQuery({
+const send = fetchBaseQuery({
   baseUrl:
     import.meta.env.VITE_API_URL ||
     (import.meta.env.PROD ? "/" : "http://localhost:3000"),
@@ -16,6 +16,37 @@ const rawBaseQuery = fetchBaseQuery({
     return headers;
   },
 });
+
+// Longer waits show a message instead: a page that loads for a minute looks broken.
+const LONGEST_WAIT_SECONDS = 20;
+const pause = (ms, signal) =>
+  new Promise((resolve) => {
+    const finish = () => {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", finish);
+      resolve();
+    };
+    const timer = setTimeout(finish, ms);
+    signal.addEventListener("abort", finish);
+  });
+
+// When the API asks for a short wait, a page that is loading waits and asks once more.
+// Never repeats a write by itself: the person decides that.
+async function rawBaseQuery(args, api, extraOptions) {
+  const result = await send(args, api, extraOptions);
+  if (result.error?.status !== 429) return result;
+  const method = (typeof args === "string" ? "GET" : args.method) || "GET";
+  const seconds = Number(result.meta?.response?.headers.get("Retry-After"));
+  if (
+    method.toUpperCase() !== "GET" ||
+    !(seconds > 0 && seconds <= LONGEST_WAIT_SECONDS) ||
+    api.signal.aborted
+  )
+    return result;
+  // A little extra time, different for each request, so they do not all return at once.
+  await pause(seconds * 1000 + Math.random() * 1000, api.signal);
+  return api.signal.aborted ? result : send(args, api, extraOptions);
+}
 
 const accountQuery = retry(rawBaseQuery, transientRetryOptions);
 
