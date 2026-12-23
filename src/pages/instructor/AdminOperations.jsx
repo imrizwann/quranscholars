@@ -14,6 +14,7 @@ import {
   Mail,
   RefreshCw,
   ShieldCheck,
+  ShoppingCart,
   Video,
   XCircle,
 } from "lucide-react";
@@ -134,6 +135,28 @@ function CourseLine({ course, fallbackId }) {
       )}
       {course.instructorName && <span> · {course.instructorName}</span>}
     </span>
+  );
+}
+// Information only: people often leave a checkout, and reminder emails follow up
+// by themselves. Every checkout is kept for the Marketing page and reports.
+function CheckoutSummary({ unfinishedWeek, unfinishedMonth, waitingForCheck }) {
+  return (
+    <div className="ops-info" role="note">
+      <ShoppingCart size={17} aria-hidden="true" />
+      <p>
+        <strong>Unfinished checkouts:</strong> {unfinishedWeek} in the last 7
+        days, {unfinishedMonth} in the last 30 days. This is normal and needs no
+        action; each one is checked with Razorpay automatically after it expires
+        {waitingForCheck > 0 && ` (${waitingForCheck} waiting for the check)`}.
+      </p>
+      <Link
+        to="/admin/marketing?status=checkout"
+        className="cw-button cw-button-compact"
+      >
+        See who
+        <ArrowUpRight size={15} aria-hidden="true" />
+      </Link>
+    </div>
   );
 }
 function SectionHeading({
@@ -332,7 +355,7 @@ export default function AdminOperations() {
     ? [
         {
           id: "ops-payments",
-          label: "Unconfirmed checkouts",
+          label: "Checkouts to check",
           value: totals.payments,
           icon: CreditCard,
         },
@@ -428,7 +451,7 @@ export default function AdminOperations() {
             <p>
               {tone === "ok"
                 ? "Services are configured and nothing is waiting for review."
-                : "Work through the sections below. Unconfirmed orders may include abandoned checkouts; this does not mean money was captured."}
+                : "Work through the sections below."}
             </p>
           </div>
         </section>
@@ -531,7 +554,7 @@ export default function AdminOperations() {
               title="Payments"
               count={data.payments.length + data.exceptions.length}
               total={totals.payments + totals.exceptions}
-              description="Expired checkouts whose Razorpay order was never confirmed, and verified payments that need a decision. Checking asks Razorpay for the authoritative status."
+              description="Verified payments that need a decision, and expired checkouts the automatic payment check could not confirm. Check payment asks Razorpay for the current status."
               action={
                 <Link
                   to="/admin/revenue"
@@ -543,9 +566,7 @@ export default function AdminOperations() {
               }
             />
             {!data.payments.length && !data.exceptions.length ? (
-              <Empty>
-                No expired, unconfirmed checkouts or payment exceptions.
-              </Empty>
+              <Empty>No payments to review and no checkouts to check.</Empty>
             ) : (
               <ul className="ops-rows">
                 {data.exceptions.map((item) => (
@@ -583,7 +604,16 @@ export default function AdminOperations() {
                 {data.payments.map((item) => (
                   <li key={item._id}>
                     <div className="ops-row-main">
-                      <span className="ops-tag">Unconfirmed checkout</span>
+                      <span className="ops-tag">
+                        {item.check === "unavailable"
+                          ? "Razorpay could not be reached"
+                          : "Automatic check overdue"}
+                      </span>
+                      <strong>
+                        {item.check === "unavailable"
+                          ? `The automatic check tried ${item.checkAttempts || "several"} times. Check it again when Razorpay is working.`
+                          : "This checkout expired over a day ago and was not checked automatically. Check the API logs, then check it here."}
+                      </strong>
                       <CourseLine
                         course={item.course}
                         fallbackId={item.courseId}
@@ -640,6 +670,7 @@ export default function AdminOperations() {
                 to see the rest.
               </p>
             )}
+            {data.checkouts && <CheckoutSummary {...data.checkouts} />}
           </section>
 
           <section

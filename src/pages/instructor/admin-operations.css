@@ -247,6 +247,30 @@
   color: var(--muted-foreground);
   font-size: var(--font-size-label);
 }
+/* Neutral information, never a warning. */
+.ops-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--muted) 45%, var(--surface));
+  color: var(--muted-foreground);
+  font-size: var(--font-size-label);
+}
+.ops-info > svg {
+  flex: none;
+}
+.ops-info p {
+  flex: 1 1 260px;
+  margin: 0;
+}
+.ops-info strong {
+  color: var(--foreground);
+}
 
 /* Rows */
 .ops-rows {

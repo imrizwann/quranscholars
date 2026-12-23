@@ -161,7 +161,11 @@ test("shared policy, admin operations, course metadata and sharing handle loadin
                 emailConfigured: true,
                 checkoutConfigured: true,
                 payments: [
-                  { _id: "b".repeat(24), expiresAt: new Date().toISOString() },
+                  {
+                    _id: "b".repeat(24),
+                    expiresAt: new Date().toISOString(),
+                    check: "overdue",
+                  },
                 ],
                 exceptions: [],
                 failedLessons: [
@@ -175,6 +179,12 @@ test("shared policy, admin operations, course metadata and sharing handle loadin
                 pendingEmails: 1,
                 uncertainEmails: 0,
                 listLimit: 10,
+                checkouts: {
+                  unfinishedWeek: 2,
+                  unfinishedMonth: 5,
+                  waitingForCheck: 1,
+                  checkAfterMinutes: 60,
+                },
               },
             });
       assert.equal(path, "/api/public/recorded-courses/recitation");
@@ -219,9 +229,18 @@ test("shared policy, admin operations, course metadata and sharing handle loadin
     assert.match(document.body.textContent, /12 November 2026/);
     await render(React.createElement(mod.Operations), "/admin/operations");
     await settle(() =>
-      document.body.textContent.includes("Unconfirmed checkout"),
+      document.body.textContent.includes("Automatic check overdue"),
     );
-    assert.match(document.body.textContent, /does not mean money was captured/);
+    // Unfinished checkouts are information, not warnings, with a link to the people.
+    assert.match(
+      document.body.textContent,
+      /Unfinished checkouts: 2 in the last 7 days, 5 in the last 30 days. This is normal and needs no action; .* \(1 waiting for the check\)\./,
+    );
+    assert.equal(
+      document.querySelector(".ops-info a").getAttribute("href"),
+      "/admin/marketing?status=checkout",
+    );
+    assert.match(document.body.textContent, /1Checkouts to check/);
     assert.match(document.body.textContent, /separate test cluster/);
     assert.equal(document.querySelector(".operations-rehearsal").open, false);
     await click("Check payment");
@@ -243,7 +262,7 @@ test("shared policy, admin operations, course metadata and sharing handle loadin
     );
     await settle(
       () =>
-        !document.body.textContent.includes("Unconfirmed checkout") &&
+        !document.body.textContent.includes("Automatic check overdue") &&
         document.body.textContent.includes("Not checked"),
     );
     assert.doesNotMatch(document.body.textContent, /Unavailable/);
@@ -271,7 +290,7 @@ test("shared policy, admin operations, course metadata and sharing handle loadin
     assert.equal(document.querySelector('a[href="/login"]'), null);
     assert.doesNotMatch(
       document.body.textContent,
-      /Unconfirmed checkout|Unavailable/,
+      /Automatic check overdue|Unfinished checkouts|Unavailable/,
     );
     const MetadataHarness = () => {
       const location = useLocation();

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
   AlertTriangle,
@@ -584,12 +584,23 @@ function LearnerPages({ data, pageSize, busy, onPage, onPageSize }) {
 }
 
 function Learners() {
+  const [params] = useSearchParams();
+  // Other admin pages link here with a status, for example
+  // /admin/marketing?status=checkout from Operations.
+  const [linkedStatus] = useState(() =>
+    STATUS_LABELS[params.get("status")] ? params.get("status") : null,
+  );
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [draft, setDraft] = useState("");
   const [search, setSearch] = useState("");
-  const [filters, setFilters] = useState(NO_FILTERS);
+  const [filters, setFilters] = useState(() =>
+    linkedStatus ? { ...NO_FILTERS, status: linkedStatus } : NO_FILTERS,
+  );
   const section = useRef(null);
+  useEffect(() => {
+    if (linkedStatus) section.current?.scrollIntoView?.({ block: "start" });
+  }, [linkedStatus]);
   const query = useGetMarketingLearnersQuery({
     page,
     pageSize,

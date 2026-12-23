@@ -516,3 +516,44 @@ test(
     }
   },
 );
+
+test(
+  "a link from Operations opens the registered users table filtered to unfinished checkouts",
+  { timeout: 30_000 },
+  async () => {
+    const dom = installDom();
+    const previousFetch = globalThis.fetch;
+    const { default: Page, api } = await bundle(
+      "export {default} from './src/pages/instructor/AdminMarketing.jsx'; export {default as api} from './src/services/api/revenueApi.js';",
+    );
+    const queries = [];
+    globalThis.fetch = async (request) => {
+      const url = new URL(request.url);
+      if (url.pathname === "/api/admin/marketing")
+        return failure(500, "not needed here");
+      queries.push(url.search);
+      return Response.json({
+        success: true,
+        data: { learners: [], emails: {}, page: 1, total: 0, pages: 1 },
+      });
+    };
+    let page;
+    try {
+      page = await mount(Page, api, "/admin/marketing?status=checkout");
+      assert.deepEqual(queries, ["?page=1&pageSize=20&status=checkout"]);
+      assert.ok(
+        document.querySelector(
+          '.mk-filters button[aria-label="Status: Checkout not finished"]',
+        ),
+      );
+      await page.close();
+      queries.length = 0;
+      page = await mount(Page, api, "/admin/marketing?status=unknown");
+      assert.deepEqual(queries, ["?page=1&pageSize=20"], "unknown is ignored");
+    } finally {
+      await page?.close();
+      globalThis.fetch = previousFetch;
+      dom.window.close();
+    }
+  },
+);
