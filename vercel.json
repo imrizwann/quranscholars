@@ -4,6 +4,13 @@
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     {
       "source": "/courses/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|meta-externalagent|WhatsApp|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|Pinterest|redditbot|SkypeUriPreview|Embedly|Iframely|vkShare|Applebot|Googlebot|Google-InspectionTool|GoogleOther|Storebot-Google|AdsBot-Google|Mediapartners-Google|bingbot|BingPreview|DuckDuckBot|YandexBot|Baiduspider|Slurp|PetalBot|SeznamBot|[Cc]rawler|[Ss]pider).*"
+        }
+      ],
       "destination": "/api/course-page?slug=:slug"
     },
     {

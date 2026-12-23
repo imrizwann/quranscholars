@@ -35,6 +35,45 @@
       content="DarsLearn: a clear path to meaningful learning"
     />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // On a course page, ask for the course details now, while the app code
+      // downloads. The app uses this answer once (coursePrefetch.js); if it
+      // fails, the app asks again in the usual way.
+      (function () {
+        var api = "%VITE_API_URL%";
+        var match = /^\/courses\/([^/]+)\/?$/.exec(location.pathname);
+        if (
+          !match ||
+          !window.fetch ||
+          !api ||
+          !/^(https?:\/\/[^/?#]+)?\/?$/.test(api)
+        )
+          return;
+        var slug;
+        try {
+          slug = decodeURIComponent(match[1]);
+        } catch (error) {
+          return;
+        }
+        if (slug === "self-paced" || slug === "live") return;
+        window.__darslearnCourse = {
+          slug: slug,
+          startedAt: Date.now(),
+          result: fetch(
+            api.replace(/\/$/, "") +
+              "/api/public/recorded-courses/" +
+              encodeURIComponent(slug),
+            { credentials: "omit" },
+          )
+            .then(function (response) {
+              return response.ok ? response.json() : null;
+            })
+            .catch(function () {
+              return null;
+            }),
+        };
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

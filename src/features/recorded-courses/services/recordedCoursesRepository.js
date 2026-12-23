@@ -4,6 +4,7 @@ import {
   normalizeRecordedCourseList,
   normalizeRecordedCourseDetail,
 } from "./recordedCourseContract.js";
+import { takePrefetchedCourse } from "./coursePrefetch.js";
 
 // Public retrievals only. Legacy course endpoints remain available to admissions.
 const recordedCoursesApi = courseApi.injectEndpoints({
@@ -41,9 +42,21 @@ const recordedCoursesApi = courseApi.injectEndpoints({
     }),
     getRecordedCourseBySlug: builder.query({
       extraOptions: { retryTransientRead: true },
-      query: (slug) =>
-        `/api/public/recorded-courses/${encodeURIComponent(slug)}`,
-      transformResponse: normalizeRecordedCourseDetail,
+      async queryFn(slug, _api, _extraOptions, baseQuery) {
+        const early = await takePrefetchedCourse(slug);
+        if (early) {
+          try {
+            return { data: normalizeRecordedCourseDetail(early) };
+          } catch {
+            // An unexpected early answer: ask the API in the usual way.
+          }
+        }
+        const result = await baseQuery(
+          `/api/public/recorded-courses/${encodeURIComponent(slug)}`,
+        );
+        if (result.error) return result;
+        return { data: normalizeRecordedCourseDetail(result.data) };
+      },
       providesTags: ["Courses"],
       keepUnusedDataFor: 60,
     }),

@@ -157,6 +157,8 @@ test(
     assert(html.includes(`${valid.VITE_PUBLIC_SITE_URL}/og-darslearn.png`));
     assert(html.includes(`content="${valid.VITE_PUBLIC_SITE_URL}/"`));
     assert(!html.includes("%VITE_"));
+    // Course pages start loading their details from the same API as the app.
+    assert(html.includes(`var api = "${valid.VITE_API_URL}"`));
     assert(!output.some((item) => item.fileName.endsWith(".map")));
     for (const item of output.filter((item) => item.type === "chunk")) {
       for (const [name, metadata] of Object.entries(item.modules)) {
