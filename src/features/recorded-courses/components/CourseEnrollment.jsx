@@ -24,6 +24,7 @@ import { userMessage } from "@/lib/user-messages.js";
 import { buyReturnState } from "@/features/auth/checkout-return.js";
 import { enrollmentFailureMessage } from "@/features/payments/enrollment-feedback.js";
 import { openRazorpayCheckout } from "@/features/payments/razorpay-checkout.js";
+import { onCourseBuyRequest } from "@/features/recorded-courses/model/course-buy-request.js";
 import {
   orderValue,
   pixelEventId,
@@ -376,6 +377,36 @@ function EnrollmentAction({ course, user }) {
     intentId,
     free,
   ]);
+
+  // The buy bar at the bottom of a phone screen: buy straight away only when
+  // this card shows a plain Buy button. Otherwise (an unfinished payment, a
+  // message to read, still loading) the page just scrolls here.
+  const quickBuy = useRef(null);
+  useEffect(() => {
+    quickBuy.current = () => {
+      const data = access.currentData;
+      const owner =
+        user.role === "instructor" &&
+        String(course.instructor.id) === String(user._id);
+      if (
+        !data ||
+        access.isFetching ||
+        access.error ||
+        active ||
+        busy ||
+        intentId ||
+        owner ||
+        enrollmentOpen === false ||
+        (!free && data.checkoutAvailable !== true)
+      )
+        return;
+      join();
+    };
+  });
+  useEffect(
+    () => onCourseBuyRequest(course.id, () => quickBuy.current?.()),
+    [course.id],
+  );
 
   if (active)
     return (

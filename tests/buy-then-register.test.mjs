@@ -594,3 +594,222 @@ test("visitors who are not signed in see Buy course, which starts sign-up with t
     dom.window.close();
   }
 });
+
+test("on a phone, the bottom bar's Buy course starts sign-up for visitors who are not signed in", async () => {
+  const dom = installDom("https://frontend.example.test/courses/tajweed");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { MemoryRouter } = await import("react-router-dom");
+  const { output, mod } = await compile(
+    `export {MobileEnrollBar} from './src/pages/recorded-courses/CourseDetailParts.jsx'; export {default as paymentApi} from './src/services/api/user/paymentApi.js';`,
+  );
+  try {
+    const render = (price) =>
+      renderToStaticMarkup(
+        React.createElement(
+          Provider,
+          {
+            store: configureStore({
+              reducer: {
+                user: () => ({ user: null }),
+                [mod.paymentApi.reducerPath]: mod.paymentApi.reducer,
+              },
+              middleware: (defaults) =>
+                defaults().concat(mod.paymentApi.middleware),
+            }),
+          },
+          React.createElement(
+            MemoryRouter,
+            { initialEntries: ["/courses/tajweed?ref=ad"] },
+            React.createElement(mod.MobileEnrollBar, {
+              course: {
+                id: "course1",
+                title: "Tajweed foundations",
+                slug: "tajweed",
+                enrollmentOpen: true,
+                instructor: { id: "teacher1" },
+                price: { current: price },
+              },
+            }),
+          ),
+        ),
+      );
+    const paid = render(599);
+    assert.match(paid, /href="\/register"[^>]*>Buy course/);
+    assert.doesNotMatch(paid, /Enroll now|#course-enrollment/);
+    assert.match(render(0), /href="\/register"[^>]*>Enroll for free/);
+  } finally {
+    await unlink(output).catch(() => {});
+    dom.window.close();
+  }
+});
+
+for (const scenario of [
+  "opens checkout once",
+  "free course",
+  "online purchase unavailable",
+]) {
+  test(`on a phone, the bottom bar for a signed-in learner: ${scenario}`, async () => {
+    const dom = installDom("https://frontend.example.test/courses/tajweed");
+    const { createRoot } = await import("react-dom/client");
+    const { MemoryRouter } = await import("react-router-dom");
+    const previousFetch = globalThis.fetch;
+    const context = { dom, previousFetch, apis: [] };
+    try {
+      const { output, mod } = await compile(
+        `export {default as Enrollment} from './src/features/recorded-courses/components/CourseEnrollment.jsx'; export {MobileEnrollBar} from './src/pages/recorded-courses/CourseDetailParts.jsx'; export {default as paymentApi} from './src/services/api/user/paymentApi.js'; export {default as learnerApi} from './src/services/api/user/learnerApi.js';`,
+      );
+      context.output = output;
+      context.apis = [mod.paymentApi, mod.learnerApi];
+      const user = { _id: "buyer1", name: "Learner", role: "user" };
+      const course = {
+        id: "course1",
+        title: "Tajweed foundations",
+        slug: "tajweed",
+        enrollmentOpen: true,
+        instructor: { id: "teacher1" },
+        price: { current: scenario === "free course" ? 0 : 599 },
+      };
+      const scrolled = [];
+      window.HTMLElement.prototype.scrollIntoView = function (options) {
+        scrolled.push([this.id, options]);
+      };
+      let opened = 0,
+        dismiss;
+      window.Razorpay = class {
+        constructor(options) {
+          dismiss = options.modal.ondismiss;
+        }
+        open() {
+          opened++;
+        }
+        close() {}
+      };
+      const checkouts = [],
+        enrollments = [];
+      const pending = {
+        intentId: "a".repeat(24),
+        courseId: course.id,
+        state: "pending",
+        amountMinor: 59900,
+        currency: "INR",
+      };
+      globalThis.fetch = async (request) => {
+        const path = new URL(request.url).pathname;
+        if (path === "/api/purchases/course1/access")
+          return Response.json({
+            success: true,
+            data: {
+              canAccessCourse: false,
+              checkoutAvailable: scenario !== "online purchase unavailable",
+              enrollmentOpen: true,
+            },
+          });
+        if (path === "/api/payments/checkout") {
+          checkouts.push(await request.json());
+          return Response.json({
+            success: true,
+            data: {
+              ...pending,
+              checkout: {
+                provider: "razorpay",
+                orderId: "order_one",
+                publicKey: "rzp_live_public",
+              },
+            },
+          });
+        }
+        if (path === "/api/learner/enrollments/free") {
+          enrollments.push(await request.json());
+          return Response.json({ success: true, data: {} });
+        }
+        return Response.json({ success: true, data: pending });
+      };
+      const store = (context.store = configureStore({
+        reducer: {
+          user: () => ({ user }),
+          ...Object.fromEntries(
+            context.apis.map((api) => [api.reducerPath, api.reducer]),
+          ),
+        },
+        middleware: (defaults) =>
+          defaults().concat(...context.apis.map((api) => api.middleware)),
+      }));
+      const root = (context.root = createRoot(document.getElementById("root")));
+      await act(async () =>
+        root.render(
+          React.createElement(
+            Provider,
+            { store },
+            React.createElement(
+              MemoryRouter,
+              { initialEntries: ["/courses/tajweed"] },
+              React.createElement(
+                "div",
+                { id: "course-enrollment" },
+                React.createElement(mod.Enrollment, { course }),
+              ),
+              React.createElement(mod.MobileEnrollBar, { course }),
+            ),
+          ),
+        ),
+      );
+      const settle = settleWith(document);
+      const bar = () => document.querySelector(".cd-mobile-bar button");
+      const press = async () => {
+        await act(async () => bar().click());
+      };
+      if (scenario === "online purchase unavailable") {
+        await settle(() =>
+          document.body.textContent.includes(
+            "Online purchases are not available",
+          ),
+        );
+        await press();
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        assert.equal(checkouts.length, 0);
+        assert.equal(opened, 0);
+        assert.deepEqual(scrolled, [["course-enrollment", { block: "start" }]]);
+        return;
+      }
+      const label =
+        scenario === "free course" ? "Enroll for free" : "Buy course";
+      await settle(() =>
+        [...document.querySelectorAll("#course-enrollment button")].some((b) =>
+          b.textContent.includes(label),
+        ),
+      );
+      assert.equal(bar().textContent, label);
+      await press();
+      assert.deepEqual(scrolled, [["course-enrollment", { block: "start" }]]);
+      if (scenario === "free course") {
+        await settle(() => enrollments.length === 1);
+        assert.deepEqual(enrollments, [{ courseId: "course1" }]);
+        assert.equal(checkouts.length, 0);
+        return;
+      }
+      await settle(() => opened === 1);
+      assert.equal(checkouts.length, 1);
+      // A second press while checkout is open does nothing more.
+      await press();
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      assert.equal(checkouts.length, 1);
+      assert.equal(opened, 1);
+      // After closing checkout without paying, the card offers Continue
+      // payment; the bar only brings the learner back to it.
+      await act(async () => dismiss());
+      await settle(() =>
+        [...document.querySelectorAll("#course-enrollment button")].some((b) =>
+          b.textContent.includes("Continue payment"),
+        ),
+      );
+      const before = checkouts.length;
+      await press();
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      assert.equal(checkouts.length, before);
+      assert.equal(opened, 1);
+      assert.equal(scrolled.length, 3);
+    } finally {
+      await cleanUp(context);
+    }
+  });
+}

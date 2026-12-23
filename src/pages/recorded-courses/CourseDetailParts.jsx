@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { splitOutcomes } from "@/features/recorded-courses/model/courseText.js";
 import CourseDescription from "@/features/recorded-courses/components/CourseDescription.jsx";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { buyReturnState } from "@/features/auth/checkout-return.js";
+import { requestCourseBuy } from "@/features/recorded-courses/model/course-buy-request.js";
 import { useSelector } from "react-redux";
 import {
   ArrowLeft,
@@ -626,6 +628,8 @@ export function MobileEnrollBar({ course }) {
     String(course.instructor.id) === String(user._id);
   const active = access.currentData?.canAccessCourse === true && !access.error;
   const free = course.price.current === 0;
+  const label = free ? "Enroll for free" : "Buy course";
+  const location = useLocation();
 
   useEffect(() => {
     const card = document.getElementById("course-enrollment");
@@ -658,11 +662,34 @@ export function MobileEnrollBar({ course }) {
           Go to course
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
-      ) : (
-        <a className="cw-button cw-primary" href="#course-enrollment">
-          {free ? "Enroll for free" : "Enroll now"}
+      ) : !user?._id ? (
+        // The same sign-up step as the card's Buy button; checkout opens after it.
+        <Link
+          className="cw-button cw-primary"
+          to="/register"
+          state={buyReturnState(
+            `/courses/${encodeURIComponent(course.slug)}${location.search}`,
+            course.title,
+          )}
+        >
+          {label}
           <ArrowRight size={16} aria-hidden="true" />
-        </a>
+        </Link>
+      ) : (
+        <button
+          type="button"
+          className="cw-button cw-primary"
+          onClick={() => {
+            // The card shows the checkout's progress and any message.
+            document
+              .getElementById("course-enrollment")
+              ?.scrollIntoView({ block: "start" });
+            requestCourseBuy(course.id);
+          }}
+        >
+          {label}
+          <ArrowRight size={16} aria-hidden="true" />
+        </button>
       )}
     </div>
   );
