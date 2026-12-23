@@ -139,21 +139,33 @@ function CourseLine({ course, fallbackId }) {
 }
 // Information only: people often leave a checkout, and reminder emails follow up
 // by themselves. Every checkout is kept for the Marketing page and reports.
-function CheckoutSummary({ unfinishedWeek, unfinishedMonth, waitingForCheck }) {
+// Counts people, by the same rule as Marketing's "Checkout not finished", so the
+// total is exactly who "See who" lists. Waiting checks count checkouts.
+function CheckoutSummary({
+  unfinishedWeek,
+  unfinishedMonth,
+  unfinishedTotal,
+  waitingForCheck,
+}) {
+  const hasTotal = Number.isInteger(unfinishedTotal);
   return (
     <div className="ops-info" role="note">
       <ShoppingCart size={17} aria-hidden="true" />
       <p>
-        <strong>Unfinished checkouts:</strong> {unfinishedWeek} in the last 7
-        days, {unfinishedMonth} in the last 30 days. This is normal and needs no
-        action; each one is checked with Razorpay automatically after it expires
-        {waitingForCheck > 0 && ` (${waitingForCheck} waiting for the check)`}.
+        <strong>People who left a checkout without buying:</strong>{" "}
+        {unfinishedWeek} in the last 7 days, {unfinishedMonth} in the last 30
+        days{hasTotal && `, ${unfinishedTotal} in total`}. This is normal and
+        needs no action. Every checkout is checked with Razorpay automatically
+        after it expires
+        {waitingForCheck > 0 &&
+          ` (${waitingForCheck} ${waitingForCheck === 1 ? "checkout" : "checkouts"} waiting for the check)`}
+        .
       </p>
       <Link
         to="/admin/marketing?status=checkout"
         className="cw-button cw-button-compact"
       >
-        See who
+        {hasTotal ? `See all ${unfinishedTotal}` : "See who"}
         <ArrowUpRight size={15} aria-hidden="true" />
       </Link>
     </div>

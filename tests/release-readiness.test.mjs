@@ -182,6 +182,7 @@ test("shared policy, admin operations, course metadata and sharing handle loadin
                 checkouts: {
                   unfinishedWeek: 2,
                   unfinishedMonth: 5,
+                  unfinishedTotal: 7,
                   waitingForCheck: 1,
                   checkAfterMinutes: 60,
                 },
@@ -231,10 +232,11 @@ test("shared policy, admin operations, course metadata and sharing handle loadin
     await settle(() =>
       document.body.textContent.includes("Automatic check overdue"),
     );
-    // Unfinished checkouts are information, not warnings, with a link to the people.
+    // Unfinished checkouts are information, not warnings. They count people,
+    // and the link shows exactly the people in the total.
     assert.match(
-      document.body.textContent,
-      /Unfinished checkouts: 2 in the last 7 days, 5 in the last 30 days. This is normal and needs no action; .* \(1 waiting for the check\)\./,
+      document.querySelector(".ops-info").textContent,
+      /^People who left a checkout without buying: 2 in the last 7 days, 5 in the last 30 days, 7 in total\. This is normal and needs no action\. Every checkout is checked with Razorpay automatically after it expires \(1 checkout waiting for the check\)\.See all 7$/,
     );
     assert.equal(
       document.querySelector(".ops-info a").getAttribute("href"),
@@ -290,7 +292,7 @@ test("shared policy, admin operations, course metadata and sharing handle loadin
     assert.equal(document.querySelector('a[href="/login"]'), null);
     assert.doesNotMatch(
       document.body.textContent,
-      /Automatic check overdue|Unfinished checkouts|Unavailable/,
+      /Automatic check overdue|left a checkout|Unavailable/,
     );
     const MetadataHarness = () => {
       const location = useLocation();
