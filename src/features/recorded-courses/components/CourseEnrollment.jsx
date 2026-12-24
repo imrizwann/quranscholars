@@ -21,6 +21,7 @@ import {
   saveCheckout,
 } from "@/features/payments/checkout-session.js";
 import { userMessage } from "@/lib/user-messages.js";
+import { enrollLabel, formatPrice } from "@/lib/format-price.js";
 import { buyReturnState } from "@/features/auth/checkout-return.js";
 import { enrollmentFailureMessage } from "@/features/payments/enrollment-feedback.js";
 import { openRazorpayCheckout } from "@/features/payments/razorpay-checkout.js";
@@ -54,6 +55,7 @@ export default function CourseEnrollment({ course }) {
       `/courses/${encodeURIComponent(course.slug)}${location.search}`,
       course.title,
     );
+    const free = course.price.current === 0;
     return (
       <>
         <Link
@@ -61,11 +63,14 @@ export default function CourseEnrollment({ course }) {
           to="/register"
           state={returnState}
         >
-          {course.price.current === 0 ? "Enroll for free" : "Buy course"}
+          {enrollLabel(course.price)}
           <ArrowRight size={16} />
         </Link>
         <p className="cd-enrollment-note">
-          You&apos;ll create your account in the next step. Already have one?{" "}
+          {free
+            ? "Create your free account and start learning."
+            : "Create your free account, complete your payment and start learning."}{" "}
+          Already have an account?{" "}
           <Link to="/login" state={returnState}>
             Log in
           </Link>
@@ -523,12 +528,10 @@ function EnrollmentAction({ course, user }) {
               <dl>
                 <dt>Order total</dt>
                 <dd>
-                  {new Intl.NumberFormat(undefined, {
-                    style: "currency",
-                    currency: payment.currency,
-                  }).format(
+                  {formatPrice(
                     payment.amountMinor /
                       10 ** ({ JPY: 0, KWD: 3 }[payment.currency] ?? 2),
+                    payment.currency,
                   )}
                 </dd>
               </dl>
@@ -572,7 +575,7 @@ function EnrollmentAction({ course, user }) {
               ? "Continue payment"
               : free && !intentId
                 ? "Enroll for free"
-                : "Buy course"}
+                : enrollLabel(course.price)}
             <ArrowRight size={16} />
           </AsyncButton>
           {checkoutOpen && checkoutDelayed && (

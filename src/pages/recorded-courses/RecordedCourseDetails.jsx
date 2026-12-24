@@ -18,17 +18,22 @@ import {
   openCourseView,
 } from "@/features/marketing/ad-tracking.js";
 import {
+  cleanRequirements,
+  descriptionWithoutRepeats,
+  topicTags,
+} from "@/features/recorded-courses/model/courseText.js";
+import {
   CourseCertificateSection,
   CourseFaq,
+  CourseFit,
   CourseHero,
   EnrollCard,
-  GlanceStrip,
   InstructorSection,
   MobileEnrollBar,
   Outcomes,
-  Readiness,
   SectionNav,
 } from "./CourseDetailParts.jsx";
+import { courseSections } from "./courseDetailContent.js";
 import "./course-detail.css";
 
 function CourseDetailsContent({
@@ -55,6 +60,36 @@ function CourseDetailsContent({
         }).format(date)
       : null;
   const hasOutcomes = course.outcomes.length > 0;
+  const hasReviews = course.totalReviews > 0;
+  const freeLessons = useMemo(
+    () => coursePreviewItems(course).filter((item) => item.kind === "lesson"),
+    [course],
+  );
+  // The page shows each fact once: the description leaves out what the
+  // outcomes, the audience list and the purchase card already say.
+  const requirements = useMemo(
+    () => cleanRequirements(course.requirements, course.audience),
+    [course.requirements, course.audience],
+  );
+  const description = useMemo(
+    () =>
+      descriptionWithoutRepeats(course.description, {
+        outcomes: hasOutcomes,
+        audience: course.audience.length > 0 || requirements.length > 0,
+      }),
+    [course.description, course.audience, hasOutcomes, requirements],
+  );
+  const topics = useMemo(() => topicTags(course.tags), [course.tags]);
+  const hasFit = course.audience.length > 0 || requirements.length > 0;
+  const sections = useMemo(
+    () =>
+      courseSections.filter(
+        ({ id }) =>
+          (id !== "course-reviews" || hasReviews) &&
+          (id !== "course-fit" || hasFit),
+      ),
+    [hasReviews, hasFit],
+  );
   // One "course viewed" ad event per visit, not again when the course refreshes.
   const [view] = useState(() => courseView(course));
   useEffect(() => openCourseView(view), [view]);
@@ -90,13 +125,13 @@ function CourseDetailsContent({
         <EnrollCard
           course={course}
           trailerSource={trailerSource}
+          freeLessons={freeLessons}
           onPreview={openPreview}
           previewOpen={Boolean(preview)}
         />
 
         <div className="cd-main">
-          <GlanceStrip course={course} />
-          <SectionNav />
+          <SectionNav sections={sections} />
           <section
             id="course-overview"
             className="cd-section"
@@ -112,29 +147,39 @@ function CourseDetailsContent({
               <CourseDescription
                 key={course.id || course.slug}
                 stripHeading
-                text={course.description}
+                text={description}
               />
             </div>
-            {course.tags.length > 0 && (
-              <ul className="cd-tags" aria-label="Course topics">
-                {course.tags.map((tag, index) => (
-                  <li key={index}>{tag}</li>
-                ))}
-              </ul>
+            {topics.length > 0 && (
+              <div className="cd-topics">
+                <h3>Topics</h3>
+                <ul className="cd-tags" aria-label="Course topics">
+                  {topics.map((topic) => (
+                    <li key={topic}>{topic}</li>
+                  ))}
+                </ul>
+              </div>
             )}
           </section>
+          <CourseFit course={course} requirements={requirements} />
           <PublicCourseCurriculum course={course} onPreview={openPreview} />
-          <CourseCertificateSection />
-          <Readiness course={course} />
           <InstructorSection instructor={course.instructor} />
-          <section
-            id="course-reviews"
-            className="cd-section"
-            aria-labelledby="reviews-heading"
-          >
-            <CourseReviews key={course.id} course={course} />
-          </section>
-          <CourseFaq course={course} />
+          <CourseCertificateSection />
+          {/* Reviews appear once learners have written genuine ones. */}
+          {hasReviews && (
+            <section
+              id="course-reviews"
+              className="cd-section"
+              aria-labelledby="reviews-heading"
+            >
+              <CourseReviews key={course.id} course={course} />
+            </section>
+          )}
+          <CourseFaq
+            course={course}
+            freeLessons={freeLessons}
+            requirements={requirements}
+          />
         </div>
 
         {!relatedError && (relatedLoading || relatedCourses.length > 0) && (
@@ -168,7 +213,7 @@ function CourseDetailsContent({
           </section>
         )}
       </div>
-      <MobileEnrollBar course={course} />
+      <MobileEnrollBar course={course} suspended={Boolean(preview)} />
       {preview && (
         <CoursePreviewDialog
           key={preview.startId}

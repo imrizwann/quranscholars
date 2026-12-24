@@ -204,19 +204,21 @@ test("API-backed catalog and detail render real DTO shapes, counts, errors and m
     assert.match(detail, /The lesson outline is not available yet/);
     assert.match(
       detail,
-      /href="\/register"[^>]*>(?:Buy course|Enroll for free)/,
+      /href="\/register"[^>]*>(?:Enroll Now for|Enroll for free)/,
     );
-    assert.match(detail, /Included with enrollment/);
+    assert.match(detail, /This course includes/);
     assert.match(detail, /where your instructor provides them/);
-    assert.match(detail, /Questions about access or refunds/);
+    assert.match(detail, /Have questions before enrolling\?/);
+    assert.match(detail, /href="https:\/\/wa\.me\/\d+\?text=/);
+    assert.match(detail, /Still have a question\?/);
     assert.match(detail, /href="\/contact"/);
     assert.doesNotMatch(
       detail,
       /Lifetime access|money.back guarantee|refund guaranteed/i,
     );
     assert.match(detail, /No introduction video yet/);
-    assert.match(detail, /Learner reviews/);
-    assert.match(detail, /No reviews yet/);
+    // A course without reviews shows no empty reviews section.
+    assert.doesNotMatch(detail, /Learner reviews|No reviews yet/);
     assert.doesNotMatch(
       detail,
       /aria-label="Preview course trailer"|Preview this course/,
@@ -236,7 +238,7 @@ test("API-backed catalog and detail render real DTO shapes, counts, errors and m
     );
     // Vidstack attaches data-media-player on the client; SSR emits our player class.
     assert.match(availableDetail, /class="qs-video-player/);
-    assert.match(availableDetail, /Introduction video/);
+    assert.match(availableDetail, /Watch the introduction/);
     assert.match(availableDetail, /Watch 1 free lesson</);
     assert.match(
       availableDetail,

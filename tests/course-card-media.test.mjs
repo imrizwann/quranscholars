@@ -124,14 +124,13 @@ test("course cards remain linked image previews through thumbnail failures and p
     assert.equal(image.getAttribute("loading"), "lazy");
     assert.equal(document.querySelector("video"), null);
     assert.equal(document.querySelector("button"), null);
-    assert.match(document.body.textContent, /No reviews yet/);
+    // No reviews and no learners yet: the card shows no empty rating row.
+    assert.doesNotMatch(document.body.textContent, /No reviews yet/);
     assert.equal(
-      document
-        .querySelector(
-          'a[aria-label="Read reviews for Recitation foundations"]',
-        )
-        .getAttribute("href"),
-      "/courses/recitation#course-reviews",
+      document.querySelector(
+        'a[aria-label="Read reviews for Recitation foundations"]',
+      ),
+      null,
     );
     assert.doesNotMatch(
       document.body.textContent,
@@ -180,13 +179,13 @@ test("course cards remain linked image previews through thumbnail failures and p
     assert.doesNotMatch(document.body.textContent, /1 lessons|1 reviews/);
     course = { ...course, totalReviews: 0, rating: 5 };
     await render();
-    assert.match(document.body.textContent, /No reviews yet/);
-    assert(
-      [...document.querySelectorAll(".course-rating-star-fill")].every(
-        (star) => star.style.width === "0%",
-      ),
+    assert.doesNotMatch(document.body.textContent, /No reviews yet/);
+    assert.equal(
+      document.querySelectorAll(".course-rating-star-fill").length,
+      0,
       "an unrated course cannot display fabricated stars",
     );
+    assert.match(document.body.textContent, /18 learners/);
     await act(async () =>
       cover().dispatchEvent(
         new window.MouseEvent("click", {

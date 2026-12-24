@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Check, GraduationCap } from "lucide-react";
+import { ArrowRight, Check, CirclePlay, GraduationCap } from "lucide-react";
 import CourseLearningLink from "@/features/recorded-courses/components/CourseLearningLink.jsx";
+import { freeLessonCount } from "@/features/recorded-courses/model/coursePreview.js";
+import { useGetRecordedCourseBySlugQuery } from "@/features/recorded-courses/services/recordedCoursesRepository.js";
 import { isFeaturedCatalogue } from "@/lib/course-presentation.js";
 import { heroContent } from "../../homeContent.js";
 import { easeOut } from "../homeUtils.js";
@@ -15,6 +17,13 @@ export default function HeroCopy({
 }) {
   const reduce = useReducedMotion();
   const content = isFeaturedCatalogue ? heroContent.featured : heroContent.full;
+  // The course page opens its first free lesson from this link (#free-lesson).
+  const { currentData: details } = useGetRecordedCourseBySlugQuery(
+    course?.slug,
+    { skip: !isFeaturedCatalogue || !course?.slug },
+  );
+  const freeLesson =
+    details?.slug === course?.slug && freeLessonCount(details) > 0;
   const item = {
     hidden: { opacity: 0, y: reduce ? 0 : 20 },
     visible: {
@@ -51,7 +60,7 @@ export default function HeroCopy({
             {course ? (
               <CourseLearningLink
                 course={course}
-                label="Explore the course"
+                label="Explore the Course"
                 className="home-btn home-btn--gold"
               />
             ) : (
@@ -60,11 +69,20 @@ export default function HeroCopy({
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
             )}
-            {secondaryAction || (
-              <a href="#how-it-works" className="home-btn home-btn--ghost">
-                How it works
-              </a>
-            )}
+            {secondaryAction ||
+              (freeLesson ? (
+                <Link
+                  to={`/courses/${encodeURIComponent(course.slug)}#free-lesson`}
+                  className="home-btn home-btn--ghost"
+                >
+                  <CirclePlay size={17} aria-hidden="true" />
+                  Watch Free Lesson
+                </Link>
+              ) : (
+                <a href="#how-it-works" className="home-btn home-btn--ghost">
+                  How it works
+                </a>
+              ))}
           </>
         ) : (
           <>

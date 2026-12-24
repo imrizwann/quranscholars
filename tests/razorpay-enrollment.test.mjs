@@ -275,17 +275,17 @@ for (const scenario of [
         [...document.querySelectorAll("button")].find((button) =>
           button.textContent.includes(label),
         );
-      await settle(() => button("Buy course"));
-      await act(async () => button("Buy course").click());
+      await settle(() => button("Enroll Now for"));
+      await act(async () => button("Enroll Now for").click());
       if (scenario === "expired test checkout") {
         await settle(
           () =>
             document.body.textContent.includes(
               "This checkout is no longer available.",
-            ) && !button("Buy course").disabled,
+            ) && !button("Enroll Now for").disabled,
         );
         assert.equal(options, undefined);
-        await act(async () => button("Buy course").click());
+        await act(async () => button("Enroll Now for").click());
         await settle(() => options);
         assert.notEqual(
           attempts[0].idempotencyKey,

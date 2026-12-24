@@ -91,6 +91,11 @@ export function courseMeta(course, { site, api }) {
   const instructor = course.instructor?.name;
   const rating = Number(course.averageRating);
   const reviews = Number(course.totalReviews);
+  const level = typeof course.level === "string" ? course.level.trim() : "";
+  const teaches = (Array.isArray(course.outcomes) ? course.outcomes : [])
+    .filter((item) => typeof item === "string" && item.trim())
+    .map((item) => item.trim().slice(0, 200))
+    .slice(0, 12);
   const structured = {
     "@context": "https://schema.org",
     "@type": "Course",
@@ -99,6 +104,8 @@ export function courseMeta(course, { site, api }) {
     url,
     ...(shareImage && { image: shareImage }),
     provider: { "@type": "Organization", name: SITE_NAME, sameAs: site },
+    ...(level && { educationalLevel: level }),
+    ...(teaches.length && { teaches }),
     hasCourseInstance: {
       "@type": "CourseInstance",
       courseMode: "Online",

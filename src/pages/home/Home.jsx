@@ -63,13 +63,15 @@ export default function Home() {
         error={isError}
         retry={refetch}
       />
-      {/* MVP: "coming soon" subjects. In the full catalogue, show real categories instead. */}
-      {isFeaturedCatalogue && <HomeSubjects course={featuredCourse} />}
-      <HomeSteps />
-      {isFeaturedCatalogue && <HomeCourseOutline course={featuredCourse} />}
+      {/* Order: the featured course and its introduction video are in the hero;
+          then why DarsLearn, the course, its teacher, how it works, the
+          certificate, questions, upcoming subjects and a last invitation.
+          Learner testimonials go after the instructor once genuine ones exist. */}
       <HomeExperience course={featuredCourse} />
-      <HomeCertificate course={featuredCourse} />
+      {isFeaturedCatalogue && <HomeCourseOutline course={featuredCourse} />}
       <HomeInstructor course={featuredCourse} />
+      <HomeSteps />
+      <HomeCertificate course={featuredCourse} />
 
       {(!isFeaturedCatalogue || otherCourses.length > 0) && (
         <section
@@ -204,6 +206,8 @@ export default function Home() {
       */}
 
       <HomeFaq />
+      {/* MVP: "coming soon" subjects. In the full catalogue, show real categories instead. */}
+      {isFeaturedCatalogue && <HomeSubjects course={featuredCourse} />}
       <HomeCta course={featuredCourse} />
     </main>
   );

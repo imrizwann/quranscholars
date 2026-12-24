@@ -1138,6 +1138,50 @@
   }
 }
 
+/* Short curriculum summary: section titles only; the course page lists every lesson. */
+.home-curriculum--summary .home-curriculum-section {
+  position: static;
+  padding: 14px 22px;
+  box-shadow: none;
+}
+.home-curriculum-more {
+  padding: 12px 22px 14px 68px;
+  border-top: 1px solid var(--home-line);
+  color: var(--home-text);
+  font-size: 14px;
+  font-weight: 550;
+}
+.home-curriculum--summary .home-curriculum-foot {
+  padding-block: 12px;
+}
+.home-curriculum--summary .home-curriculum-foot p {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--home-teal-dark);
+  font-weight: 600;
+}
+/* The summary is short, so it sits in the normal flow beside the text. */
+@media (min-width: 1024px) {
+  .home-outline-side--summary {
+    align-self: center;
+    min-height: 0;
+  }
+  .home-outline-side--summary .home-curriculum {
+    position: static;
+    max-height: none;
+    transform: none;
+  }
+}
+@media (max-width: 639px) {
+  .home-curriculum--summary .home-curriculum-section {
+    padding-inline: 16px;
+  }
+  .home-curriculum-more {
+    padding-left: 62px;
+  }
+}
+
 /* ==========================================================================
    Learning experience
    ========================================================================== */

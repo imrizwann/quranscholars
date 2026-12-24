@@ -110,6 +110,18 @@ const adaptRecordedCourse = (record = {}) => {
           : null,
       profileUrl: record?.instructor?.profileUrl || null,
       socialLinks: safeSocialLinks(record?.instructor?.socialLinks),
+      // From the approved teaching profile; missing when it has none.
+      experienceYears:
+        Number.isSafeInteger(record?.instructor?.experienceYears) &&
+        record.instructor.experienceYears > 0
+          ? record.instructor.experienceYears
+          : null,
+      languages: Array.isArray(record?.instructor?.languages)
+        ? record.instructor.languages
+            .filter((value) => typeof value === "string" && value.trim())
+            .map((value) => value.trim())
+            .slice(0, 6)
+        : [],
     },
     thumbnail: resolveCourseImage(record?.thumbnailUrl || record?.thumbnail),
     shareImage: resolveShareImage(record?.shareImagePath),

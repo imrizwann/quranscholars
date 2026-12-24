@@ -16,7 +16,7 @@ export default function HomeSubjects({ course }) {
         <Reveal>
           <SectionIntro
             id="home-subjects-title"
-            eyebrow="Subjects"
+            eyebrow="Upcoming subjects"
             title="Starting with the Quran. More subjects on the way."
           >
             DarsLearn is a growing learning platform. Quran recitation is open

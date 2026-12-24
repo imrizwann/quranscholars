@@ -1,8 +1,4 @@
-const formatPrice = (amount, currency = "INR") =>
-  new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency,
-  }).format(amount);
+import { formatPrice } from "@/lib/format-price.js";
 
 const CoursePrice = ({ price, size = "default", light = false }) => {
   const current = Number(price?.current || 0);
@@ -20,6 +16,7 @@ const CoursePrice = ({ price, size = "default", light = false }) => {
         <span
           className={`text-sm font-semibold line-through ${light ? "text-white/50" : "text-[#8a958f]"}`}
         >
+          <span className="sr-only">Original price </span>
           {formatPrice(original, price?.currency)}
         </span>
       )}

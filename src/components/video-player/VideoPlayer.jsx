@@ -130,6 +130,9 @@ const VideoPlayer = ({
   onRetry,
   // Show only the poster and download nothing until the visitor presses play.
   loadOnPlay = false,
+  // The title bar over the picture. A poster that already shows the title can
+  // turn it off; the title still names the player for screen readers.
+  showTitle = true,
 }) => {
   const [attempt, setAttempt] = useState(0);
   // "Try again" is already a request to play, so it loads straight away.
@@ -217,9 +220,11 @@ const VideoPlayer = ({
         action="toggle:fullscreen"
       />
       <Controls.Root className="player-controls">
-        <Controls.Group className="player-top-controls">
-          <span className="player-title">{title}</span>
-        </Controls.Group>
+        {showTitle && (
+          <Controls.Group className="player-top-controls">
+            <span className="player-title">{title}</span>
+          </Controls.Group>
+        )}
         <PlayerCenterControl loadOnPlay={waitForPlay} />
         <Controls.Group className="player-bottom-controls">
           <PlayerTimeSlider thumbnails={thumbnails} />

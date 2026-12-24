@@ -1,10 +1,21 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useGetRecordedCourseBySlugQuery } from "@/features/recorded-courses/services/recordedCoursesRepository.js";
+import { isFeaturedCatalogue } from "@/lib/course-presentation.js";
 import { siteOrigin } from "@/lib/site-origin.js";
 
+// The home page title and description follow the home hero (homeContent.js).
+const homeName = isFeaturedCatalogue
+  ? "Learn to Recite the Quran with Tajweed Online"
+  : "Online courses";
+const homeDescription = isFeaturedCatalogue
+  ? "Learn to recite the Quran with Tajweed through clear, step-by-step recorded lessons for beginners. Watch a free lesson, learn at your own pace on any device and earn a certificate."
+  : null;
+const defaultDescription =
+  "Learn through structured recorded courses on DarsLearn. Explore lessons, meet your instructor, and continue your learning at your pace.";
+
 const names = {
-  "/": "Quran & Islamic learning",
+  "/": homeName,
   "/courses": "Recorded courses",
   "/about": "About",
   "/contact": "Contact",
@@ -66,7 +77,8 @@ export default function RouteMetadata() {
     const title = heading === "DarsLearn" ? heading : `${heading} | DarsLearn`;
     const description = (
       course?.shortDescription ||
-      "Learn through structured recorded courses on DarsLearn. Explore lessons, meet your instructor, and continue your learning at your pace."
+      (pathname === "/" && homeDescription) ||
+      defaultDescription
     )
       .replace(/\s+/g, " ")
       .slice(0, 220);

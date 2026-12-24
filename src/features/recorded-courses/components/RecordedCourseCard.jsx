@@ -56,25 +56,30 @@ const RecordedCourseCard = ({ course, featured = false, action }) => {
           <p className="course-card-description">{course.shortDescription}</p>
         )}
 
-        <div className="course-card-social">
-          <Link
-            className="course-rating-link"
-            to={`/courses/${encodeURIComponent(course.slug)}#course-reviews`}
-            state={linkState}
-            aria-label={`Read reviews for ${course.title}`}
-          >
-            <CourseRating
-              rating={course.rating}
-              reviews={course.totalReviews}
-            />
-          </Link>
-          {course.totalStudents > 0 && (
-            <span className="course-card-learners">
-              <Users size={14} aria-hidden="true" />
-              {compactNumber.format(course.totalStudents)} learners
-            </span>
-          )}
-        </div>
+        {/* Ratings appear once learners have written genuine reviews. */}
+        {(course.totalReviews > 0 || course.totalStudents > 0) && (
+          <div className="course-card-social">
+            {course.totalReviews > 0 && (
+              <Link
+                className="course-rating-link"
+                to={`/courses/${encodeURIComponent(course.slug)}#course-reviews`}
+                state={linkState}
+                aria-label={`Read reviews for ${course.title}`}
+              >
+                <CourseRating
+                  rating={course.rating}
+                  reviews={course.totalReviews}
+                />
+              </Link>
+            )}
+            {course.totalStudents > 0 && (
+              <span className="course-card-learners">
+                <Users size={14} aria-hidden="true" />
+                {compactNumber.format(course.totalStudents)} learners
+              </span>
+            )}
+          </div>
+        )}
 
         <ul className="course-card-facts" aria-label="Course details">
           <li>

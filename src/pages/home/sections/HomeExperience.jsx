@@ -145,7 +145,7 @@ export default function HomeExperience({ course }) {
         <Reveal>
           <SectionIntro
             id="home-experience-title"
-            eyebrow="The learning experience"
+            eyebrow="Why choose DarsLearn"
             title="Everything you need to learn, in one place."
           >
             Each lesson focuses on one idea, so you can watch, practise and

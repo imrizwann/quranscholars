@@ -43,6 +43,8 @@ const course = {
   instructor: { name: "A Teacher" },
   averageRating: 4.5,
   totalReviews: 2,
+  level: " Beginner ",
+  outcomes: ["Read <with> care", "", 7, " Apply Tajweed rules "],
 };
 
 function fakeFetch(routes) {
@@ -119,6 +121,8 @@ test("course pages carry the course's own preview tags and structured data", asy
     url: "https://www.darslearn.example/courses/recitation-foundations",
   });
   assert.equal(data.hasCourseInstance.courseWorkload, "PT1H30M");
+  assert.equal(data.educationalLevel, "Beginner");
+  assert.deepEqual(data.teaches, ["Read <with> care", "Apply Tajweed rules"]);
   assert.equal(data.hasCourseInstance.instructor.name, "A Teacher");
   assert.deepEqual(data.aggregateRating, {
     "@type": "AggregateRating",

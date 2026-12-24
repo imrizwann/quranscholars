@@ -9,25 +9,34 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Award,
   BookOpen,
+  BriefcaseBusiness,
   Check,
   ChevronDown,
   ChevronRight,
+  CircleCheck,
   Clock3,
   Globe2,
+  Headset,
+  InfinityIcon,
+  Languages,
   Layers3,
+  MessageCircle,
   MonitorPlay,
+  MonitorSmartphone,
   PlayCircle,
+  ShieldCheck,
   Signal,
   Users,
   VideoOff,
+  Wallet,
 } from "lucide-react";
 import CoursePrice from "@/features/recorded-courses/components/CoursePrice.jsx";
 import CourseEnrollment from "@/features/recorded-courses/components/CourseEnrollment.jsx";
 import CourseShareButton from "@/features/recorded-courses/components/CourseShareButton.jsx";
 import CourseRating from "@/features/recorded-courses/components/CourseRating.jsx";
 import CourseVideo from "@/features/recorded-courses/components/CourseVideo.jsx";
-import { coursePreviewItems } from "@/features/recorded-courses/model/coursePreview.js";
 import ProfileAvatar from "@/features/profile/components/ProfileAvatar.jsx";
 import { instructorProfileUrl } from "@/features/profile/instructor-link.js";
 import SocialLinks from "@/features/profile/components/SocialLinks.jsx";
@@ -37,11 +46,8 @@ import {
   CertificateSampleStage,
 } from "@/features/certificates/CertificateShowcase.jsx";
 import { useGetCourseAccessQuery } from "@/services/api/user/paymentApi.js";
-import {
-  courseFaqs,
-  courseSections,
-  OUTCOME_PREVIEW,
-} from "./courseDetailContent.js";
+import { whatsappHelpLink } from "@/features/recorded-courses/model/course-help.js";
+import { courseFaqs, OUTCOME_PREVIEW } from "./courseDetailContent.js";
 
 const number = new Intl.NumberFormat("en-IN");
 const plural = (count, word) =>
@@ -52,9 +58,39 @@ function savingPercent(price) {
   return Math.round((1 - price.current / price.original) * 100);
 }
 
+// The course's facts, shown in the hero: only the ones the course has.
+function courseFacts(course) {
+  return [
+    course.totalLessons > 0 && {
+      icon: Layers3,
+      label: plural(course.totalLessons, "lesson"),
+    },
+    course.totalDurationSeconds > 0 && {
+      icon: Clock3,
+      label: `${course.durationLabel} of video`,
+    },
+    course.level !== "Not specified" && { icon: Signal, label: course.level },
+    course.language !== "Not specified" && {
+      icon: Globe2,
+      label: course.language,
+    },
+  ].filter(Boolean);
+}
+
 /* ---------- Hero ---------- */
 
 export function CourseHero({ course, catalogUrl, catalogState, updated }) {
+  const facts = courseFacts(course);
+  const benefits = splitOutcomes(course.outcomes).items.slice(0, 3);
+  const paid = course.price.current > 0;
+  const trust = [
+    paid && { icon: ShieldCheck, label: "Secure payment" },
+    paid
+      ? { icon: Wallet, label: "One-time payment" }
+      : { icon: Wallet, label: "Free to enroll" },
+    { icon: MonitorSmartphone, label: "Learn at your own pace" },
+    { icon: Headset, label: "Student support" },
+  ].filter(Boolean);
   return (
     <header className="cd-hero">
       <nav className="cd-breadcrumbs" aria-label="Breadcrumb">
@@ -68,34 +104,55 @@ export function CourseHero({ course, catalogUrl, catalogState, updated }) {
       <div className="cd-badges">
         <span className="cd-badge">
           <MonitorPlay aria-hidden="true" />
-          Self-paced course
+          Self-paced recorded course
         </span>
-        {course.level !== "Not specified" && (
-          <span className="cd-badge cd-badge--plain">
-            <Signal aria-hidden="true" />
-            {course.level}
-          </span>
-        )}
       </div>
       <h1>{course.title}</h1>
       {course.shortDescription && (
         <p className="cd-intro">{course.shortDescription}</p>
       )}
-      <div className="cd-hero-proof">
-        <a href="#course-reviews" className="course-rating-link">
-          <CourseRating
-            rating={course.rating}
-            reviews={course.totalReviews}
-            light
-          />
-        </a>
-        {course.totalStudents > 0 && (
-          <span>
-            <Users aria-hidden="true" />
-            {plural(course.totalStudents, "learner")}
-          </span>
-        )}
-      </div>
+      {benefits.length > 0 && (
+        <ul
+          className="cd-hero-benefits"
+          aria-label="What you will be able to do"
+        >
+          {benefits.map((benefit) => (
+            <li key={benefit}>
+              <CircleCheck aria-hidden="true" />
+              {benefit}
+            </li>
+          ))}
+        </ul>
+      )}
+      {facts.length > 0 && (
+        <ul className="cd-hero-facts" aria-label="Course at a glance">
+          {facts.map(({ icon: Icon, label }) => (
+            <li key={label}>
+              <Icon aria-hidden="true" />
+              {label}
+            </li>
+          ))}
+        </ul>
+      )}
+      {(course.totalReviews > 0 || course.totalStudents > 0) && (
+        <div className="cd-hero-proof">
+          {course.totalReviews > 0 && (
+            <a href="#course-reviews" className="course-rating-link">
+              <CourseRating
+                rating={course.rating}
+                reviews={course.totalReviews}
+                light
+              />
+            </a>
+          )}
+          {course.totalStudents > 0 && (
+            <span>
+              <Users aria-hidden="true" />
+              {plural(course.totalStudents, "learner")} enrolled
+            </span>
+          )}
+        </div>
+      )}
       <div className="cd-hero-meta">
         <a href="#course-instructor" className="cd-instructor-link">
           <ProfileAvatar
@@ -107,15 +164,19 @@ export function CourseHero({ course, catalogUrl, catalogState, updated }) {
             Taught by <strong>{course.instructor.name}</strong>
           </span>
         </a>
-        <span>
-          <Globe2 aria-hidden="true" />
-          {course.language}
-        </span>
-        {updated && <span>Updated {updated}</span>}
+        {updated && <span className="cd-hero-updated">Updated {updated}</span>}
         <span className="cd-hero-share">
           <CourseShareButton course={course} />
         </span>
       </div>
+      <ul className="cd-trust" aria-label="Why learners trust DarsLearn">
+        {trust.map(({ icon: Icon, label }) => (
+          <li key={label}>
+            <Icon aria-hidden="true" />
+            {label}
+          </li>
+        ))}
+      </ul>
     </header>
   );
 }
@@ -171,43 +232,56 @@ function FreeLessonsButton({ lessons, onPreview }) {
       onClick={() => onPreview(lessons[0].id)}
     >
       <PlayCircle aria-hidden="true" />
-      Watch {plural(lessons.length, "free lesson")}
+      <span>
+        <strong>Watch {plural(lessons.length, "free lesson")}</strong>
+        <small>{lessons[0].title}</small>
+      </span>
+      <span className="cd-preview-tag">Free</span>
     </button>
   );
+}
+
+// What the price buys, in the order learners ask about it.
+function purchaseIncludes(course) {
+  return [
+    {
+      icon: Layers3,
+      label:
+        course.totalLessons > 0
+          ? plural(course.totalLessons, "recorded lesson")
+          : "Recorded video lessons",
+    },
+    course.totalDurationSeconds > 0 && {
+      icon: Clock3,
+      label: `${course.durationLabel} of video in total`,
+    },
+    { icon: InfinityIcon, label: "Access with no fixed expiry" },
+    {
+      icon: MonitorSmartphone,
+      label: "Learn on phone, tablet or computer",
+    },
+    { icon: Award, label: "Certificate of completion" },
+  ].filter(Boolean);
 }
 
 export function EnrollCard({
   course,
   trailerSource,
+  freeLessons,
   onPreview,
   previewOpen = false,
 }) {
-  const freeLessons = coursePreviewItems(course).filter(
-    (item) => item.kind === "lesson",
-  );
   const saving = savingPercent(course.price);
-  const includes = [
-    course.totalLessons > 0
-      ? `${plural(course.totalLessons, "recorded lesson")}`
-      : "Recorded course lessons",
-    course.totalDurationSeconds > 0 ? `${course.durationLabel} of video` : null,
-    "Learn at your own pace, on any device",
-    "Saved progress across your devices",
-    "Certificate of completion",
-  ].filter(Boolean);
+  const paid = course.price.current > 0;
+  const includes = purchaseIncludes(course);
   const compact = useCompactCard();
   const introduction = useRef(null);
 
   return (
     <aside className="cd-sidebar" aria-label="Course enrollment and details">
-      <div
-        className="cd-card"
-        id="course-enrollment"
-        tabIndex={-1}
-        data-compact={compact || undefined}
-      >
+      <div className="cd-card" data-compact={compact || undefined}>
         <div
-          className="cd-collapse"
+          className="cd-collapse cd-card-title"
           data-open={compact || undefined}
           aria-hidden="true"
         >
@@ -216,7 +290,7 @@ export function EnrollCard({
           </div>
         </div>
         <div
-          className="cd-collapse"
+          className="cd-collapse cd-card-media-wrap"
           data-open={!compact || undefined}
           inert={compact || undefined}
         >
@@ -234,6 +308,7 @@ export function EnrollCard({
                       src={trailerSource}
                       poster={course.thumbnail}
                       title={`${course.title} - introduction`}
+                      showTitle={false}
                       loadOnPlay
                       playerRef={introduction}
                       onPlay={() => {
@@ -247,8 +322,8 @@ export function EnrollCard({
                   <div className="cd-media-caption">
                     <PlayCircle aria-hidden="true" />
                     <div>
-                      <h2 id="preview-heading">Introduction video</h2>
-                      <p>Free. Watch it before you enroll.</p>
+                      <h2 id="preview-heading">Watch the introduction</h2>
+                      <p>Free. No account needed.</p>
                     </div>
                   </div>
                   <FreeLessonsButton
@@ -263,6 +338,7 @@ export function EnrollCard({
                       <img
                         src={course.thumbnail}
                         alt=""
+                        decoding="async"
                         onError={(event) => {
                           event.currentTarget.hidden = true;
                         }}
@@ -305,32 +381,65 @@ export function EnrollCard({
           </div>
         </div>
 
-        <div className="cd-card-body">
+        <div className="cd-card-buy" id="course-enrollment" tabIndex={-1}>
           <div className="cd-price">
             <CoursePrice price={course.price} size="large" />
             {saving > 0 && <span className="cd-save">Save {saving}%</span>}
           </div>
-          <CourseEnrollment course={course} />
-          <div className="cd-purchase-includes">
-            <h3>Included with enrollment</h3>
-            <ul>
-              {includes.map((item) => (
-                <li key={item}>
-                  <Check size={16} aria-hidden="true" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-            <p>
-              Downloadable materials are available on lessons where your
-              instructor provides them.
+          {paid && (
+            <p className="cd-price-terms">
+              <span>
+                <Check aria-hidden="true" />
+                One-time payment
+              </span>
+              <span>
+                <Check aria-hidden="true" />
+                No monthly subscription
+              </span>
             </p>
-          </div>
+          )}
+          <CourseEnrollment course={course} />
+          <ul className="cd-assurance">
+            {paid && (
+              <li>
+                <ShieldCheck aria-hidden="true" />
+                Secure payment via Razorpay
+              </li>
+            )}
+            <li>
+              <MessageCircle aria-hidden="true" />
+              <span>
+                Have questions before enrolling?{" "}
+                <a
+                  href={whatsappHelpLink(course)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Chat on WhatsApp
+                  <span className="sr-only"> (opens WhatsApp)</span>
+                </a>
+              </span>
+            </li>
+          </ul>
+        </div>
+
+        <div className="cd-card-includes">
+          <h3>This course includes</h3>
+          <ul>
+            {includes.map(({ icon: Icon, label }) => (
+              <li key={label}>
+                <Icon aria-hidden="true" />
+                <span>{label}</span>
+              </li>
+            ))}
+          </ul>
+          <p>
+            Downloadable materials are available on lessons where your
+            instructor provides them.
+          </p>
           <p className="cd-purchase-terms">
             Before enrolling, review our{" "}
             <Link to="/course-policy">course access and refund policy</Link>.
-            Questions about access or refunds?{" "}
-            <Link to="/contact">Contact our team.</Link>
           </p>
         </div>
       </div>
@@ -338,56 +447,16 @@ export function EnrollCard({
   );
 }
 
-/* ---------- At a glance ---------- */
-
-export function GlanceStrip({ course }) {
-  const items = [
-    {
-      icon: Layers3,
-      label: "Lessons",
-      value:
-        course.totalLessons == null
-          ? "Lesson count not listed"
-          : plural(course.totalLessons, "lesson"),
-    },
-    {
-      icon: Clock3,
-      label: "Video",
-      value:
-        course.totalDurationSeconds > 0
-          ? course.durationLabel
-          : "Duration not listed",
-    },
-    { icon: Signal, label: "Level", value: course.level },
-    { icon: Globe2, label: "Language", value: course.language },
-  ];
-  return (
-    <dl className="cd-glance" aria-label="Course at a glance">
-      {items.map(({ icon: Icon, label, value }) => (
-        <div key={label}>
-          <span className="cd-glance-icon">
-            <Icon aria-hidden="true" />
-          </span>
-          <div>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 /* ---------- Section navigation with scroll spy ---------- */
 
-export function SectionNav() {
-  const [active, setActive] = useState(courseSections[0].id);
+export function SectionNav({ sections }) {
+  const [active, setActive] = useState(sections[0]?.id);
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
-      let current = courseSections[0].id;
-      for (const { id } of courseSections) {
+      let current = sections[0]?.id;
+      for (const { id } of sections) {
         const element = document.getElementById(id);
         if (element && element.getBoundingClientRect().top <= 160) current = id;
       }
@@ -402,10 +471,10 @@ export function SectionNav() {
       window.removeEventListener("scroll", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [sections]);
   return (
     <nav className="cd-section-nav" aria-label="Course sections">
-      {courseSections.map((section) => (
+      {sections.map((section) => (
         <a
           key={section.id}
           href={`#${section.id}`}
@@ -462,42 +531,71 @@ export function Outcomes({ outcomes: all }) {
   );
 }
 
-/* ---------- Requirements and audience ---------- */
+/* ---------- Is this course right for you? ---------- */
 
-export function Readiness({ course }) {
-  if (!course.requirements.length && !course.audience.length) return null;
-  const groups = [
-    {
-      key: "requirements",
-      icon: BookOpen,
-      title: "Before you begin",
-      items: course.requirements,
+export function CourseFit({ course, requirements }) {
+  const audience = course.audience
+    .map((item) => String(item ?? "").trim())
+    .filter(Boolean);
+  if (!audience.length && !requirements.length) return null;
+  const facts = [
+    course.level !== "Not specified" && { label: "Level", value: course.level },
+    course.language !== "Not specified" && {
+      label: "Language",
+      value: course.language,
     },
-    {
-      key: "audience",
-      icon: Users,
-      title: "Who this course is for",
-      items: course.audience,
-    },
-  ].filter((group) => group.items.length);
+    { label: "Format", value: "Recorded, self-paced" },
+  ].filter(Boolean);
   return (
     <section
-      className="cd-section cd-readiness"
-      aria-label="Requirements and audience"
+      id="course-fit"
+      className="cd-section cd-fit"
+      aria-labelledby="fit-heading"
     >
-      {groups.map(({ key, icon: Icon, title, items }) => (
-        <div key={key} className="cd-readiness-card">
-          <span className="cd-small-icon">
-            <Icon aria-hidden="true" />
-          </span>
-          <h2>{title}</h2>
-          <ul>
-            {items.map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-        </div>
-      ))}
+      <p className="cd-eyebrow">Before you enroll</p>
+      <h2 id="fit-heading">Is This Course Right for You?</h2>
+      <dl className="cd-fit-facts">
+        {facts.map(({ label, value }) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="cd-fit-grid">
+        {audience.length > 0 && (
+          <div className="cd-fit-card cd-fit-card--for">
+            <h3>
+              <Users aria-hidden="true" />
+              This course is for you if you are
+            </h3>
+            <ul>
+              {audience.map((item, index) => (
+                <li key={index}>
+                  <CircleCheck aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {requirements.length > 0 && (
+          <div className="cd-fit-card">
+            <h3>
+              <BookOpen aria-hidden="true" />
+              What you need to begin
+            </h3>
+            <ul>
+              {requirements.map((item, index) => (
+                <li key={index}>
+                  <Check aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
     </section>
   );
 }
@@ -532,6 +630,16 @@ export function CourseCertificateSection() {
 
 export function InstructorSection({ instructor }) {
   const profile = instructorProfileUrl(instructor);
+  const credentials = [
+    instructor.experienceYears > 0 && {
+      icon: BriefcaseBusiness,
+      label: `${plural(instructor.experienceYears, "year")} of teaching experience`,
+    },
+    instructor.languages?.length > 0 && {
+      icon: Languages,
+      label: `Teaches in ${instructor.languages.join(", ")}`,
+    },
+  ].filter(Boolean);
   return (
     <section
       id="course-instructor"
@@ -541,20 +649,44 @@ export function InstructorSection({ instructor }) {
       <p className="cd-eyebrow">Learn with guidance</p>
       <h2 id="instructor-heading">Meet your instructor</h2>
       <div className="cd-instructor-card">
-        <ProfileAvatar
-          name={instructor.name}
-          src={instructor.avatar}
-          size={72}
-        />
-        <div>
-          <h3>{instructor.name}</h3>
-          <p className="cd-instructor-role">{instructor.title}</p>
-          {instructor.bio && (
-            <CourseDescription
-              key={instructor.id || instructor.name}
-              text={instructor.bio}
-              format="instructorBio"
+        <div className="cd-instructor-head">
+          <div className="cd-instructor-photo">
+            <ProfileAvatar
+              name={instructor.name}
+              src={instructor.avatar}
+              size={104}
             />
+          </div>
+          <div>
+            <h3>{instructor.name}</h3>
+            {instructor.title && instructor.title !== "Instructor" && (
+              <p className="cd-instructor-role">{instructor.title}</p>
+            )}
+            {credentials.length > 0 && (
+              <ul className="cd-instructor-credentials">
+                {credentials.map(({ icon: Icon, label }) => (
+                  <li key={label}>
+                    <Icon aria-hidden="true" />
+                    {label}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+        {instructor.bio && (
+          <CourseDescription
+            key={instructor.id || instructor.name}
+            text={instructor.bio}
+            format="instructorBio"
+          />
+        )}
+        <div className="cd-instructor-actions">
+          {profile && (
+            <Link className="cw-button cd-instructor-profile" to={profile}>
+              View instructor profile
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
           )}
           <SocialLinks
             name={instructor.name}
@@ -562,12 +694,6 @@ export function InstructorSection({ instructor }) {
             variant="compact"
             className="cd-instructor-social"
           />
-          {profile && (
-            <Link className="cw-button cd-instructor-profile" to={profile}>
-              View instructor profile
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          )}
         </div>
       </div>
     </section>
@@ -576,10 +702,11 @@ export function InstructorSection({ instructor }) {
 
 /* ---------- FAQ ---------- */
 
-export function CourseFaq({ course }) {
-  const items = courseFaqs.filter(
-    (item) => !item.paidOnly || course.price.current > 0,
-  );
+export function CourseFaq({ course, freeLessons, requirements }) {
+  const items = courseFaqs(course, {
+    freeLessons: freeLessons.length,
+    requirements,
+  });
   return (
     <section
       id="course-faq"
@@ -597,6 +724,19 @@ export function CourseFaq({ course }) {
             </summary>
             <p>
               {item.answer}
+              {item.whatsapp && (
+                <>
+                  {" "}
+                  <a
+                    href={whatsappHelpLink(course)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Chat on WhatsApp
+                  </a>
+                  .
+                </>
+              )}
               {item.link && (
                 <>
                   {" "}
@@ -608,8 +748,16 @@ export function CourseFaq({ course }) {
         ))}
       </div>
       <p className="cd-faq-more">
-        Still have a question? <Link to="/contact">Contact our team</Link> and
-        we will help you decide.
+        Still have a question?{" "}
+        <a
+          href={whatsappHelpLink(course)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Chat on WhatsApp
+        </a>{" "}
+        or <Link to="/contact">contact our team</Link>, and we will help you
+        decide.
       </p>
     </section>
   );
@@ -617,25 +765,50 @@ export function CourseFaq({ course }) {
 
 /* ---------- Mobile enroll bar ---------- */
 
-export function MobileEnrollBar({ course }) {
+// Hidden while a video is full screen, so it never covers the player.
+function useFullscreen() {
+  const [fullscreen, setFullscreen] = useState(false);
+  useEffect(() => {
+    const update = () =>
+      setFullscreen(
+        Boolean(document.fullscreenElement || document.webkitFullscreenElement),
+      );
+    document.addEventListener("fullscreenchange", update);
+    document.addEventListener("webkitfullscreenchange", update);
+    return () => {
+      document.removeEventListener("fullscreenchange", update);
+      document.removeEventListener("webkitfullscreenchange", update);
+    };
+  }, []);
+  return fullscreen;
+}
+
+export function MobileEnrollBar({ course, suspended = false }) {
   const user = useSelector((state) => state.user.user);
   const access = useGetCourseAccessQuery(course.id, {
     skip: !user?._id || !course.id,
   });
-  const [visible, setVisible] = useState(false);
+  const [cardInView, setCardInView] = useState(true);
+  const fullscreen = useFullscreen();
   const owner =
     user?.role === "instructor" &&
     String(course.instructor.id) === String(user._id);
   const active = access.currentData?.canAccessCourse === true && !access.error;
   const free = course.price.current === 0;
-  const label = free ? "Enroll for free" : "Buy course";
+  const label = free ? "Enroll for free" : "Enroll Now";
   const location = useLocation();
+  // Shown only once the price and button in the card have scrolled away, and
+  // never over the free lesson player or a full-screen video.
+  const visible = !cardInView && !suspended && !fullscreen;
 
   useEffect(() => {
     const card = document.getElementById("course-enrollment");
-    if (!card || typeof IntersectionObserver === "undefined") return;
+    if (!card || typeof IntersectionObserver === "undefined") {
+      setCardInView(false);
+      return;
+    }
     const observer = new IntersectionObserver(
-      ([entry]) => setVisible(!entry.isIntersecting),
+      ([entry]) => setCardInView(entry.isIntersecting),
       { threshold: 0 },
     );
     observer.observe(card);
@@ -663,7 +836,7 @@ export function MobileEnrollBar({ course }) {
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
       ) : !user?._id ? (
-        // The same sign-up step as the card's Buy button; checkout opens after it.
+        // The same sign-up step as the card's button; checkout opens after it.
         <Link
           className="cw-button cw-primary"
           to="/register"

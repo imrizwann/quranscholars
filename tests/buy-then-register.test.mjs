@@ -537,7 +537,7 @@ for (const scenario of [
       else
         await settle(() =>
           [...document.querySelectorAll("button")].some((b) =>
-            b.textContent.includes("Buy course"),
+            b.textContent.includes("Enroll Now for"),
           ),
         );
       await new Promise((resolve) => setTimeout(resolve, 100));
@@ -550,7 +550,7 @@ for (const scenario of [
   });
 }
 
-test("visitors who are not signed in see Buy course, which starts sign-up with the course remembered", async () => {
+test("visitors who are not signed in see Enroll Now with the price, which starts sign-up with the course remembered", async () => {
   const dom = installDom("https://frontend.example.test/courses/tajweed");
   const { renderToStaticMarkup } = await import("react-dom/server");
   const { MemoryRouter } = await import("react-router-dom");
@@ -584,8 +584,11 @@ test("visitors who are not signed in see Buy course, which starts sign-up with t
         ),
       );
     const paid = render(599);
-    assert.match(paid, /href="\/register"[^>]*>Buy course/);
-    assert.match(paid, /create your account in the next step/);
+    assert.match(paid, /href="\/register"[^>]*>Enroll Now for ₹599</);
+    assert.match(
+      paid,
+      /Create your free account, complete your payment and start learning\./,
+    );
     assert.match(paid, /href="\/login"/);
     assert.doesNotMatch(paid, /Log in to enroll/);
     assert.match(render(0), /href="\/register"[^>]*>Enroll for free/);
@@ -595,7 +598,7 @@ test("visitors who are not signed in see Buy course, which starts sign-up with t
   }
 });
 
-test("on a phone, the bottom bar's Buy course starts sign-up for visitors who are not signed in", async () => {
+test("on a phone, the bottom bar's Enroll Now starts sign-up for visitors who are not signed in", async () => {
   const dom = installDom("https://frontend.example.test/courses/tajweed");
   const { renderToStaticMarkup } = await import("react-dom/server");
   const { MemoryRouter } = await import("react-router-dom");
@@ -634,8 +637,8 @@ test("on a phone, the bottom bar's Buy course starts sign-up for visitors who ar
         ),
       );
     const paid = render(599);
-    assert.match(paid, /href="\/register"[^>]*>Buy course/);
-    assert.doesNotMatch(paid, /Enroll now|#course-enrollment/);
+    assert.match(paid, /href="\/register"[^>]*>Enroll Now</);
+    assert.doesNotMatch(paid, /#course-enrollment/);
     assert.match(render(0), /href="\/register"[^>]*>Enroll for free/);
   } finally {
     await unlink(output).catch(() => {});
@@ -792,13 +795,17 @@ for (const scenario of [
         return;
       }
       const label =
-        scenario === "free course" ? "Enroll for free" : "Buy course";
+        scenario === "free course" ? "Enroll for free" : "Enroll Now for";
       await settle(() =>
         [...document.querySelectorAll("#course-enrollment button")].some((b) =>
           b.textContent.includes(label),
         ),
       );
-      assert.equal(bar().textContent, label);
+      // The bar keeps a short label; the card shows the price.
+      assert.equal(
+        bar().textContent,
+        scenario === "free course" ? "Enroll for free" : "Enroll Now",
+      );
       await press();
       assert.deepEqual(scrolled, [["course-enrollment", { block: "start" }]]);
       if (scenario === "free course") {
@@ -967,7 +974,7 @@ for (const earlier of ["failed", "review_required"]) {
         assert.deepEqual(scrolled, [["course-enrollment", { block: "start" }]]);
         return;
       }
-      // The card shows Buy course again after a failed payment, so one tap buys.
+      // The card shows Enroll Now again after a failed payment, so one tap buys.
       await settle(() =>
         document.body.textContent.includes("The payment was not completed."),
       );
