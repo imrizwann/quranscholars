@@ -20,6 +20,44 @@
   ],
   "headers": [
     {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    },
+    {
+      "source": "/((?!api(?:/|$)|assets(?:/|$)).*|api/course-page/?)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), usb=(), serial=(), hid=(), accelerometer=(), gyroscope=(), magnetometer=()"
+        },
+        {
+          "key": "Reporting-Endpoints",
+          "value": "security=\"/api/csp-report\""
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy-Report-Only",
+          "value": "same-origin-allow-popups; report-to=\"security\""
+        },
+        {
+          "key": "Content-Security-Policy-Report-Only",
+          "value": "default-src 'self'; script-src 'self' 'sha256-E4NFuHbIIZdxWGzzUa0vUw8pRo/GFzB4Uxei0Kfb09g=' 'sha256-owdS/cHUxhXfBDT3fSn1IoWGqh8E1QMqhCB4IFUBjNs=' https://accounts.google.com/gsi/client https://checkout.razorpay.com/v1/checkout.js https://connect.facebook.net https://static.cloudflareinsights.com/beacon.min.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://api.darslearn.com https://video.darslearn.com https://www.facebook.com https://quranscholar.8372ef6bacd2bc0b20bddebbd6ac455f.r2.cloudflarestorage.com; font-src 'self'; connect-src 'self' https://api.darslearn.com wss://api.darslearn.com https://video.darslearn.com https://accounts.google.com/gsi/ https://www.facebook.com https://cloudflareinsights.com/cdn-cgi/rum https://quranscholar.8372ef6bacd2bc0b20bddebbd6ac455f.r2.cloudflarestorage.com; media-src 'self' blob: https://video.darslearn.com; frame-src 'self' https://accounts.google.com/gsi/ https://api.razorpay.com; frame-ancestors 'none'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; report-to security; report-uri /api/csp-report"
+        }
+      ]
+    },
+    {
       "source": "/((?!api(?:/|$)|assets(?:/|$)).*)",
       "headers": [
         {
