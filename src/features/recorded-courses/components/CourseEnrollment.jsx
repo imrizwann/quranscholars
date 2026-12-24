@@ -32,6 +32,8 @@ import {
   trackPurchaseOnce,
 } from "@/features/marketing/ad-tracking.js";
 
+// How long a buy-bar tap waits for the card to finish checking access.
+const HELD_TAP_MS = 5000;
 const awaitingConfirmation =
   "We could not confirm your payment yet. Check payment status again shortly; do not make another payment.";
 
@@ -378,30 +380,45 @@ function EnrollmentAction({ course, user }) {
     free,
   ]);
 
-  // The buy bar at the bottom of a phone screen: buy straight away only when
-  // this card shows a plain Buy button. Otherwise (an unfinished payment, a
-  // message to read, still loading) the page just scrolls here.
+  // The buy bar at the bottom of a phone screen does exactly what this card's
+  // main button does (Buy course, Enroll for free or Continue payment), so one
+  // tap is enough. Continuing reuses the same order or the server replaces an
+  // expired one, so it can never charge twice. When the card shows no usable
+  // button (still loading, a payment being confirmed or reviewed, a message
+  // to read) the page just scrolls here. A tap while the card is re-checking
+  // access (for example after switching back from another app) is kept for a
+  // few seconds and used once the check finishes.
   const quickBuy = useRef(null);
+  const heldTap = useRef(0);
   useEffect(() => {
-    quickBuy.current = () => {
+    const checking = access.isFetching || Boolean(intentId && status.isLoading);
+    const canBuy = () => {
       const data = access.currentData;
       const owner =
         user.role === "instructor" &&
         String(course.instructor.id) === String(user._id);
-      if (
+      return !(
         !data ||
-        access.isFetching ||
+        checking ||
         access.error ||
         active ||
         busy ||
-        intentId ||
         owner ||
         enrollmentOpen === false ||
-        (!free && data.checkoutAvailable !== true)
-      )
-        return;
-      join();
+        (!free && data.checkoutAvailable !== true) ||
+        (intentId && status.error) ||
+        ["paid", "review_required"].includes(payment?.state)
+      );
     };
+    quickBuy.current = () => {
+      if (checking) heldTap.current = Date.now();
+      else if (canBuy()) join();
+    };
+    if (heldTap.current && !checking) {
+      const recent = Date.now() - heldTap.current < HELD_TAP_MS;
+      heldTap.current = 0;
+      if (recent && canBuy()) join();
+    }
   });
   useEffect(
     () => onCourseBuyRequest(course.id, () => quickBuy.current?.()),

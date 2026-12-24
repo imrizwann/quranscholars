@@ -647,6 +647,7 @@ for (const scenario of [
   "opens checkout once",
   "free course",
   "online purchase unavailable",
+  "tap while the card is still checking",
 ]) {
   test(`on a phone, the bottom bar for a signed-in learner: ${scenario}`, async () => {
     const dom = installDom("https://frontend.example.test/courses/tajweed");
@@ -693,9 +694,15 @@ for (const scenario of [
         amountMinor: 59900,
         currency: "INR",
       };
+      let releaseAccess;
+      const accessGate =
+        scenario === "tap while the card is still checking"
+          ? new Promise((resolve) => (releaseAccess = resolve))
+          : null;
       globalThis.fetch = async (request) => {
         const path = new URL(request.url).pathname;
-        if (path === "/api/purchases/course1/access")
+        if (path === "/api/purchases/course1/access") {
+          await accessGate;
           return Response.json({
             success: true,
             data: {
@@ -704,6 +711,7 @@ for (const scenario of [
               enrollmentOpen: true,
             },
           });
+        }
         if (path === "/api/payments/checkout") {
           checkouts.push(await request.json());
           return Response.json({
@@ -758,6 +766,18 @@ for (const scenario of [
       const press = async () => {
         await act(async () => bar().click());
       };
+      if (scenario === "tap while the card is still checking") {
+        await settle(() =>
+          document.body.textContent.includes("Checking course access"),
+        );
+        await press();
+        assert.equal(checkouts.length, 0, "nothing starts before the check");
+        await act(async () => releaseAccess());
+        await settle(() => opened === 1);
+        assert.equal(checkouts.length, 1, "the held tap is used once");
+        assert.deepEqual(scrolled, [["course-enrollment", { block: "start" }]]);
+        return;
+      }
       if (scenario === "online purchase unavailable") {
         await settle(() =>
           document.body.textContent.includes(
@@ -795,19 +815,171 @@ for (const scenario of [
       assert.equal(checkouts.length, 1);
       assert.equal(opened, 1);
       // After closing checkout without paying, the card offers Continue
-      // payment; the bar only brings the learner back to it.
+      // payment, and one tap on the bar reopens the same order.
       await act(async () => dismiss());
       await settle(() =>
         [...document.querySelectorAll("#course-enrollment button")].some((b) =>
           b.textContent.includes("Continue payment"),
         ),
       );
-      const before = checkouts.length;
       await press();
-      await new Promise((resolve) => setTimeout(resolve, 100));
-      assert.equal(checkouts.length, before);
-      assert.equal(opened, 1);
+      await settle(() => opened === 2);
+      assert.equal(checkouts.length, 2);
+      assert.equal(
+        checkouts[1].idempotencyKey,
+        checkouts[0].idempotencyKey,
+        "continuing uses the same order, so it can never charge twice",
+      );
       assert.equal(scrolled.length, 3);
+    } finally {
+      await cleanUp(context);
+    }
+  });
+}
+
+// A learner who comes back with an older checkout saved in this browser.
+for (const earlier of ["failed", "review_required"]) {
+  test(`on a phone, the bottom bar after an earlier payment that is ${earlier}`, async () => {
+    const dom = installDom("https://frontend.example.test/courses/tajweed");
+    const { createRoot } = await import("react-dom/client");
+    const { MemoryRouter } = await import("react-router-dom");
+    const previousFetch = globalThis.fetch;
+    const context = { dom, previousFetch, apis: [] };
+    try {
+      const { output, mod } = await compile(
+        `export {default as Enrollment} from './src/features/recorded-courses/components/CourseEnrollment.jsx'; export {MobileEnrollBar} from './src/pages/recorded-courses/CourseDetailParts.jsx'; export {default as paymentApi} from './src/services/api/user/paymentApi.js'; export {default as learnerApi} from './src/services/api/user/learnerApi.js';`,
+      );
+      context.output = output;
+      context.apis = [mod.paymentApi, mod.learnerApi];
+      const user = { _id: "buyer1", name: "Learner", role: "user" };
+      const course = {
+        id: "course1",
+        title: "Tajweed foundations",
+        slug: "tajweed",
+        enrollmentOpen: true,
+        instructor: { id: "teacher1" },
+        price: { current: 599 },
+      };
+      const oldKey = randomUUID();
+      const oldIntent = "b".repeat(24);
+      localStorage.setItem(
+        "qs:checkout:buyer1:course1",
+        JSON.stringify({ idempotencyKey: oldKey, intentId: oldIntent }),
+      );
+      const scrolled = [];
+      window.HTMLElement.prototype.scrollIntoView = function (options) {
+        scrolled.push([this.id, options]);
+      };
+      let opened = 0;
+      window.Razorpay = class {
+        constructor() {}
+        open() {
+          opened++;
+        }
+        close() {}
+      };
+      const checkouts = [];
+      const base = {
+        courseId: course.id,
+        amountMinor: 59900,
+        currency: "INR",
+      };
+      globalThis.fetch = async (request) => {
+        const path = new URL(request.url).pathname;
+        if (path === "/api/purchases/course1/access")
+          return Response.json({
+            success: true,
+            data: {
+              canAccessCourse: false,
+              checkoutAvailable: true,
+              enrollmentOpen: true,
+            },
+          });
+        if (path === "/api/payments/checkout") {
+          checkouts.push(await request.json());
+          return Response.json({
+            success: true,
+            data: {
+              ...base,
+              intentId: "c".repeat(24),
+              state: "pending",
+              checkout: {
+                provider: "razorpay",
+                orderId: "order_new",
+                publicKey: "rzp_live_public",
+              },
+            },
+          });
+        }
+        if (path.includes(oldIntent))
+          return Response.json({
+            success: true,
+            data: { ...base, intentId: oldIntent, state: earlier },
+          });
+        return Response.json({
+          success: true,
+          data: { ...base, intentId: "c".repeat(24), state: "pending" },
+        });
+      };
+      const store = (context.store = configureStore({
+        reducer: {
+          user: () => ({ user }),
+          ...Object.fromEntries(
+            context.apis.map((api) => [api.reducerPath, api.reducer]),
+          ),
+        },
+        middleware: (defaults) =>
+          defaults().concat(...context.apis.map((api) => api.middleware)),
+      }));
+      const root = (context.root = createRoot(document.getElementById("root")));
+      await act(async () =>
+        root.render(
+          React.createElement(
+            Provider,
+            { store },
+            React.createElement(
+              MemoryRouter,
+              { initialEntries: ["/courses/tajweed"] },
+              React.createElement(
+                "div",
+                { id: "course-enrollment" },
+                React.createElement(mod.Enrollment, { course }),
+              ),
+              React.createElement(mod.MobileEnrollBar, { course }),
+            ),
+          ),
+        ),
+      );
+      const settle = settleWith(document);
+      const press = async () => {
+        await act(async () =>
+          document.querySelector(".cd-mobile-bar button").click(),
+        );
+      };
+      if (earlier === "review_required") {
+        await settle(() =>
+          document.body.textContent.includes("Your payment needs review"),
+        );
+        await press();
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        assert.equal(checkouts.length, 0, "never pay again during a review");
+        assert.equal(opened, 0);
+        assert.deepEqual(scrolled, [["course-enrollment", { block: "start" }]]);
+        return;
+      }
+      // The card shows Buy course again after a failed payment, so one tap buys.
+      await settle(() =>
+        document.body.textContent.includes("The payment was not completed."),
+      );
+      await press();
+      await settle(() => opened === 1);
+      assert.equal(checkouts.length, 1);
+      assert.notEqual(
+        checkouts[0].idempotencyKey,
+        oldKey,
+        "a failed order is never reused",
+      );
+      assert.deepEqual(scrolled, [["course-enrollment", { block: "start" }]]);
     } finally {
       await cleanUp(context);
     }
