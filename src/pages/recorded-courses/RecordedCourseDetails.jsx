@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSelector } from "react-redux";
+import { useGetCourseAccessQuery } from "@/services/api/user/paymentApi.js";
+import { useGetCourseProgressQuery } from "@/services/api/user/learnerApi.js";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, BookOpen } from "lucide-react";
 import AppLoader from "@/components/feedback/AppLoader.jsx";
@@ -44,6 +47,30 @@ function CourseDetailsContent({
   relatedLoading,
   relatedError,
 }) {
+  const userId = useSelector((state) => state.user.user?._id);
+  const access = useGetCourseAccessQuery(course.id, {
+    skip: !userId || !course.id,
+  });
+  const enrolled = Boolean(
+    userId && !access.error && access.currentData?.canAccessCourse === true,
+  );
+  const progress = useGetCourseProgressQuery(course.id, {
+    skip: !enrolled || !course.lessons.length,
+    refetchOnMountOrArgChange: true,
+    refetchOnFocus: true,
+    refetchOnReconnect: true,
+  });
+  const completed = useMemo(
+    () =>
+      new Set(
+        enrolled && !progress.error
+          ? progress.currentData?.lessons
+              ?.filter((item) => item.completed === true)
+              .map((item) => item.lessonId)
+          : [],
+      ),
+    [enrolled, progress.currentData, progress.error],
+  );
   const trailerSource = useMemo(
     () =>
       course.trailerVideo
@@ -117,12 +144,14 @@ function CourseDetailsContent({
           <span className="cd-hero-pattern" />
         </div>
         <CourseHero
+          enrolled={enrolled}
           course={course}
           catalogUrl={catalogUrl}
           catalogState={catalogState}
           updated={updated}
         />
         <EnrollCard
+          enrolled={enrolled}
           course={course}
           trailerSource={trailerSource}
           freeLessons={freeLessons}
@@ -161,8 +190,17 @@ function CourseDetailsContent({
               </div>
             )}
           </section>
-          <CourseFit course={course} requirements={requirements} />
-          <PublicCourseCurriculum course={course} onPreview={openPreview} />
+          <CourseFit
+            enrolled={enrolled}
+            course={course}
+            requirements={requirements}
+          />
+          <PublicCourseCurriculum
+            enrolled={enrolled}
+            completed={completed}
+            course={course}
+            onPreview={openPreview}
+          />
           <InstructorSection instructor={course.instructor} />
           <CourseCertificateSection />
           {/* Reviews appear once learners have written genuine ones. */}
@@ -176,6 +214,7 @@ function CourseDetailsContent({
             </section>
           )}
           <CourseFaq
+            enrolled={enrolled}
             course={course}
             freeLessons={freeLessons}
             requirements={requirements}
@@ -213,9 +252,14 @@ function CourseDetailsContent({
           </section>
         )}
       </div>
-      <MobileEnrollBar course={course} suspended={Boolean(preview)} />
+      <MobileEnrollBar
+        active={enrolled}
+        course={course}
+        suspended={Boolean(preview)}
+      />
       {preview && (
         <CoursePreviewDialog
+          enrolled={enrolled}
           key={preview.startId}
           course={course}
           startId={preview.startId}

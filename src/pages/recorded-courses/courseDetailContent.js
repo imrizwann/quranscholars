@@ -22,7 +22,7 @@ const listText = (items) =>
 // is left out when the course has nothing true to say about it.
 export function courseFaqs(
   course,
-  { freeLessons = 0, requirements = [] } = {},
+  { freeLessons = 0, requirements = [], enrolled = false } = {},
 ) {
   const paid = course.price.current > 0;
   const level = course.level !== "Not specified" ? course.level : null;
@@ -61,10 +61,11 @@ export function courseFaqs(
       answer:
         "All lessons are recorded videos. There are no live classes to attend, so you can learn at any time and at your own pace.",
     },
-    paid && {
-      question: "Is it a one-time payment?",
-      answer: `Yes. You pay ${formatPrice(course.price.current, course.price.currency)} once. There is no monthly subscription and nothing to renew.`,
-    },
+    !enrolled &&
+      paid && {
+        question: "Is it a one-time payment?",
+        answer: `Yes. You pay ${formatPrice(course.price.current, course.price.currency)} once. There is no monthly subscription and nothing to renew.`,
+      },
     {
       question: "How long can I access this course?",
       answer:
@@ -85,11 +86,12 @@ export function courseFaqs(
       answer:
         "Yes. When you complete every lesson, you can create a certificate of completion with your name, the course title and your instructor, and download it as a PDF.",
     },
-    previews.length > 0 && {
-      question: "Can I watch some lessons for free first?",
-      answer: `Yes. You can watch ${listText(previews)} on this page before you enroll, without creating an account.`,
-    },
-    {
+    !enrolled &&
+      previews.length > 0 && {
+        question: "Can I watch some lessons for free first?",
+        answer: `Yes. You can watch ${listText(previews)} on this page before you enroll, without creating an account.`,
+      },
+    !enrolled && {
       question: paid
         ? "How soon can I start after paying?"
         : "How do I start after enrolling?",

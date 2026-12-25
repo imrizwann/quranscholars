@@ -441,7 +441,7 @@ function EnrollmentAction({ course, user }) {
           className="cw-button cw-primary cd-enrollment-action"
           to={`/learn/${encodeURIComponent(course.slug)}`}
         >
-          Start learning
+          Continue learning
           <ArrowRight size={16} />
         </Link>
         <Link className="cd-preview-link" to="/dashboard/learning">

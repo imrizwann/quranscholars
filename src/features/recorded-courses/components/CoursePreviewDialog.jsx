@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { Dialog } from "@base-ui/react/dialog";
 import { ArrowRight, PlayCircle, Volume2, X } from "lucide-react";
 import CourseVideo from "./CourseVideo.jsx";
@@ -14,6 +15,7 @@ import "./course-preview.css";
  */
 export default function CoursePreviewDialog({
   course,
+  enrolled,
   startId,
   open,
   onClose,
@@ -55,7 +57,9 @@ export default function CoursePreviewDialog({
             </Dialog.Close>
           </header>
           <Dialog.Description className="sr-only">
-            Watch the free videos from this course before you enroll.
+            {enrolled
+              ? "Watch the free videos from this course."
+              : "Watch the free videos from this course before you enroll."}
           </Dialog.Description>
           <div className="cpv-layout">
             <div className="cpv-stage">
@@ -113,19 +117,37 @@ export default function CoursePreviewDialog({
                 })}
               </ol>
               <div className="cpv-cta">
-                <p>
-                  {lessons > 0
-                    ? `Enroll to unlock all ${lessons} ${lessons === 1 ? "lesson" : "lessons"}.`
-                    : "Enroll to unlock the full course."}
-                </p>
-                <button
-                  type="button"
-                  className="cw-button cw-primary"
-                  onClick={enroll}
-                >
-                  Enroll in this course
-                  <ArrowRight aria-hidden="true" />
-                </button>
+                {enrolled ? (
+                  <Link
+                    className="cw-button cw-primary"
+                    to={
+                      active?.kind === "lesson"
+                        ? `/learn/${encodeURIComponent(course.slug)}/${encodeURIComponent(active.id)}`
+                        : `/learn/${encodeURIComponent(course.slug)}`
+                    }
+                  >
+                    {active?.kind === "lesson"
+                      ? "Open lesson"
+                      : "Continue learning"}
+                    <ArrowRight aria-hidden="true" />
+                  </Link>
+                ) : (
+                  <>
+                    <p>
+                      {lessons > 0
+                        ? `Enroll to unlock all ${lessons} ${lessons === 1 ? "lesson" : "lessons"}.`
+                        : "Enroll to unlock the full course."}
+                    </p>
+                    <button
+                      type="button"
+                      className="cw-button cw-primary"
+                      onClick={enroll}
+                    >
+                      Enroll in this course
+                      <ArrowRight aria-hidden="true" />
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           </div>

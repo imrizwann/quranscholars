@@ -1,9 +1,46 @@
 import { useId, useState } from "react";
-import { ChevronDown, Layers3, LockKeyhole, PlayCircle } from "lucide-react";
+import { Link } from "react-router-dom";
+import {
+  CircleCheck,
+  ChevronDown,
+  Layers3,
+  LockKeyhole,
+  PlayCircle,
+} from "lucide-react";
 import { formatDuration } from "../model/recordedCourseAdapter.js";
 import { INTRODUCTION_ID, freeLessonCount } from "../model/coursePreview.js";
 
-function SyllabusSection({ section, index, open, onToggle, onPreview }) {
+function EnrolledLesson({ lesson, lessonBase, completed }) {
+  const Icon = completed ? CircleCheck : PlayCircle;
+  return (
+    <li>
+      <Link
+        className="cd-lesson-link"
+        to={lessonBase + encodeURIComponent(lesson.id)}
+      >
+        <Icon aria-hidden="true" />
+        <span className="cd-lesson-name">
+          {lesson.title}
+          {completed && <span className="cd-lesson-access">Completed</span>}
+        </span>
+        <span className="cd-lesson-preview">Play</span>
+        {lesson.durationSeconds > 0 && (
+          <span className="cd-lesson-duration">{lesson.durationLabel}</span>
+        )}
+      </Link>
+    </li>
+  );
+}
+
+function SyllabusSection({
+  lessonBase,
+  completed,
+  section,
+  index,
+  open,
+  onToggle,
+  onPreview,
+}) {
   const panelId = useId();
   const duration = section.lessons.reduce(
     (total, lesson) => total + (lesson.durationSeconds || 0),
@@ -32,7 +69,8 @@ function SyllabusSection({ section, index, open, onToggle, onPreview }) {
               {section.lessons.length}{" "}
               {section.lessons.length === 1 ? "lesson" : "lessons"}
               {hasAllDurations && ` · ${formatDuration(duration)}`}
-              {previews.length > 0 &&
+              {!lessonBase &&
+                previews.length > 0 &&
                 ` · ${previews.length} free ${previews.length === 1 ? "preview" : "previews"}`}
             </span>
           </span>
@@ -48,39 +86,48 @@ function SyllabusSection({ section, index, open, onToggle, onPreview }) {
         )}
         {section.lessons.length ? (
           <ol className="cd-lessons">
-            {section.lessons.map((lesson) => (
-              <li
-                key={lesson.id}
-                data-preview={lesson.previewable || undefined}
-              >
-                {lesson.previewable ? (
-                  <PlayCircle aria-hidden="true" />
-                ) : (
-                  <LockKeyhole aria-hidden="true" />
-                )}
-                <span className="cd-lesson-name">
-                  {lesson.title}
-                  {!lesson.previewable && (
-                    <span className="cd-lesson-access">Locked lesson</span>
+            {section.lessons.map((lesson) =>
+              lessonBase ? (
+                <EnrolledLesson
+                  key={lesson.id}
+                  lesson={lesson}
+                  lessonBase={lessonBase}
+                  completed={completed.has(lesson.id)}
+                />
+              ) : (
+                <li
+                  key={lesson.id}
+                  data-preview={lesson.previewable || undefined}
+                >
+                  {lesson.previewable ? (
+                    <PlayCircle aria-hidden="true" />
+                  ) : (
+                    <LockKeyhole aria-hidden="true" />
                   )}
-                </span>
-                {lesson.previewable && (
-                  <button
-                    type="button"
-                    className="cd-lesson-preview"
-                    aria-label={`Preview free lesson: ${lesson.title}`}
-                    onClick={() => onPreview(lesson.id)}
-                  >
-                    Preview
-                  </button>
-                )}
-                {lesson.durationSeconds > 0 && (
-                  <span className="cd-lesson-duration">
-                    {lesson.durationLabel}
+                  <span className="cd-lesson-name">
+                    {lesson.title}
+                    {!lesson.previewable && (
+                      <span className="cd-lesson-access">Locked lesson</span>
+                    )}
                   </span>
-                )}
-              </li>
-            ))}
+                  {lesson.previewable && (
+                    <button
+                      type="button"
+                      className="cd-lesson-preview"
+                      aria-label={`Preview free lesson: ${lesson.title}`}
+                      onClick={() => onPreview(lesson.id)}
+                    >
+                      Preview
+                    </button>
+                  )}
+                  {lesson.durationSeconds > 0 && (
+                    <span className="cd-lesson-duration">
+                      {lesson.durationLabel}
+                    </span>
+                  )}
+                </li>
+              ),
+            )}
           </ol>
         ) : (
           <p className="cd-section-description">
@@ -92,7 +139,15 @@ function SyllabusSection({ section, index, open, onToggle, onPreview }) {
   );
 }
 
-export default function PublicCourseCurriculum({ course, onPreview }) {
+export default function PublicCourseCurriculum({
+  course,
+  onPreview,
+  enrolled,
+  completed,
+}) {
+  const lessonBase = enrolled
+    ? `/learn/${encodeURIComponent(course.slug)}/`
+    : null;
   // The first section, and every section with a free preview, start open.
   const [expanded, setExpanded] = useState(
     () =>
@@ -174,6 +229,8 @@ export default function PublicCourseCurriculum({ course, onPreview }) {
             <SyllabusSection
               key={section.id}
               section={section}
+              lessonBase={lessonBase}
+              completed={completed}
               index={index}
               open={expanded.has(section.id)}
               onToggle={() => toggleSection(section.id)}
@@ -194,7 +251,7 @@ export default function PublicCourseCurriculum({ course, onPreview }) {
           </div>
         )}
       </div>
-      {course.lessons.length > 0 && (
+      {!enrolled && course.lessons.length > 0 && (
         <p className="cd-access-note">
           <LockKeyhole aria-hidden="true" />
           {freeLessons > 0

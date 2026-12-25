@@ -139,7 +139,8 @@ test("API-backed catalog and detail render real DTO shapes, counts, errors and m
         [api.reducerPath]: api.reducer,
         [learner.reducerPath]: learner.reducer,
         [mod.payment.reducerPath]: mod.payment.reducer,
-        user: () => ({ user: null }),
+        user: (state = { user: null }, action) =>
+          action.type === "setUser" ? { user: action.payload } : state,
       },
       middleware: (getDefault) =>
         getDefault().concat(
@@ -348,6 +349,56 @@ test("API-backed catalog and detail render real DTO shapes, counts, errors and m
     assert.match(thumbnailOnly, /href="\/courses\/example-course"/);
     assert.doesNotMatch(thumbnailOnly, /Play trailer for|Loading trailer/);
     assert.match(media({}), /Explore this course/);
+    const syllabus = () =>
+      render(Detail, "/courses/with-trailer", "/courses/:slug");
+    store.dispatch({
+      type: "setUser",
+      payload: { _id: "student-1", role: "student" },
+    });
+    const setAccess = (canAccessCourse) =>
+      store.dispatch(
+        mod.payment.util.upsertQueryData("getCourseAccess", record._id, {
+          canAccessCourse,
+        }),
+      );
+    assert.doesNotMatch(syllabus(), /href="\/learn\/with-trailer\/lesson-/);
+    await setAccess(false);
+    assert.match(syllabus(), /Locked lesson/);
+    await setAccess(true);
+    const enrolled = syllabus();
+    assert.match(enrolled, /href="\/learn\/with-trailer\/lesson-1"/);
+    assert.match(enrolled, /href="\/learn\/with-trailer\/lesson-2"/);
+    assert.match(enrolled, /Continue learning/);
+    assert.doesNotMatch(
+      enrolled,
+      /Locked lesson|Preview free lesson|Enroll to unlock|before enrolling|Watch 1 free lesson|>Completed</i,
+    );
+    await store.dispatch(
+      learner.util.upsertQueryData("getCourseProgress", record._id, {
+        lessons: [
+          { lessonId: "lesson-1", completed: true },
+          { lessonId: "lesson-2", completed: false },
+        ],
+      }),
+    );
+    const progressed = syllabus();
+    assert.match(
+      progressed,
+      /Understanding the alphabet<span class="cd-lesson-access">Completed/,
+    );
+    assert.equal(progressed.match(/>Completed</g)?.length, 1);
+    await setAccess(false);
+    const revoked = syllabus();
+    assert.match(revoked, /Locked lesson/);
+    assert.match(revoked, /Preview free lesson: Practice recitation/);
+    assert.doesNotMatch(
+      revoked,
+      /href="\/learn\/with-trailer\/lesson-|>Completed</,
+    );
+    await setAccess(true);
+    store.dispatch({ type: "setUser", payload: null });
+    assert.match(syllabus(), /Locked lesson/);
+    store.dispatch(mod.payment.util.resetApiState());
     store.dispatch(api.util.resetApiState());
   } finally {
     if (store && learner) store.dispatch(learner.util.resetApiState());

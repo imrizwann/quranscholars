@@ -45,7 +45,6 @@ import {
   CertificateNote,
   CertificateSampleStage,
 } from "@/features/certificates/CertificateShowcase.jsx";
-import { useGetCourseAccessQuery } from "@/services/api/user/paymentApi.js";
 import { whatsappHelpLink } from "@/features/recorded-courses/model/course-help.js";
 import { courseFaqs, OUTCOME_PREVIEW } from "./courseDetailContent.js";
 
@@ -79,15 +78,23 @@ function courseFacts(course) {
 
 /* ---------- Hero ---------- */
 
-export function CourseHero({ course, catalogUrl, catalogState, updated }) {
+export function CourseHero({
+  course,
+  enrolled,
+  catalogUrl,
+  catalogState,
+  updated,
+}) {
   const facts = courseFacts(course);
   const benefits = splitOutcomes(course.outcomes).items.slice(0, 3);
   const paid = course.price.current > 0;
   const trust = [
-    paid && { icon: ShieldCheck, label: "Secure payment" },
-    paid
-      ? { icon: Wallet, label: "One-time payment" }
-      : { icon: Wallet, label: "Free to enroll" },
+    !enrolled && paid && { icon: ShieldCheck, label: "Secure payment" },
+    enrolled
+      ? { icon: CircleCheck, label: "Enrolled" }
+      : paid
+        ? { icon: Wallet, label: "One-time payment" }
+        : { icon: Wallet, label: "Free to enroll" },
     { icon: MonitorSmartphone, label: "Learn at your own pace" },
     { icon: Headset, label: "Student support" },
   ].filter(Boolean);
@@ -265,6 +272,7 @@ function purchaseIncludes(course) {
 }
 
 export function EnrollCard({
+  enrolled,
   course,
   trailerSource,
   freeLessons,
@@ -323,13 +331,15 @@ export function EnrollCard({
                     <PlayCircle aria-hidden="true" />
                     <div>
                       <h2 id="preview-heading">Watch the introduction</h2>
-                      <p>Free. No account needed.</p>
+                      {!enrolled && <p>Free. No account needed.</p>}
                     </div>
                   </div>
-                  <FreeLessonsButton
-                    lessons={freeLessons}
-                    onPreview={onPreview}
-                  />
+                  {!enrolled && (
+                    <FreeLessonsButton
+                      lessons={freeLessons}
+                      onPreview={onPreview}
+                    />
+                  )}
                 </>
               ) : (
                 <>
@@ -348,7 +358,7 @@ export function EnrollCard({
                       {course.title}
                     </span>
                   </div>
-                  {freeLessons.length ? (
+                  {!enrolled && freeLessons.length ? (
                     <>
                       <div className="cd-media-caption">
                         <PlayCircle aria-hidden="true" />
@@ -382,45 +392,51 @@ export function EnrollCard({
         </div>
 
         <div className="cd-card-buy" id="course-enrollment" tabIndex={-1}>
-          <div className="cd-price">
-            <CoursePrice price={course.price} size="large" />
-            {saving > 0 && <span className="cd-save">Save {saving}%</span>}
-          </div>
-          {paid && (
-            <p className="cd-price-terms">
-              <span>
-                <Check aria-hidden="true" />
-                One-time payment
-              </span>
-              <span>
-                <Check aria-hidden="true" />
-                No monthly subscription
-              </span>
-            </p>
+          {!enrolled && (
+            <>
+              <div className="cd-price">
+                <CoursePrice price={course.price} size="large" />
+                {saving > 0 && <span className="cd-save">Save {saving}%</span>}
+              </div>
+              {paid && (
+                <p className="cd-price-terms">
+                  <span>
+                    <Check aria-hidden="true" />
+                    One-time payment
+                  </span>
+                  <span>
+                    <Check aria-hidden="true" />
+                    No monthly subscription
+                  </span>
+                </p>
+              )}
+            </>
           )}
           <CourseEnrollment course={course} />
-          <ul className="cd-assurance">
-            {paid && (
+          {!enrolled && (
+            <ul className="cd-assurance">
+              {paid && (
+                <li>
+                  <ShieldCheck aria-hidden="true" />
+                  Secure payment via Razorpay
+                </li>
+              )}
               <li>
-                <ShieldCheck aria-hidden="true" />
-                Secure payment via Razorpay
+                <MessageCircle aria-hidden="true" />
+                <span>
+                  Have questions before enrolling?{" "}
+                  <a
+                    href={whatsappHelpLink(course)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Chat on WhatsApp
+                    <span className="sr-only"> (opens WhatsApp)</span>
+                  </a>
+                </span>
               </li>
-            )}
-            <li>
-              <MessageCircle aria-hidden="true" />
-              <span>
-                Have questions before enrolling?{" "}
-                <a
-                  href={whatsappHelpLink(course)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Chat on WhatsApp
-                  <span className="sr-only"> (opens WhatsApp)</span>
-                </a>
-              </span>
-            </li>
-          </ul>
+            </ul>
+          )}
         </div>
 
         <div className="cd-card-includes">
@@ -438,7 +454,7 @@ export function EnrollCard({
             instructor provides them.
           </p>
           <p className="cd-purchase-terms">
-            Before enrolling, review our{" "}
+            {enrolled ? "Review our " : "Before enrolling, review our "}
             <Link to="/course-policy">course access and refund policy</Link>.
           </p>
         </div>
@@ -533,7 +549,7 @@ export function Outcomes({ outcomes: all }) {
 
 /* ---------- Is this course right for you? ---------- */
 
-export function CourseFit({ course, requirements }) {
+export function CourseFit({ course, enrolled, requirements }) {
   const audience = course.audience
     .map((item) => String(item ?? "").trim())
     .filter(Boolean);
@@ -552,7 +568,9 @@ export function CourseFit({ course, requirements }) {
       className="cd-section cd-fit"
       aria-labelledby="fit-heading"
     >
-      <p className="cd-eyebrow">Before you enroll</p>
+      <p className="cd-eyebrow">
+        {enrolled ? "Course requirements" : "Before you enroll"}
+      </p>
       <h2 id="fit-heading">Is This Course Right for You?</h2>
       <dl className="cd-fit-facts">
         {facts.map(({ label, value }) => (
@@ -702,8 +720,9 @@ export function InstructorSection({ instructor }) {
 
 /* ---------- FAQ ---------- */
 
-export function CourseFaq({ course, freeLessons, requirements }) {
+export function CourseFaq({ course, enrolled, freeLessons, requirements }) {
   const items = courseFaqs(course, {
+    enrolled,
     freeLessons: freeLessons.length,
     requirements,
   });
@@ -783,17 +802,13 @@ function useFullscreen() {
   return fullscreen;
 }
 
-export function MobileEnrollBar({ course, suspended = false }) {
+export function MobileEnrollBar({ course, active, suspended = false }) {
   const user = useSelector((state) => state.user.user);
-  const access = useGetCourseAccessQuery(course.id, {
-    skip: !user?._id || !course.id,
-  });
   const [cardInView, setCardInView] = useState(true);
   const fullscreen = useFullscreen();
   const owner =
     user?.role === "instructor" &&
     String(course.instructor.id) === String(user._id);
-  const active = access.currentData?.canAccessCourse === true && !access.error;
   const free = course.price.current === 0;
   const label = free ? "Enroll for free" : "Enroll Now";
   const location = useLocation();
@@ -824,7 +839,7 @@ export function MobileEnrollBar({ course, suspended = false }) {
       inert={!visible || undefined}
     >
       <div className="cd-mobile-bar-price">
-        <CoursePrice price={course.price} />
+        {!active && <CoursePrice price={course.price} />}
         <span>{course.title}</span>
       </div>
       {active ? (
@@ -832,7 +847,7 @@ export function MobileEnrollBar({ course, suspended = false }) {
           className="cw-button cw-primary"
           to={`/learn/${encodeURIComponent(course.slug)}`}
         >
-          Go to course
+          Continue learning
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
       ) : !user?._id ? (
